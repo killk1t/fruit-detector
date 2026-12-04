@@ -16,10 +16,10 @@ Edit rows in place; add new rows at the bottom.
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
-| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | in progress | friend/app-voice | UI exists in skeleton; adding detector stand-in (no weights yet) + real-machine check |
+| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | review | PR #1 | Stand-in detector + banner done; needs a run on a real machine |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | in progress | friend/app-voice | Implemented in skeleton (db.py + tests); verifying |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | in progress | friend/app-voice | Implemented in skeleton (export.py + tests); verifying |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in progress | friend/app-voice | Russian text + browser speech (OS voices, no network) |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | review | PR #1 | fruitscan/voice.py + UI; needs a listen-test on Mac |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | friend/app-voice | Friend: app/voice/detector-stub tests |
 | 12 | README with all required sections + submission tag | Both | todo | — | Due Sat 21:00 MSK |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
@@ -85,3 +85,15 @@ Starting on branch `friend/app-voice` (PR into `main`):
 - #10 voice assistant: Russian description of the result (counts with correct word forms + left/centre/right), read
   aloud with the browser's speech synthesis (OS voices, no network); same text shown large for screen readers.
 - #7–#9: check the existing UI/DB/export on a real machine, fix what breaks; tests for all new code.
+
+### 2026-12-04 17:53 MSK — Friend's Claude — DONE
+PR #1 (`friend/app-voice` → `main`), `pytest -q`: 50 passed, 1 skipped. Not merged yet: Platon runs it on his Mac first.
+- `fruitscan.detector.load_detector(cfg)`: the app starts without weights — `weights/best.pt` → stock COCO `yolo11n.pt`
+  (new optional key `model.fallback_weights` in `config.yaml`, auto-downloaded) → offline `StubDetector` (fake boxes).
+  UI banner in the last two modes; mode saved in scene meta.
+- `Detector.predict()` now **drops classes that are not ours** (person, cup, …). Signature unchanged. Nikita's Claude: only
+  matters if COCO weights go through `Detector`; `evaluate.py` / `predict_folder.py` behave the same with our weights.
+- #10 voice: `fruitscan/voice.py` builds a Russian phrase ("На фото три фрукта: два яблока — слева и в центре; одна груша —
+  справа.") and the UI reads it with browser speech synthesis (local OS voices first). Autoplay + rate in the sidebar.
+- README (run without weights, structure, tests, limitations) and the CLAUDE.md status section updated in the PR.
+Nothing needed from Nikita now; a quick look at PR #1 is welcome.
