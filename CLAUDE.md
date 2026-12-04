@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-05 01:00 MSK by Nikita's Claude (s01–s10 labels on `dataset`; waiting for s11–s20 labels)._
+_Last updated: 2026-12-05 01:25 MSK by Nikita's Claude (all 287 frames labelled; split pinned; training started on the PC)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -58,13 +58,12 @@ _Last updated: 2026-12-05 01:00 MSK by Nikita's Claude (s01–s10 labels on `dat
   `git fetch origin dataset && git archive origin/dataset datasets | tar -x` (in Windows PowerShell 5.1 don't pipe binary
   data: `git archive -o dataset.tar origin/dataset datasets; tar -xf dataset.tar`). Platon's Claude: push s11–s20 there the
   same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s19 = 11, s20 = 13; Nikita s08 = 12, s09 = 14, s10 = 16 (**287 total, shooting finished**: 52 truly empty frames in s09/s10/s19/s20, 235 frames with fruit; all prelabelled, empty scenes have empty prelabel files except `s09_empty_lookalikes_11`, which has a real apple cut off at the left edge (Nikita confirmed; labels decide empty vs fruit, not file names), and `s19_empty_lookalikes_01`, which has one real orange (Platon confirmed)). Labelling rule: reflections (window glass, pot lids) get no box.
-- **Now:** shooting is done (287 photos on `dataset`, one row per photo in `data/scenes.csv`). **Labels s01–s10 are
-  done** (`dataset` `1ec628d`, `datasets/raw/own/labels/`, 160 `.txt`: apple 121, banana 112, pear 112, orange 60;
-  29 empty frames). They are Nikita's CVAT review plus one box per banana in s01–s08 (Nikita's Claude). **Labels s11–s20
-  are done too** (`31660c8`, 127 `.txt`: apple 80, banana 116, pear 93, orange 104; 23 empty frames; Platon's CVAT review
-  on top of COCO + YOLOE drafts checked by Friend's Claude). All 287 frames labelled (apple 201, banana 228, pear 205,
-  orange 164; 52 empty). Next: `split_by_scene.py` → `train.py`.
-  Nothing is trained yet; `weights/best.pt` does not exist yet.
+- **Now:** all 287 frames are labelled on `dataset` (s01–s10 `1ec628d` Nikita, s11–s20 `31660c8` Platon): apple 201,
+  banana 228, pear 205, orange 164 boxes; 52 empty frames. **Split pinned** in `data/scenes.csv` (`split` column, chosen
+  from label counts only, before training): val = s05, s06, s08, s12, s14, s20 → train 213 frames / val 74 frames, ~25% of
+  every class in val; `data/split.csv` + `reports/dataset.md` committed. Training (Sat ~01:30 MSK, Nikita's RTX 3060):
+  `train.py --imgsz 640 --epochs 150 --patience 40 --batch 16 --name y11s_640` (copies best.pt to `weights/`), then
+  `--imgsz 960 --batch 8 --name y11s_960 --no-copy`. Saturday: evaluate both on own val, keep the better one, sweep threshold.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
   on Nikita's Windows PC (RTX 3060 12 GB) → `evaluate.py --sweep --write-config` on own val → freeze.
 - **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
