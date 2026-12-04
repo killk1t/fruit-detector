@@ -13,3 +13,4 @@ numpy>=1.24
 pillow>=10.0
 pyyaml>=6.0
 pytest>=8.0
+albumentations>=2.0   # photometric training augmentations (scripts/train.py --aug hard)
