@@ -1,3 +1,5 @@
+# pip freeze from the environment where the app was checked: macOS (Apple M5), Python 3.12.16.
+# Windows/CUDA: install torch with CUDA from pytorch.org first, then this file or requirements.txt.
 altair==6.3.0
 anyio==4.16.0
 attrs==26.1.0
@@ -19,6 +21,7 @@ jsonschema-specifications==2025.9.1
 kiwisolver==1.5.1
 MarkupSafe==3.0.4
 matplotlib==3.11.2
+mpmath==1.3.0
 narwhals==2.30.0
 networkx==3.7
 numpy==2.5.5
@@ -46,9 +49,9 @@ rpds-py==2026.9.1
 setuptools==84.2.1
 starlette==1.10.0
 streamlit==1.68.0
-sympy==0.7.6.1
-torch==2.4.1
-torchvision==0.19.1
+sympy==1.14.0
+torch==2.15.0
+torchvision==0.29.2
 typing_extensions==4.16.0
 tzdata==2026.6
 ultralytics==8.4.118
