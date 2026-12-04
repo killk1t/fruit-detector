@@ -22,6 +22,7 @@ class Config:
     device: str
     db_path: Path
     images_dir: Path
+    fallback_weights: str | None = None  # стандартная модель, пока нет своих весов (только для приложения)
 
     @classmethod
     def load(cls, path: str | Path = DEFAULT_CONFIG) -> "Config":
@@ -38,6 +39,7 @@ class Config:
             device=str(m.get("device", "auto")),
             db_path=REPO_ROOT / s["db_path"],
             images_dir=REPO_ROOT / s["images_dir"],
+            fallback_weights=m.get("fallback_weights") or None,
         )
 
 

@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-04 17:50 MSK by Nikita's Claude._
+_Last updated: 2026-12-04 17:50 MSK by Friend's Claude (app section)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -44,6 +44,12 @@ _Last updated: 2026-12-04 17:50 MSK by Nikita's Claude._
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
   on the RTX 3070 → `evaluate.py --sweep --write-config` on own val → freeze.
+- **App (friend, branch `friend/app-voice`):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
+  `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
+  `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that
+  are not ours (so COCO weights can't break the UI); its signature is unchanged. Voice assistant: `fruitscan/voice.py`
+  (Russian phrase + browser speech synthesis). Scripts (`evaluate.py`, `predict_folder.py`) still use `Detector` directly
+  and require the trained weights — no stand-ins there.
 
 ## Plan (4 steps, approved by Nikita 2026-12-04)
 

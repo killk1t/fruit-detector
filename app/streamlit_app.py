@@ -5,6 +5,10 @@
 
 Раздел «Детекция»: загрузка JPEG/PNG -> рамки, классы, уверенность, количество по классам -> сохранение в историю.
 Раздел «История»: сохранённые сцены (переживают перезапуск — лежат в SQLite), просмотр, экспорт в CSV/JSON.
+Голосовой помощник: результат описывается короткой фразой по-русски и озвучивается кнопкой (или сразу).
+
+Пока нет обученных весов (weights/best.pt), приложение работает на стандартной COCO-модели или на офлайн-заглушке —
+об этом всегда предупреждает баннер вверху страницы (см. fruitscan.detector.load_detector).
 """
 
 import sys
@@ -12,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -23,6 +28,7 @@ from fruitscan.db import HistoryDB  # noqa: E402
 from fruitscan.draw import draw_boxes  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
+from fruitscan.voice import describe_scene, speech_html  # noqa: E402
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
 cfg = Config.load()
@@ -35,9 +41,28 @@ def get_db() -> HistoryDB:
 
 @st.cache_resource
 def get_detector():
-    from fruitscan.detector import Detector  # тяжёлый импорт (torch) — только при первой детекции
+    """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка."""
+    from fruitscan.detector import load_detector  # тяжёлый импорт (torch) — только при первой детекции
 
-    return Detector.from_config(cfg)
+    return load_detector(cfg)
+
+
+def show_mode_banner(loaded) -> None:
+    if loaded.mode == "fallback":
+        st.warning(loaded.message, icon="⚠️")
+    elif loaded.mode == "stub":
+        st.error(loaded.message, icon="🧪")
+
+
+def voice_block(boxes, image_width: int) -> None:
+    """Голосовой помощник: крупный текст (его читает экранный диктор) + кнопки озвучки."""
+    text = describe_scene(boxes, image_width)
+    st.markdown(f"#### 🗣 {text}")
+    components.html(
+        speech_html(text, autoplay=st.session_state.get("voice_autoplay", False),
+                    rate=st.session_state.get("voice_rate", 1.0)),
+        height=70,
+    )
 
 
 def boxes_table(boxes) -> pd.DataFrame:
@@ -75,11 +100,9 @@ def page_detect(db: HistoryDB) -> None:
         st.error("Не удалось открыть файл как изображение JPEG/PNG.")
         return
 
-    try:
-        detector = get_detector()
-    except FileNotFoundError as e:
-        st.error(str(e))
-        return
+    loaded = get_detector()
+    detector = loaded.detector
+    show_mode_banner(loaded)
 
     with st.spinner("Ищу фрукты…"):
         boxes, ms = detector.predict_timed(image, conf)
@@ -91,6 +114,7 @@ def page_detect(db: HistoryDB) -> None:
     with right:
         show_counts(counts)
         st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог: {conf:.2f}")
+        voice_block(boxes, image.width)
         if boxes:
             st.dataframe(boxes_table(boxes), hide_index=True)
         else:
@@ -99,9 +123,10 @@ def page_detect(db: HistoryDB) -> None:
         with st.form("save_form", clear_on_submit=True):
             note = st.text_input("Заметка к сцене (необязательно)")
             if st.form_submit_button("Сохранить в историю", type="primary"):
+                model_name = cfg.model_name if loaded.mode == "trained" else f"{detector.weights.name} ({loaded.mode})"
                 scene_id = db.save_scene(
-                    data, boxes, original_name=upload.name, model_name=cfg.model_name,
-                    conf_threshold=conf, note=note,
+                    data, boxes, original_name=upload.name, model_name=model_name,
+                    conf_threshold=conf, note=note, meta={"detector_mode": loaded.mode},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
 
@@ -148,6 +173,9 @@ def page_history(db: HistoryDB) -> None:
     with right:
         show_counts(scene["counts"])
         st.caption(f"Модель: {scene['model_name']} · порог: {scene['conf_threshold']}")
+        if scene["meta"].get("detector_mode", "trained") != "trained":
+            st.warning("Этот результат получен не обученной моделью, а стандартной или демо-заглушкой.")
+        voice_block(scene["boxes"], scene["width"] or 1)
         if scene["note"]:
             st.write(f"Заметка: {scene['note']}")
         if scene["boxes"]:
@@ -162,6 +190,10 @@ def main() -> None:
     db = get_db()
     st.sidebar.title("🍎 FruitScan")
     page = st.sidebar.radio("Раздел", ["Детекция", "История"])
+    st.sidebar.subheader("🔊 Голосовой помощник")
+    st.sidebar.checkbox("Озвучивать результат сразу", key="voice_autoplay",
+                        help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить результат».")
+    st.sidebar.select_slider("Скорость речи", options=[0.75, 1.0, 1.25, 1.5], value=1.0, key="voice_rate")
     st.sidebar.caption(f"Модель: {cfg.model_name}\n\nВеса: {cfg.weights.name}")
     if page == "Детекция":
         page_detect(db)
