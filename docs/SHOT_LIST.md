@@ -52,5 +52,15 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 
 Make **one folder per scene, named exactly like the scene id** (for example `s03_cutting_board_close/`) and put that
 scene's photos in it. Both phones name files `IMG_0001.jpg`, so folders keep your photos and your friend's from
-colliding. An import script will rename them to `<scene_id>_<nn>.jpg`, put them into `datasets/raw/own/images/` and
-fill `data/scenes.csv` for you. iPhone: Settings → Camera → Formats → **Most Compatible** (JPEG, not HEIC).
+colliding. iPhone: Settings → Camera → Formats → **Most Compatible** (JPEG, not HEIC).
+
+Then import them (safe to run again after adding more photos; already imported ones are skipped):
+
+```bash
+python scripts/import_photos.py --src "D:/fruit_photos" --dry-run   # show what would happen
+python scripts/import_photos.py --src "D:/fruit_photos"             # copy + fill data/scenes.csv
+```
+
+It renames photos to `<scene_id>_<nn>.jpg` in `datasets/raw/own/images/`, fills `data/scenes.csv` (place, light,
+background from `data/shot_list.csv`), refuses HEIC/video, warns about near-identical photos, and prints photos per
+scene against the plan. You can pass both people's folders at once: `--src D:/nikita_photos D:/friend_photos`.
