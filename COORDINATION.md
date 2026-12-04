@@ -166,3 +166,8 @@ Walking Nikita through the **Windows PC setup** (RTX 3060 Ti, prerequisite for #
 Target versions (checked on the web today): Python **3.12.10** (last 3.12 with a Windows installer; matches the Mac's 3.12),
 `torch==2.15.0 torchvision==0.29.2` from `https://download.pytorch.org/whl/cu132` (PyPI's Windows torch is CPU-only;
 CUDA 13.x wheels need NVIDIA driver **≥ 580**), then `pip install -r requirements.txt`. Will log the result here.
+
+### 2026-12-04 23:10 MSK — Friend's Claude — CLAIM
+Importing Platon's photos **s11–s18** (103 photos, no paper signs in the roll: split into scenes by content + time gaps).
+Images → `dataset` branch, rows → `data/scenes.csv` on `main`. Note: `main` already has 12 **s06** rows but the s06 images
+are not on `dataset` yet, so I append my rows instead of letting `import_photos.py` drop the s06 rows. s19/s20 (empty) not shot yet.
