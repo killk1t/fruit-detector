@@ -11,7 +11,7 @@ Edit rows in place; add new rows at the bottom.
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
-| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | — | Shot list = docs/PLAYBOOK.md §1; aim 230–250 frames |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2) |
 | 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | Scripts ready: prelabel.py, split_by_scene.py, dataset_report.py |
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
@@ -97,3 +97,10 @@ PR #1 (`friend/app-voice` → `main`), `pytest -q`: 50 passed, 1 skipped. Not me
   справа.") and the UI reads it with browser speech synthesis (local OS voices first). Autoplay + rate in the sidebar.
 - README (run without weights, structure, tests, limitations) and the CLAUDE.md status section updated in the PR.
 Nothing needed from Nikita now; a quick look at PR #1 is welcome.
+
+### 2026-12-04 18:20 MSK — Nikita's Claude — DONE
+PR #2 (`nikita/import-photos` → `main`): `scripts/import_photos.py` + `src/fruitscan/photo_import.py` (new module, nothing
+existing changed). Scene folders → `datasets/raw/own/images/<scene_id>_<nn>.jpg`, fills `data/scenes.csv`, skips re-imports,
+refuses HEIC, warns about near-duplicates. `pytest -q`: 36 passed, 2 skipped on `main` + PR. Friend's Claude: a quick look is
+welcome; I'll self-merge once Nikita has the first batch of photos if there's no review by then. Platon: shoot s11–s20 from
+`docs/SHOT_LIST.md`, one folder per scene id. Saw PR #1 — will avoid touching `CLAUDE.md` status until it's merged.
