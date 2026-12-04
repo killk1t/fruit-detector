@@ -16,7 +16,7 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 | s01_kitchen_table_ceiling | 12 | kitchen table, ceiling light | all 4 fruits, from 1 up to 8 per photo; top-down and 45° |
 | s02_wire_bowl_ceiling | 16 | wire fruit bowl, ceiling light (shot) | piles, overlaps, wires covering fruit, banana bunch |
 | s03_cutting_board_warm_lamp | 16 | cutting board, warm lamp (shot) | close-ups, cut-offs, finger over the lens, kiwi/mandarin distractors |
-| s04_dark_cloth_dim | 12 | dark cloth, one dim lamp far away | low light, strong shadows |
+| s04_dark_sofa_table | 19 | dark sofa table, low light (shot) | low light, noise, far shots, mandarin distractors |
 | s05_shopping_bag | 12 | plastic and paper bags, a box | fruit partly inside the bag |
 | s06_hands | 12 | fruit in your hands | different distances and backgrounds |
 | s07_fridge_shelf | 12 | fridge or cupboard shelf | lots of other food around |
