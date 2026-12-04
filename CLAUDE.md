@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-04 23:47 MSK by Nikita's Claude (s09 imported, 260 photos)._
+_Last updated: 2026-12-05 00:00 MSK by Nikita's Claude (s10 imported; shooting finished, 287 photos)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -57,9 +57,10 @@ _Last updated: 2026-12-04 23:47 MSK by Nikita's Claude (s09 imported, 260 photos
   chat; Nikita's Claude imports them with `import_photos.py --dest <dataset worktree>` and pushes. Get them with
   `git fetch origin dataset && git archive origin/dataset datasets | tar -x` (in Windows PowerShell 5.1 don't pipe binary
   data: `git archive -o dataset.tar origin/dataset datasets; tar -xf dataset.tar`). Platon's Claude: push s11–s20 there the
-  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s19 = 11, s20 = 13; Nikita s08 = 12, s09 = 14 (271 total; all prelabelled, empty scenes have empty prelabel files except `s09_empty_lookalikes_11`, which has a real apple cut off at the left edge (Nikita confirmed; labels decide empty vs fruit, not file names), and `s19_empty_lookalikes_01`, which has one real orange (Platon confirmed); s19 not prelabelled yet; s10 not shot yet). Labelling rule: reflections (window glass, pot lids) get no box.
-- **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
-  `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
+  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s19 = 11, s20 = 13; Nikita s08 = 12, s09 = 14, s10 = 16 (**287 total, shooting finished**: 52 truly empty frames in s09/s10/s19/s20, 235 frames with fruit; all prelabelled, empty scenes have empty prelabel files except `s09_empty_lookalikes_11`, which has a real apple cut off at the left edge (Nikita confirmed; labels decide empty vs fruit, not file names), and `s19_empty_lookalikes_01`, which has one real orange (Platon confirmed)). Labelling rule: reflections (window glass, pot lids) get no box.
+- **Now:** shooting is done (287 photos on `dataset`, one row per photo in `data/scenes.csv`). Next human step is
+  labelling: fix the prelabels (Nikita s01–s10, Platon s11–s20), export YOLO `.txt` to `datasets/raw/own/labels/`.
+  Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
   on Nikita's Windows PC (RTX 3060 12 GB) → `evaluate.py --sweep --write-config` on own val → freeze.
 - **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained

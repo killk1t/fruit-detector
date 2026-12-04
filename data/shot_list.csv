@@ -8,7 +8,7 @@ s06_hands,Nikita,12,held in hands (hallway / kitchen),mixed room light,walls / f
 s07_fridge_shelf,Nikita,13,fridge shelves and drawer,fridge light,other food,"cluttered: bread, pots, jars, olives, potatoes next to pears; mandarin decoy; fruit reflected in pot lid (not labelled)"
 s08_pear_vs_apple,Nikita,12,white kitchen table,ceiling light with glare,white table / textbook cover,"green and brown pears next to green apples and bananas; overripe banana bunch with sticker; finger over lens in one shot; textbook cover drawings (no box)"
 s09_empty_lookalikes,Nikita,14,white kitchen table and stone counter,ceiling light,white table / grey counter,"EMPTY: kiwis, mandarins, persimmons, plates with drawings, blue glass, Fruittella gummy pack; finger over lens in one shot; no target fruit except _11 (real apple cut off at left edge, boxed); _03 background pile = mandarins"
-s10_empty_screens_packaging,Nikita,13,desk and kitchen,mixed,mixed,"EMPTY: fruit photos on phone/laptop screen, packaging with fruit pictures, empty bowl, balls"
+s10_empty_screens_packaging,Nikita,16,desk with laptop and kitchen,mixed / warm room light,laptop screen / white table / Christmas tree,"EMPTY: fruit pictures on a laptop screen (pear, orange, banana and apple juice packs, a box of apples), pear pouch, pomegranate print on a bottle, red and gold Christmas baubles, kiwis, Santa plate, floral plate, plastic bags; no target fruit"
 s11_desk_lamp,Friend,12,desk,warm desk lamp,dark desk,"all 4 fruits; 1 -> 8 fruits"
 s12_floor_flash,Friend,12,floor or rug,phone flash ON,rug,"top-down from standing height; harsh flash"
 s13_windowsill,Friend,12,window sill,night (or daylight tomorrow morning),window,"reflections in glass; backlight if daylight"

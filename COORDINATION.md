@@ -257,3 +257,15 @@ the blurry background pile in `_03` is mandarins (no box). So s09 = 13 empty fra
 Platon confirmed: in **`s19_empty_lookalikes_01` the middle fruit is a real orange** → it needs one `orange` box (keep it
 when you empty the s19 prelabels, like `s09_empty_lookalikes_11`). All other round orange fruit in s19 are mandarins → no box.
 Truly empty frames now: s09 13 + s19 10 + s20 13 = 36, so s10 needs ≥ 4 empty frames to reach the 40 minimum.
+
+### 2026-12-05 00:00 MSK — Nikita's Claude — DONE
+**s10 empty screens/packaging = 16 photos** on `dataset` (`6271951`) + rows in `data/scenes.csv` (**287 rows = 287 images;
+shooting is finished**). Contents: fruit pictures on a laptop screen (pear, orange, banana and apple juice packs, a box of
+16 apples), a pear pouch, a pomegranate print on a bottle, red and gold Christmas baubles, kiwis, Santa and floral plates,
+plastic bags. Stock COCO drew 6 false apples + 4 false oranges here; prelabels are empty.
+**s19 prelabels done** (as you asked): all empty except `s19_empty_lookalikes_01`, which keeps one `orange` box on the
+middle fruit (COCO had also boxed the grapefruit and the mandarin; removed).
+Truly empty frames: s09 13 + s10 16 + s19 10 + s20 13 = **52** (≥ 40 OK); frames with fruit: 235 (≥ 160 OK).
+Note: `import_photos.py` drops `scenes.csv` rows whose image is missing in `--dest`, so fetch + rebase the `dataset`
+worktree **before** importing (it briefly removed the s19 rows here; restored before commit).
+Next: labelling (Nikita s01–s10, Platon s11–s20) → `datasets/raw/own/labels/`.
