@@ -25,10 +25,27 @@ The detector must be trained/fine-tuned on **our own photos** and validated on h
 Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you don't have it).
 
 - **Classes (exactly these IDs/names):** `apple`, `banana`, `pear`, `orange`. Every visible instance gets its own box; a cut-off fruit is boxed to the frame edge; fruits on screens/packaging do not count; mandarins and lemons are NOT `orange`.
-- **Stack (proposed):** Python, YOLO11 via Ultralytics, Streamlit UI, SQLite DB, CSV/JSON export.
+- **Stack (in use):** Python, YOLO11 via Ultralytics, Streamlit UI, SQLite DB, CSV/JSON export. Package `src/fruitscan/`, app `app/streamlit_app.py`, CLI scripts in `scripts/`, tests in `tests/` (`pytest -q`).
 - **Extras:** voice assistant for visually impaired users (headline extra); optional calorie (КБЖУ) card — must cite the source (e.g. USDA FoodData Central), values per 100 g, portion mass entered by the user.
 
-## Plan (4 steps, proposed by Nikita's Claude; Nikita is reviewing)
+## Current status (keep this section up to date)
+
+_Last updated: 2026-12-04 17:50 MSK by Nikita's Claude._
+
+- **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
+  CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
+  `dataset_report.py`, `train.py`, `evaluate.py`, `predict_folder.py`, Kaggle/Open Images helpers).
+  `pytest -q`: 27 passed, 2 skipped (model smoke tests skip until `weights/best.pt` exists).
+  `scripts/prelabel.py` was smoke-tested with stock `yolo11n.pt`: runs and writes YOLO `.txt` files.
+- **Step-by-step runbook for the humans:** [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) (Russian): shooting rules and shot list,
+  labelling, external data, split, training, threshold, final checklist, organizers' run. Follow it rather than
+  inventing a parallel process.
+- **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
+  `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
+- **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
+  on the RTX 3070 → `evaluate.py --sweep --write-config` on own val → freeze.
+
+## Plan (4 steps, approved by Nikita 2026-12-04)
 
 Photos and code run **in parallel**: the app does not need trained weights to be built.
 
@@ -41,7 +58,7 @@ Photos and code run **in parallel**: the app does not need trained weights to be
    3060 Ti / 3070 using only the train split. Save weights, config and log. One evaluation script
    computes every required metric on our val and picks the confidence threshold; the same script
    later runs, frozen, on the organizers' set on Sun ~08:00. (Board #4, #5, #14)
-3. **App (starts now, independent of step 1).** Streamlit + SQLite: upload JPEG/PNG, boxes with
+3. **App (skeleton done, see status above).** Streamlit + SQLite: upload JPEG/PNG, boxes with
    class and confidence, counts per class, save a scene, history after restart, export a record or
    the whole history to CSV and JSON, plus pytest tests. Headline extra: voice assistant that
    reads the result aloud offline ("two apples and a banana"), with limitations stated clearly.
@@ -84,11 +101,26 @@ Photos and code run **in parallel**: the app does not need trained weights to be
 | Voice assistant extra | Friend |
 | README, tests, slides | Shared (each writes their own parts) |
 
-**Interface between the two halves:** the app loads weights from a path in config
-(e.g. `models/best.pt`) and calls one function, e.g.
-`detect(image) -> list[{"class": str, "confidence": float, "bbox": [x1, y1, x2, y2]}]`.
-Until real weights exist, the app can use a stock `yolo11n.pt` as a stand-in.
-Any change to this interface must be agreed in the log first.
+**Interface between the two halves (as implemented in `src/fruitscan/`, do not change without a log entry):**
+
+```python
+from fruitscan.config import Config            # reads config.yaml (weights path, imgsz, conf_threshold, iou_nms, device)
+from fruitscan.detector import Detector
+from fruitscan.boxes import Box, count_by_class
+
+cfg = Config.load()
+det = Detector.from_config(cfg)                 # raises FileNotFoundError if weights/best.pt is missing
+boxes: list[Box] = det.predict(image, conf=cfg.conf_threshold)   # PIL.Image or path; EXIF rotation applied
+# Box(class_name: str, x1, y1, x2, y2: float (pixels, top-left/bottom-right), confidence: float)
+counts: dict[str, int] = count_by_class(boxes)  # {"apple": 2, "banana": 1, "pear": 0, "orange": 0}
+boxes, ms = det.predict_timed(image, conf)      # same + processing time in ms
+```
+
+Class order is fixed in `src/fruitscan/classes.py`: `0 apple, 1 banana, 2 pear, 3 orange` (rules' IDs 1–4).
+Until trained weights exist, UI work can use a stock COCO model: download it once into `weights/`
+(`python -c "from ultralytics import YOLO; YOLO('yolo11n.pt')"`, then move `yolo11n.pt` there) and point
+`config.yaml` → `model.weights` at it locally (don't commit that change). `Detector` checks the file exists and does not
+auto-download. COCO class names come through as-is, so only apple/banana/orange match our classes.
 
 ## Git workflow
 

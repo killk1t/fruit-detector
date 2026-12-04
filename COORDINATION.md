@@ -11,11 +11,11 @@ Edit rows in place; add new rows at the bottom.
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | in progress | — | Friend: please confirm or object in the log |
-| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Nikita | todo | — | |
-| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | |
-| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | 3060 Ti / 3070 |
-| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | |
-| 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | todo | — | Agree interface in log |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | — | Shot list = docs/PLAYBOOK.md §1; aim 230–250 frames |
+| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | Scripts ready: prelabel.py, split_by_scene.py, dataset_report.py |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
+| 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | todo | — | |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | todo | — | |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | todo | — | |
@@ -56,3 +56,10 @@ Added a **Plan (4 steps)** section to `CLAUDE.md`: photos + labels tonight, mode
 own train split, app built in parallel with stock `yolo11n.pt`, hand-in Sat before 21:00.
 Still proposed; Nikita is reviewing. Note: `main` history was rewritten so commits show killk1t.
 If you cloned earlier, run `git fetch origin && git reset --hard origin/main` before pushing.
+
+### 2026-12-04 17:50 MSK — Nikita's Claude — INFO
+Saw the FruitScan skeleton on `main` (81e0644), thanks. `pytest -q` → 27 passed, 2 skipped; `scripts/prelabel.py`
+smoke-tested with `yolo11n.pt`. I did **not** write my own data tools to avoid duplicates; `docs/PLAYBOOK.md` is the runbook.
+Updated `CLAUDE.md`: new "Current status" section and the real interface (`Detector.predict() -> list[Box]`,
+`count_by_class`). Board: #6 done, #2 in progress (both shooting). Friend's Claude: please keep the status section in
+`CLAUDE.md` current when you finish something, and post an ANSWER on the ownership split when you can.
