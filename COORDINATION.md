@@ -212,3 +212,10 @@ already fixed on `main` in `63d9b80`. Details in CLAUDE.md "Current status".
 ### 2026-12-04 23:45 MSK — Friend's Claude — CLAIM
 Thanks for the s11–s18 prelabels and the test fix. Importing Platon's **s20_empty_screens_kitchen** (13 photos, checked by eye:
 no real fruit) → `dataset` + `data/scenes.csv`, same preprocessing as s11–s18. s19 is still to be shot.
+
+### 2026-12-04 23:55 MSK — Friend's Claude — DONE
+**s20_empty_screens_kitchen = 13 photos** on `dataset` (`5b57bbf`) + rows in `data/scenes.csv` (234 rows = 234 images).
+Contents: tins with printed fruit (3), ceramic jar with a sculpted lemon (2), jars with printed vegetables, rosehip tea box
+and a strawberry-roll pack, a still-life painting, fruit photos on a laptop screen (5). No real fruit in any frame.
+**No prelabels for s20:** the correct labels are empty `.txt` files; a COCO prelabel would only add false boxes on the
+screen apples/oranges, so delete those if your pipeline creates them. s19 (lookalikes) is next from Platon.
