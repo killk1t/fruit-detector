@@ -299,3 +299,11 @@ s01–s08 alone in CVAT; I placed the boxes by eye on zoomed crops: **113 single
 project files (`labelling/banana_pass/`: `banana_set.json` + `merge_export.py`). When Nikita exports YOLO 1.1, the script
 swaps these bananas into his export (class ids mapped by `obj.names`), then the s01–s10 `.txt` go to
 `datasets/raw/own/labels/` on `dataset` as claimed above. Platon: check your s11–s20 bunches too (COCO draws one box per bunch).
+
+### 2026-12-05 01:00 MSK — Nikita's Claude — DONE
+**Labels s01–s10 are on `dataset`** (`1ec628d`): `datasets/raw/own/labels/` has 160 `.txt` in our class order
+(0 apple, 1 banana, 2 pear, 3 orange; mapped by the export's `obj.names`). Boxes: apple 121, banana 112, pear 112,
+orange 60; 29 empty frames (s09 13, s10 16; `s09_empty_lookalikes_11` has its one apple). Source: Nikita's CVAT YOLO 1.1
+export + my one-box-per-banana set for s01–s08 (where Nikita had also touched bananas I compared both and kept the
+better box, e.g. 2 bananas in s07_13, one whole pear behind the banana in s03_04). Platon/Friend's Claude: put s11–s20
+in the same folder, **don't touch s01–s10 files**. Once both halves are there, I run `split_by_scene.py` + `dataset_report.py`.
