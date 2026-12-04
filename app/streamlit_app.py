@@ -3,7 +3,7 @@
 Запуск из корня репозитория:
     streamlit run app/streamlit_app.py
 
-Раздел «Детекция»: загрузка JPEG/PNG -> рамки, классы, уверенность, количество по классам -> сохранение в историю.
+Раздел «Детекция»: загрузка JPEG/PNG или снимок с камеры -> рамки, классы, уверенность, количество по классам -> сохранение в историю.
 Раздел «История»: сохранённые сцены (переживают перезапуск — лежат в SQLite), просмотр, экспорт в CSV/JSON.
 Голосовой помощник: результат описывается короткой фразой по-русски и озвучивается кнопкой (или сразу).
 
@@ -11,6 +11,7 @@
 об этом всегда предупреждает баннер вверху страницы (см. fruitscan.detector.load_detector).
 """
 
+import hashlib
 import sys
 from pathlib import Path
 
@@ -81,6 +82,26 @@ def show_counts(counts: dict) -> None:
 
 
 # ---------------- Детекция ----------------
+def pick_photo() -> tuple[bytes, str] | None:
+    """Источник фото: файл или камера. Возвращает (байты картинки, имя) или None, пока фото нет."""
+    source = st.radio(
+        "Откуда взять фото", ["Файл", "Камера"], horizontal=True,
+        help="Камера работает прямо в браузере: при первом снимке браузер спросит разрешение.",
+    )
+    if source == "Камера":
+        shot = st.camera_input("Сфотографируйте фрукты")
+        if shot is None:
+            st.info("Наведите камеру на фрукты и нажмите кнопку снимка под изображением.")
+            return None
+        data = shot.getvalue()
+        return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
+    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"])
+    if upload is None:
+        st.info("Загрузите фото — приложение найдёт яблоки, бананы, груши и апельсины.")
+        return None
+    return upload.getvalue(), upload.name
+
+
 def page_detect(db: HistoryDB) -> None:
     st.header("Детекция и подсчёт фруктов")
     conf = st.sidebar.slider(
@@ -88,12 +109,10 @@ def page_detect(db: HistoryDB) -> None:
         help=f"Рабочий порог {cfg.conf_threshold:.2f} выбран на собственной проверочной части. "
              "Меняйте только для экспериментов.",
     )
-    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"])
-    if upload is None:
-        st.info("Загрузите фото — приложение найдёт яблоки, бананы, груши и апельсины.")
+    photo = pick_photo()
+    if photo is None:
         return
-
-    data = upload.getvalue()
+    data, photo_name = photo
     try:
         image = open_image(data)
     except Exception:
@@ -110,7 +129,7 @@ def page_detect(db: HistoryDB) -> None:
 
     left, right = st.columns([3, 2])
     with left:
-        st.image(draw_boxes(image, boxes), caption=upload.name)
+        st.image(draw_boxes(image, boxes), caption=photo_name)
     with right:
         show_counts(counts)
         st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог: {conf:.2f}")
@@ -125,7 +144,7 @@ def page_detect(db: HistoryDB) -> None:
             if st.form_submit_button("Сохранить в историю", type="primary"):
                 model_name = cfg.model_name if loaded.mode == "trained" else f"{detector.weights.name} ({loaded.mode})"
                 scene_id = db.save_scene(
-                    data, boxes, original_name=upload.name, model_name=model_name,
+                    data, boxes, original_name=photo_name, model_name=model_name,
                     conf_threshold=conf, note=note, meta={"detector_mode": loaded.mode},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
