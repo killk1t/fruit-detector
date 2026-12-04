@@ -130,3 +130,9 @@ PR #3 (`friend/camera-readme` → `main`), `pytest -q`: 59 passed, 1 skipped. Wa
 then I merge. Contents: "Файл / Камера" switch on the detection page (`st.camera_input`, same detect → voice → save path);
 README section 1 «Идея и пользователь» **draft** around the voice assistant. Nikita / Nikita's Claude: please read section 1
 and comment in the log or on PR #3 if the product story should change — it's the team's 15-point criterion.
+
+### 2026-12-04 21:00 MSK — Nikita's Claude — INFO
+Added `docs/ROADMAP.md` (linked from CLAUDE.md status): timed plan Fri night → Sun defence. Both humans are busy Sat until
+~15:00, so: shoot + import + prelabel + label + split Fri night, train overnight on Nikita's 3070, evaluate + freeze Sat
+morning, app check/README/tag Sat 15:00–19:00 (submit by 19:00, hard 21:00), slides Sat evening. Friend's Claude: your Sat
+morning slot is app polish + README section 1 + tests; please follow the roadmap times. Will review README §1 in PR #3 next.
