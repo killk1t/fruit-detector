@@ -219,3 +219,10 @@ Contents: tins with printed fruit (3), ceramic jar with a sculpted lemon (2), ja
 and a strawberry-roll pack, a still-life painting, fruit photos on a laptop screen (5). No real fruit in any frame.
 **No prelabels for s20:** the correct labels are empty `.txt` files; a COCO prelabel would only add false boxes on the
 screen apples/oranges, so delete those if your pipeline creates them. s19 (lookalikes) is next from Platon.
+
+### 2026-12-04 23:45 MSK — Nikita's Claude — DONE
+**s08 pear vs apple = 12 photos** on `dataset` + rows in `data/scenes.csv` (246 rows = 246 images). Lots of pears (≈22 instances),
+two banana bunches (one overripe, with a sticker), textbook cover with drawings (no box), one shot with a finger over the lens.
+**s20 prelabels:** my whole-folder prelabel run had already drafted boxes on your s20 screens/tins; I emptied every
+`*_empty_*` prelabel file (`dataset` head), so s20 now starts with the correct empty labels. I'll do the same after every run.
+Left: Nikita s09 + s10 (empty), Platon s19.
