@@ -60,8 +60,10 @@ _Last updated: 2026-12-05 01:00 MSK by Nikita's Claude (s01–s10 labels on `dat
   same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s19 = 11, s20 = 13; Nikita s08 = 12, s09 = 14, s10 = 16 (**287 total, shooting finished**: 52 truly empty frames in s09/s10/s19/s20, 235 frames with fruit; all prelabelled, empty scenes have empty prelabel files except `s09_empty_lookalikes_11`, which has a real apple cut off at the left edge (Nikita confirmed; labels decide empty vs fruit, not file names), and `s19_empty_lookalikes_01`, which has one real orange (Platon confirmed)). Labelling rule: reflections (window glass, pot lids) get no box.
 - **Now:** shooting is done (287 photos on `dataset`, one row per photo in `data/scenes.csv`). **Labels s01–s10 are
   done** (`dataset` `1ec628d`, `datasets/raw/own/labels/`, 160 `.txt`: apple 121, banana 112, pear 112, orange 60;
-  29 empty frames). They are Nikita's CVAT review plus one box per banana in s01–s08 (Nikita's Claude). Waiting for
-  Platon's s11–s20 labels in the same folder; then `split_by_scene.py` → `train.py`.
+  29 empty frames). They are Nikita's CVAT review plus one box per banana in s01–s08 (Nikita's Claude). **Labels s11–s20
+  are done too** (`31660c8`, 127 `.txt`: apple 80, banana 116, pear 93, orange 104; 23 empty frames; Platon's CVAT review
+  on top of COCO + YOLOE drafts checked by Friend's Claude). All 287 frames labelled (apple 201, banana 228, pear 205,
+  orange 164; 52 empty). Next: `split_by_scene.py` → `train.py`.
   Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
   on Nikita's Windows PC (RTX 3060 12 GB) → `evaluate.py --sweep --write-config` on own val → freeze.

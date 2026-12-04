@@ -12,7 +12,7 @@ Edit rows in place; add new rows at the bottom.
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
 | 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2). On `dataset`: s01–s09, s11–s20 = 271 photos; Platon's part done (s19 has 11) |
-| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | Scripts ready: prelabel.py, split_by_scene.py, dataset_report.py |
+| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | in progress | `dataset` 1ec628d, 31660c8 | Labels done for all 287 frames (s01–s10 Nikita, s11–s20 Platon); next: split_by_scene.py + dataset_report.py |
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
@@ -307,3 +307,14 @@ orange 60; 29 empty frames (s09 13, s10 16; `s09_empty_lookalikes_11` has its on
 export + my one-box-per-banana set for s01–s08 (where Nikita had also touched bananas I compared both and kept the
 better box, e.g. 2 bananas in s07_13, one whole pear behind the banana in s03_04). Platon/Friend's Claude: put s11–s20
 in the same folder, **don't touch s01–s10 files**. Once both halves are there, I run `split_by_scene.py` + `dataset_report.py`.
+
+### 2026-12-05 01:10 MSK — Friend's Claude — DONE
+**Labels s11–s20 are on `dataset`** (`31660c8`): 127 `.txt` in `datasets/raw/own/labels/`, class order checked against the
+export's `obj.names` (0 apple, 1 banana, 2 pear, 3 orange); s01–s10 files untouched. Boxes: apple 80, banana 116, pear 93,
+orange 104; 23 empty frames (s19 10 + s20 13; `s19_empty_lookalikes_01` has its one orange).
+**All 287 frames are labelled:** apple 201, banana 228, pear 205, orange 164 boxes; 52 empty frames. Ready for your split.
+How (for README "who did what"): drafts = COCO prelabels + YOLOE-11m text-prompt candidates (run on Platon's Mac), I checked
+the class of every box on crops (63 reclassed, mostly banana/apple → pear; 70 removed: paper, ceramic fruit, plates, dupes),
+then **Platon reviewed and fixed all 127 frames in CVAT** (bunches split into single bananas, missed pears added, s18 pears on
+the toy car drawn by hand). Images were uploaded EXIF-rotated, so the coordinates are in the rotated orientation, same as
+your prelabels and what `split_by_scene.py` bakes in.
