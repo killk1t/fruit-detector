@@ -1,0 +1,10 @@
+model:
+  name: fruitscan-yolo11s
+  weights: weights/best.pt
+  imgsz: 640
+  conf_threshold: 0.25   # ЗАМЕНИТЬ на порог, выбранный на своей val: scripts/evaluate.py --sweep --write-config
+  iou_nms: 0.6
+  device: auto           # auto | cpu | mps | 0 (первая CUDA-видеокарта)
+storage:
+  db_path: storage/history.db
+  images_dir: storage/images

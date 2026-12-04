@@ -1,0 +1,10 @@
+# Минимальные версии. После установки зафиксируйте точные версии для README:
+#   pip freeze > requirements.lock.txt
+# На Windows с NVIDIA сначала поставьте torch с поддержкой CUDA командой с pytorch.org, потом этот файл.
+ultralytics>=8.3
+streamlit>=1.36
+pandas>=2.0
+numpy>=1.24
+pillow>=10.0
+pyyaml>=6.0
+pytest>=8.0

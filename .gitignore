@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+
+# данные и результаты обучения храним отдельно (ссылки — в README)
+datasets/
+# журнал обучения (args.yaml, results.csv, графики, train_meta.json) коммитим, веса из runs/ — нет
+runs/*/weights/
+*.pt
+!weights/best.pt
+
+# история приложения — локальная для каждого пользователя
+storage/

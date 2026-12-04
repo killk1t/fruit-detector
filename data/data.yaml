@@ -1,0 +1,14 @@
+# Конфигурация набора для Ultralytics. Пути относительно корня репозитория;
+# scripts/train.py сам превращает их в абсолютные, так что работает и на Mac, и на Windows.
+path: datasets
+train:
+  - own/train/images
+  - kaggle_yolo/images     # стартовый Kaggle-набор (только train)
+  - openimages_yolo/images # груши и др. из Open Images V7 (только train), scripts/download_openimages.py
+  # отсутствующие папки scripts/train.py просто пропустит с предупреждением
+val: own/val/images         # своя проверочная часть: выбор лучшей эпохи и порога, веса на ней не обновляются
+names:
+  0: apple
+  1: banana
+  2: pear
+  3: orange

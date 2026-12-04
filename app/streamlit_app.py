@@ -1,0 +1,172 @@
+"""Веб-интерфейс FruitScan.
+
+Запуск из корня репозитория:
+    streamlit run app/streamlit_app.py
+
+Раздел «Детекция»: загрузка JPEG/PNG -> рамки, классы, уверенность, количество по классам -> сохранение в историю.
+Раздел «История»: сохранённые сцены (переживают перезапуск — лежат в SQLite), просмотр, экспорт в CSV/JSON.
+"""
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from fruitscan.boxes import count_by_class  # noqa: E402
+from fruitscan.classes import CLASS_LABELS_RU, CLASS_NAMES  # noqa: E402
+from fruitscan.config import Config  # noqa: E402
+from fruitscan.db import HistoryDB  # noqa: E402
+from fruitscan.draw import draw_boxes  # noqa: E402
+from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
+from fruitscan.images import open_image  # noqa: E402
+
+st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
+cfg = Config.load()
+
+
+@st.cache_resource
+def get_db() -> HistoryDB:
+    return HistoryDB(cfg.db_path, cfg.images_dir)
+
+
+@st.cache_resource
+def get_detector():
+    from fruitscan.detector import Detector  # тяжёлый импорт (torch) — только при первой детекции
+
+    return Detector.from_config(cfg)
+
+
+def boxes_table(boxes) -> pd.DataFrame:
+    return pd.DataFrame([
+        {"Класс": CLASS_LABELS_RU[b.class_name], "Уверенность": round(b.confidence, 3),
+         "x1": round(b.x1), "y1": round(b.y1), "x2": round(b.x2), "y2": round(b.y2)}
+        for b in sorted(boxes, key=lambda b: -b.confidence)
+    ])
+
+
+def show_counts(counts: dict) -> None:
+    cols = st.columns(len(CLASS_NAMES) + 1)
+    for col, c in zip(cols, CLASS_NAMES):
+        col.metric(CLASS_LABELS_RU[c].capitalize(), counts[c])
+    cols[-1].metric("Всего", sum(counts.values()))
+
+
+# ---------------- Детекция ----------------
+def page_detect(db: HistoryDB) -> None:
+    st.header("Детекция и подсчёт фруктов")
+    conf = st.sidebar.slider(
+        "Порог уверенности", 0.05, 0.95, float(cfg.conf_threshold), 0.01,
+        help=f"Рабочий порог {cfg.conf_threshold:.2f} выбран на собственной проверочной части. "
+             "Меняйте только для экспериментов.",
+    )
+    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"])
+    if upload is None:
+        st.info("Загрузите фото — приложение найдёт яблоки, бананы, груши и апельсины.")
+        return
+
+    data = upload.getvalue()
+    try:
+        image = open_image(data)
+    except Exception:
+        st.error("Не удалось открыть файл как изображение JPEG/PNG.")
+        return
+
+    try:
+        detector = get_detector()
+    except FileNotFoundError as e:
+        st.error(str(e))
+        return
+
+    with st.spinner("Ищу фрукты…"):
+        boxes, ms = detector.predict_timed(image, conf)
+    counts = count_by_class(boxes)
+
+    left, right = st.columns([3, 2])
+    with left:
+        st.image(draw_boxes(image, boxes), caption=upload.name)
+    with right:
+        show_counts(counts)
+        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог: {conf:.2f}")
+        if boxes:
+            st.dataframe(boxes_table(boxes), hide_index=True)
+        else:
+            st.warning("Фрукты не найдены. Если они на фото есть — попробуйте другой ракурс или освещение.")
+
+        with st.form("save_form", clear_on_submit=True):
+            note = st.text_input("Заметка к сцене (необязательно)")
+            if st.form_submit_button("Сохранить в историю", type="primary"):
+                scene_id = db.save_scene(
+                    data, boxes, original_name=upload.name, model_name=cfg.model_name,
+                    conf_threshold=conf, note=note,
+                )
+                st.success(f"Сцена сохранена в историю (№{scene_id}).")
+
+
+# ---------------- История ----------------
+def page_history(db: HistoryDB) -> None:
+    st.header("История сохранённых результатов")
+    scenes = db.list_scenes()
+    if not scenes:
+        st.info("История пуста. Сохраните результат на странице «Детекция».")
+        return
+
+    st.dataframe(pd.DataFrame([
+        {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
+         **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
+        for s in scenes
+    ]), hide_index=True)
+
+    by_id = {s["id"]: s for s in scenes}
+    label = lambda i: f"№{i} · {by_id[i]['created_at'][:16].replace('T', ' ')} · {by_id[i]['original_name']}"  # noqa: E731
+
+    st.subheader("Экспорт")
+    select_all = st.checkbox("Выбрать всю историю")
+    chosen = list(by_id) if select_all else st.multiselect("Записи для выгрузки", list(by_id), format_func=label)
+    if chosen:
+        selected = [by_id[i] for i in chosen]
+        c1, c2, c3 = st.columns(3)
+        c1.download_button("JSON (всё)", to_json(selected), "fruitscan_export.json", "application/json")
+        c2.download_button("CSV: количество по сценам", to_csv_summary(selected), "fruitscan_counts.csv", "text/csv")
+        c3.download_button("CSV: все рамки", to_csv_detections(selected), "fruitscan_boxes.csv", "text/csv")
+    else:
+        st.caption("Выберите записи, чтобы выгрузить их в CSV или JSON.")
+
+    st.subheader("Просмотр сцены")
+    sid = st.selectbox("Сцена", list(by_id), format_func=label)
+    scene = by_id[sid]
+    path = db.image_path(scene)
+    left, right = st.columns([3, 2])
+    with left:
+        if path.exists():
+            st.image(draw_boxes(open_image(path), scene["boxes"]))
+        else:
+            st.error(f"Файл изображения не найден: {path}")
+    with right:
+        show_counts(scene["counts"])
+        st.caption(f"Модель: {scene['model_name']} · порог: {scene['conf_threshold']}")
+        if scene["note"]:
+            st.write(f"Заметка: {scene['note']}")
+        if scene["boxes"]:
+            st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
+        if st.checkbox("Удалить эту запись"):
+            if st.button("Подтвердить удаление", type="secondary"):
+                db.delete_scene(sid)
+                st.rerun()
+
+
+def main() -> None:
+    db = get_db()
+    st.sidebar.title("🍎 FruitScan")
+    page = st.sidebar.radio("Раздел", ["Детекция", "История"])
+    st.sidebar.caption(f"Модель: {cfg.model_name}\n\nВеса: {cfg.weights.name}")
+    if page == "Детекция":
+        page_detect(db)
+    else:
+        page_history(db)
+
+
+main()

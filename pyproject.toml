@@ -1,0 +1,9 @@
+[project]
+name = "fruitscan"
+version = "0.1.0"
+description = "Детекция и подсчёт фруктов (apple, banana, pear, orange) с историей и экспортом"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
