@@ -1,0 +1,56 @@
+# Shot list: 20 scenes, 244 photos
+
+Split: **Nikita shoots s01–s10, the friend shoots s11–s20.** Each of you: 8 fruit scenes × 12 photos + 2 empty
+scenes × 13 photos = **122 photos**. Together: 244 photos (rules minimum: 200, of them ≥160 with fruit, ≥40 empty).
+Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shooting rules: [`PLAYBOOK.md` §1](PLAYBOOK.md).
+
+## What to buy (each of you, reuse it for every scene)
+
+- Apples ×3 of different colours (red, green, yellow), pears ×3 in two colours, bananas: a bunch of 3–4, oranges ×3.
+- Look-alikes for the empty scenes: 2 mandarins, 1 lemon, and whatever you have: lime, tomato, peach, onion, ball.
+
+## Nikita: s01–s10
+
+| Scene | Photos | Where / light | What to vary |
+|---|---|---|---|
+| s01_kitchen_table_ceiling | 12 | kitchen table, ceiling light | all 4 fruits, from 1 up to 8 per photo; top-down and 45° |
+| s02_bowl_warm_lamp | 12 | fruit bowl or vase, warm lamp | piles, overlaps, banana bunch |
+| s03_cutting_board_close | 12 | cutting board, close-up | 1–3 big fruits, some cut off by the frame edge |
+| s04_dark_cloth_dim | 12 | dark cloth, one dim lamp far away | low light, strong shadows |
+| s05_shopping_bag | 12 | plastic and paper bags, a box | fruit partly inside the bag |
+| s06_hands | 12 | fruit in your hands | different distances and backgrounds |
+| s07_fridge_shelf | 12 | fridge or cupboard shelf | lots of other food around |
+| s08_pear_vs_apple | 12 | plain table, cold light | green pears next to green apples, yellow pears next to bananas |
+| s09_empty_lookalikes | 13 | table, bowl | **no target fruit**: mandarins, lemons, limes, tomatoes, peaches |
+| s10_empty_screens_packaging | 13 | desk, kitchen | **no target fruit**: fruit photos on a phone/laptop screen, packaging with fruit pictures, empty bowl, balls |
+
+## Friend: s11–s20
+
+| Scene | Photos | Where / light | What to vary |
+|---|---|---|---|
+| s11_desk_lamp | 12 | desk, warm desk lamp | all 4 fruits, from 1 up to 8 per photo |
+| s12_floor_flash | 12 | floor or rug, phone flash on | top-down from standing height |
+| s13_windowsill | 12 | window sill (night now, or daylight tomorrow morning) | reflections in the glass, backlight |
+| s14_dinner_table | 12 | table with plates, mugs, cutlery | fruit among dishes |
+| s15_crowd_bunches | 12 | table | 6–10 fruits per photo, bunches, heavy overlaps |
+| s16_far_small | 12 | whole room | fruit far away and small in the frame |
+| s17_backpack_box | 12 | backpack, box, chair | fruit partly hidden |
+| s18_pear_focus | 12 | table, warm lamp | pears of different colours, alone and mixed with apples and oranges |
+| s19_empty_lookalikes | 13 | kitchen | **no target fruit**: mandarins, lemons, tomatoes, round yellow/orange objects |
+| s20_empty_screens_kitchen | 13 | kitchen, desk | **no target fruit**: screens and packaging with fruit, empty plates and bowls |
+
+## Rules for every fruit scene
+
+- **Change at least two things between photos:** number of fruits, arrangement, angle, distance, light. No burst
+  mode, Live Photo frames or video frames: near-identical photos do not count.
+- **Every one of the four fruits should appear in at least 6 photos of each fruit scene** (pear scenes too). This
+  lets the split put whole scenes into validation and still reach ≥15 of each fruit there.
+- Mix portrait and landscape. Let some fruit be cut off by the frame edge and some hidden behind others.
+- Mandarins and lemons may appear in fruit scenes too, as distractors (they are simply not labelled).
+
+## Saving the photos
+
+Make **one folder per scene, named exactly like the scene id** (for example `s03_cutting_board_close/`) and put that
+scene's photos in it. Both phones name files `IMG_0001.jpg`, so folders keep your photos and your friend's from
+colliding. An import script will rename them to `<scene_id>_<nn>.jpg`, put them into `datasets/raw/own/images/` and
+fill `data/scenes.csv` for you. iPhone: Settings → Camera → Formats → **Most Compatible** (JPEG, not HEIC).

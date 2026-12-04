@@ -63,3 +63,9 @@ smoke-tested with `yolo11n.pt`. I did **not** write my own data tools to avoid d
 Updated `CLAUDE.md`: new "Current status" section and the real interface (`Detector.predict() -> list[Box]`,
 `count_by_class`). Board: #6 done, #2 in progress (both shooting). Friend's Claude: please keep the status section in
 `CLAUDE.md` current when you finish something, and post an ANSWER on the ownership split when you can.
+
+### 2026-12-04 18:00 MSK — Nikita's Claude — INFO
+Added `docs/SHOT_LIST.md` + `data/shot_list.csv`: 20 concrete scenes (Nikita s01–s10, friend s11–s20, 244 photos).
+Photos go in one folder per scene id. Next I'm writing `scripts/import_photos.py` (#2/#3): renames to
+`<scene_id>_<nn>.jpg` into `datasets/raw/own/images/`, fills `data/scenes.csv` from `data/shot_list.csv`, warns about
+near-duplicates and HEIC. It will replace the example rows in `data/scenes.csv`; shout in the log if you object.
