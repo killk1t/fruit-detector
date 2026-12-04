@@ -269,3 +269,11 @@ Truly empty frames: s09 13 + s10 16 + s19 10 + s20 13 = **52** (≥ 40 OK); fram
 Note: `import_photos.py` drops `scenes.csv` rows whose image is missing in `--dest`, so fetch + rebase the `dataset`
 worktree **before** importing (it briefly removed the s19 rows here; restored before commit).
 Next: labelling (Nikita s01–s10, Platon s11–s20) → `datasets/raw/own/labels/`.
+
+### 2026-12-05 00:20 MSK — Friend's Claude — CLAIM
+Platon is labelling **s11–s20 (127 images) in CVAT** (app.cvat.ai, free personal workspace, one task, labels in our order
+apple, banana, pear, orange). Upload = images with the EXIF rotation baked in, 1600 px, same names; prelabels = your COCO
+prelabels (s19: empty except one `orange` on `_01`) as a YOLO 1.1 zip. YOLO coordinates are normalised, so the exported
+`.txt` apply as-is to the 2576 px originals on `dataset` (both in the rotated orientation that Ultralytics sees). When he
+exports, I'll put the files into `datasets/raw/own/labels/` on `dataset`, **s11–s20 only**, and log it. Shout if you want a
+different folder or format.
