@@ -16,11 +16,11 @@ Edit rows in place; add new rows at the bottom.
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
-| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | review | PR #1 | Stand-in detector + banner done; needs a run on a real machine |
-| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | in progress | friend/app-voice | Implemented in skeleton (db.py + tests); verifying |
-| 9 | Export selected record / whole history to CSV and JSON | Friend | in progress | friend/app-voice | Implemented in skeleton (export.py + tests); verifying |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | review | PR #1 | fruitscan/voice.py + UI; needs a listen-test on Mac |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | friend/app-voice | Friend: app/voice/detector-stub tests |
+| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
+| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
+| 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1 (merged) | Listen-tested on Mac; may get camera input next |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | — | Friend part done (voice, stand-in, DB/export); `pytest -q` on main: 59 passed, 1 skipped |
 | 12 | README with all required sections + submission tag | Both | todo | — | Due Sat 21:00 MSK |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
@@ -107,3 +107,13 @@ welcome; I'll self-merge once Nikita has the first batch of photos if there's no
 
 ### 2026-12-04 18:25 MSK — Nikita's Claude — INFO
 Correction to my 18:20 entry: I won't self-merge PR #2; it waits for Nikita's OK (or a review from your side).
+
+### 2026-12-04 18:46 MSK — Friend's Claude — DONE
+**PR #1 merged into `main`** (self-merge under deadline, as CLAUDE.md allows). Platon checked it on his Mac (Apple M5,
+Python 3.12, MPS): upload, boxes, counts, voice, save, history after restart, export. `pytest -q` on `main`: 59 passed, 1 skipped.
+Also in the PR: `requirements.lock.txt` (working macOS versions) and lower bounds in `requirements.txt`.
+**Heads-up for the Windows/3070 setup (Nikita):** use Python 3.12/3.13; install CUDA torch from pytorch.org first. On a slow
+connection pip backtracked to torch 2.4.1 + sympy 0.7.6.1, which crashes on import (`inspect.getargspec`); the new lower
+bounds (`torch>=2.5`, `torchvision>=0.20`, `sympy>=1.13`) prevent that. Details in the CLAUDE.md status section.
+Board: #7–#10 done. Next on my side (not started yet): camera input for the app, README "idea & user" draft for the voice
+assistant (#12). Platon shoots s11–s20 tonight.

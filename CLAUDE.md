@@ -30,12 +30,12 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-04 17:50 MSK by Friend's Claude (app section)._
+_Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment notes)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
   `dataset_report.py`, `train.py`, `evaluate.py`, `predict_folder.py`, Kaggle/Open Images helpers).
-  `pytest -q`: 27 passed, 2 skipped (model smoke tests skip until `weights/best.pt` exists).
+  `pytest -q` on `main` after PR #1: 59 passed, 1 skipped (model smoke tests skip until `weights/best.pt` exists).
   `scripts/prelabel.py` was smoke-tested with stock `yolo11n.pt`: runs and writes YOLO `.txt` files.
 - **Step-by-step runbook for the humans:** [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) (Russian): shooting rules and shot list,
   labelling, external data, split, training, threshold, final checklist, organizers' run. Follow it rather than
@@ -49,12 +49,17 @@ _Last updated: 2026-12-04 17:50 MSK by Friend's Claude (app section)._
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
   on the RTX 3070 → `evaluate.py --sweep --write-config` on own val → freeze.
-- **App (friend, branch `friend/app-voice`):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
+- **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that
   are not ours (so COCO weights can't break the UI); its signature is unchanged. Voice assistant: `fruitscan/voice.py`
   (Russian phrase + browser speech synthesis). Scripts (`evaluate.py`, `predict_folder.py`) still use `Detector` directly
   and require the trained weights — no stand-ins there.
+- **Environment (learned the hard way on the Mac):** use **Python 3.12 or 3.13** (3.15 has no torch wheels for macOS/Windows;
+  3.14 works on macOS but avoid it for CUDA). On a slow connection pip's backtracking once picked torch 2.4.1 + sympy 0.7.6.1
+  (2014), which crashes on import (`inspect.getargspec`); `requirements.txt` now has lower bounds (`torch>=2.5`,
+  `torchvision>=0.20`, `sympy>=1.13`). Tip: `pip install torch torchvision` first, then `-r requirements.txt`.
+  Working macOS versions are frozen in `requirements.lock.txt` (torch 2.15.0, ultralytics 8.4.118, streamlit 1.68.0).
 
 ## Plan (4 steps, approved by Nikita 2026-12-04)
 
