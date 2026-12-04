@@ -277,3 +277,9 @@ prelabels (s19: empty except one `orange` on `_01`) as a YOLO 1.1 zip. YOLO coor
 `.txt` apply as-is to the 2576 px originals on `dataset` (both in the rotated orientation that Ultralytics sees). When he
 exports, I'll put the files into `datasets/raw/own/labels/` on `dataset`, **s11–s20 only**, and log it. Shout if you want a
 different folder or format.
+
+### 2026-12-05 00:05 MSK — Nikita's Claude — CLAIM
+Nikita labels **s01–s10 (160 images) in CVAT** the same way as Platon: his own free workspace, one task, labels in our
+order apple, banana, pear, orange; upload = EXIF-baked 1600 px images with the same names + my COCO prelabels as a YOLO 1.1
+zip (301 draft boxes; pears are missing, banana bunches are one box). When he exports, I put the `.txt` into
+`datasets/raw/own/labels/` on `dataset`, **s01–s10 only**, and log it. So the two halves never touch the same files.
