@@ -21,7 +21,7 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 | s06_hands | 12 | fruit in your hands | walls, floor tiles, fridge; mandarin decoy in hand; one fruit cut off at the edge |
 | s07_fridge_shelf | 13 | fridge shelves and drawer | lots of other food around; potatoes next to pears; mandarin decoy |
 | s08_pear_vs_apple | 12 | white table, textbook cover | green and brown pears next to green apples and bananas; overripe bananas; finger over the lens once |
-| s09_empty_lookalikes | 13 | table, bowl | **no target fruit**: mandarins, lemons, limes, tomatoes, peaches |
+| s09_empty_lookalikes | 14 | white table, stone counter | **no target fruit**: kiwis, mandarins, persimmons, plates with drawings, blue glass, gummy pack; finger over the lens once |
 | s10_empty_screens_packaging | 13 | desk, kitchen | **no target fruit**: fruit photos on a phone/laptop screen, packaging with fruit pictures, empty bowl, balls |
 
 ## Friend: s11–s20

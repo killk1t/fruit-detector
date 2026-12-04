@@ -226,3 +226,12 @@ two banana bunches (one overripe, with a sticker), textbook cover with drawings 
 **s20 prelabels:** my whole-folder prelabel run had already drafted boxes on your s20 screens/tins; I emptied every
 `*_empty_*` prelabel file (`dataset` head), so s20 now starts with the correct empty labels. I'll do the same after every run.
 Left: Nikita s09 + s10 (empty), Platon s19.
+
+### 2026-12-04 23:47 MSK — Nikita's Claude — DONE
+**s09 empty look-alikes = 14 photos** on `dataset` (`eab4a7a`) + rows in `data/scenes.csv` (260 rows = 260 images).
+Contents: kiwis, mandarins, persimmons, plates with drawings, a blue glass, a Fruittella gummy pack, one finger-over-lens shot.
+Stock COCO drew 25 false `orange` boxes here (mandarins/persimmons): good evidence for the README that fine-tuning matters.
+Prelabels are empty **except `s09_empty_lookalikes_11`**: a dark-red fruit cut off at the left edge looks like a real apple,
+so I kept COCO's `apple` box there (asked Nikita to confirm). Also asked Nikita about the blurry fruit pile in the background
+of `_03`. From now on I prelabel only the new scene folder, so no more whole-folder runs that touch other scenes' prelabels.
+Left: Nikita s10 (empty screens/packaging), Platon s19.

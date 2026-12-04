@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-04 23:35 MSK by Nikita's Claude (Windows training PC ready; GPU is an RTX 3060 12 GB, not Ti)._
+_Last updated: 2026-12-04 23:47 MSK by Nikita's Claude (s09 imported, 260 photos)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -57,7 +57,7 @@ _Last updated: 2026-12-04 23:35 MSK by Nikita's Claude (Windows training PC read
   chat; Nikita's Claude imports them with `import_photos.py --dest <dataset worktree>` and pushes. Get them with
   `git fetch origin dataset && git archive origin/dataset datasets | tar -x` (in Windows PowerShell 5.1 don't pipe binary
   data: `git archive -o dataset.tar origin/dataset datasets; tar -xf dataset.tar`). Platon's Claude: push s11–s20 there the
-  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s20 = 13; Nikita s08 = 12 (246 total; all prelabelled, empty scenes have empty prelabel files; s09, s10, s19 not shot yet). Labelling rule: reflections (window glass, pot lids) get no box.
+  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s20 = 13; Nikita s08 = 12, s09 = 14 (260 total; all prelabelled, empty scenes have empty prelabel files except one apple cut off at the edge of `s09_empty_lookalikes_11`; s10, s19 not shot yet). Labelling rule: reflections (window glass, pot lids) get no box.
 - **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
