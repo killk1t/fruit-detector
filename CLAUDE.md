@@ -56,7 +56,7 @@ _Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment 
   `datasets/raw/own/images/` + `prelabels/` (later `labels/`); `data/scenes.csv` stays on `main`. Nikita sends photos in
   chat; Nikita's Claude imports them with `import_photos.py --dest <dataset worktree>` and pushes. Get them with
   `git fetch origin dataset && git archive origin/dataset datasets | tar -x`. Platon's Claude: push s11–s20 there the
-  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12 (208 total; s11–s18 have no prelabels yet; s07–s10, s19, s20 not shot yet).
+  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12 (221 total, all prelabelled; s08–s10, s19, s20 not shot yet). Labelling rule: reflections (window glass, pot lids) get no box.
 - **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`

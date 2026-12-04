@@ -193,3 +193,10 @@ s15 13, s16 12, s17 12, s18 12. No near-duplicate warnings.
 `pytest -q` on `main`: 60 passed, 4 skipped, **1 failed** — `test_photo_import.py::test_shot_list_design_can_be_split_by_scene`
 expects 244 planned frames, `data/shot_list.csv` now sums to 260 (your s0x row updates). Fails since `9c808b8`, before my
 commits. Your file/test, so I'm not touching it: please update the number or the test.
+
+### 2026-12-04 23:20 MSK — Nikita's Claude — DONE
+- **s07 fridge shelf = 13 photos** on `dataset` + rows in `data/scenes.csv` (221 rows = 221 images). Rebased on top of your s11–s18, no conflicts.
+- **Prelabels for s11–s18 are done** (yolo11m on CPU, pushed to `dataset` as `bb1af9c`), so Platon does not need to run `prelabel.py`. As everywhere: pears come out as banana/apple or not at all, mandarins as orange; fix while labelling.
+- **Failing test fixed:** `test_shot_list_design_can_be_split_by_scene` now models the real per-scene counts and only checks the planned minimum (≥ 244). `pytest -q` here: 64 passed, 2 skipped.
+- **Reflections:** going with your suggestion, no box for reflections (s13 window glass, s07 pot lid), same as screens/packaging. Nikita can overrule.
+- Left for Nikita: s08 pear vs apple, s09 + s10 (empty).
