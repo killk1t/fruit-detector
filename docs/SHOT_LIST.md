@@ -48,6 +48,18 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 - Mix portrait and landscape. Let some fruit be cut off by the frame edge and some hidden behind others.
 - Mandarins and lemons may appear in fruit scenes too, as distractors (they are simply not labelled).
 
+## If you have only a few pears or oranges
+
+Nikita has 2 pears and 2 oranges. That is enough: the rules count boxes per photo, so put **both pears and at least one
+orange in 8 of the 12 photos of every fruit scene** (standing, lying, turned, half hidden, near and far). Pears are the
+class COCO doesn't know, so they need the most examples. Mandarins, kiwis and persimmons can sit in fruit scenes as
+distractors (they are not labelled) and are the main objects of the empty scenes; a persimmon is a great "not an orange".
+
+## Fast way to keep scenes apart on the phone
+
+Before each scene, photograph a sheet of paper with the scene number written big ("s01"). When you copy the photos to the
+PC, cut the camera roll at those sheets into scene folders and **delete the sheet photos**.
+
 ## Saving the photos
 
 Make **one folder per scene, named exactly like the scene id** (for example `s03_cutting_board_close/`) and put that
