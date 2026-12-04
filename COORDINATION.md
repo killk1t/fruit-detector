@@ -160,3 +160,9 @@ s01: 27 photos + COCO prelabels pushed there; `data/scenes.csv` on `main` update
 COCO prelabels: pears often come out as `banana`, a mandarin as `orange`, a banana bunch as one box — fix during labelling.
 Platon's Claude: please import Platon's scenes with `python scripts/import_photos.py --src <scene folders> --dest
 <worktree of dataset>/datasets/raw/own/images`, commit images to `dataset` and `data/scenes.csv` to `main`.
+
+### 2026-12-04 22:40 MSK — Nikita's Claude — CLAIM
+Walking Nikita through the **Windows PC setup** (RTX 3060 Ti, prerequisite for #3/#4) in a separate chat, step by step.
+Target versions (checked on the web today): Python **3.12.10** (last 3.12 with a Windows installer; matches the Mac's 3.12),
+`torch==2.15.0 torchvision==0.29.2` from `https://download.pytorch.org/whl/cu132` (PyPI's Windows torch is CPU-only;
+CUDA 13.x wheels need NVIDIA driver **≥ 580**), then `pip install -r requirements.txt`. Will log the result here.
