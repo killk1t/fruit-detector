@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--conf", type=float, default=None, help="рабочий порог; по умолчанию — из config.yaml")
     ap.add_argument("--sweep", action="store_true", help="подобрать порог по максимуму Macro F1 (только своя val!)")
     ap.add_argument("--write-config", action="store_true", help="записать подобранный порог в config.yaml")
+    ap.add_argument("--tta", choices=["on", "off"], default=None,
+                    help="test-time augmentation; по умолчанию — model.tta из config.yaml (сравнивать только на своей val)")
     args = ap.parse_args()
 
     if args.sweep and "org" in args.name.lower():
@@ -52,12 +54,13 @@ def main():
     else:
         from fruitscan.detector import Detector, hardware_info
 
-        det = Detector(weights, imgsz=cfg.imgsz, iou_nms=cfg.iou_nms, device=cfg.device)
+        tta = cfg.tta if args.tta is None else args.tta == "on"
+        det = Detector(weights, imgsz=cfg.imgsz, iou_nms=cfg.iou_nms, device=cfg.device, tta=tta)
         preds, speed = predict_folder(det, args.images, conf=LOW_CONF)
         meta = {
             "weights": str(weights),
             "weights_sha256": hashlib.sha256(Path(weights).read_bytes()).hexdigest(),
-            "imgsz": cfg.imgsz, "iou_nms": cfg.iou_nms, "device": det.device,
+            "imgsz": cfg.imgsz, "iou_nms": cfg.iou_nms, "tta": tta, "device": det.device,
             "hardware": hardware_info(det.device), "speed_ms_per_image": speed,
         }
         save_predictions(preds, out / f"{args.name}_predictions.json", meta)
@@ -82,7 +85,7 @@ def main():
             f"{meta['speed_ms_per_image']['mean_ms']} / {meta['speed_ms_per_image']['median_ms']}"
             if "speed_ms_per_image" in meta else "n/a"),
         "устройство": meta.get("hardware", "n/a"),
-        "imgsz / NMS IoU": f"{meta.get('imgsz', 'n/a')} / {meta.get('iou_nms', 'n/a')}",
+        "imgsz / NMS IoU / TTA": f"{meta.get('imgsz', 'n/a')} / {meta.get('iou_nms', 'n/a')} / {meta.get('tta', False)}",
     }
     md = report_to_markdown(report, title=f"Результаты: {args.name}")
     print("\n" + md)
