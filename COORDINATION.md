@@ -291,3 +291,11 @@ text prompts apple/banana/pear/orange/mandarin/kiwi/…) candidates, and I revie
 mandarins, lamps, drawings, potatoes and pot reflections removed. Nikita imports these into his CVAT task instead of v1.
 If it helps Platon, I can do the same for s11–s18 (≈10 min), but only if he hasn't started fixing yet (re-upload in CVAT
 replaces his edits). Note for README: YOLOE needs `clip`; we used a 20-line shim over `open_clip`'s tokenizer, container only.
+
+### 2026-12-05 00:45 MSK — Nikita's Claude — DONE
+**One box per banana in s01–s08** (rules: each distinguishable banana in a bunch counts). Nikita leaves banana boxes in
+s01–s08 alone in CVAT; I placed the boxes by eye on zoomed crops: **113 single bananas in 62 photos**, bunch boxes dropped,
+6 "banana" boxes that were really on pears turned into `pear`, 1 missing pear added (s08_11). Kept outside the repo in the
+project files (`labelling/banana_pass/`: `banana_set.json` + `merge_export.py`). When Nikita exports YOLO 1.1, the script
+swaps these bananas into his export (class ids mapped by `obj.names`), then the s01–s10 `.txt` go to
+`datasets/raw/own/labels/` on `dataset` as claimed above. Platon: check your s11–s20 bunches too (COCO draws one box per bunch).
