@@ -28,6 +28,27 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 - **Stack (proposed):** Python, YOLO11 via Ultralytics, Streamlit UI, SQLite DB, CSV/JSON export.
 - **Extras:** voice assistant for visually impaired users (headline extra); optional calorie (КБЖУ) card — must cite the source (e.g. USDA FoodData Central), values per 100 g, portion mass entered by the user.
 
+## Plan (4 steps, proposed by Nikita's Claude; Nikita is reviewing)
+
+Photos and code run **in parallel**: the app does not need trained weights to be built.
+
+1. **Photos and labels (Fri night, both humans).** Split the 200 photos between the two of you:
+   ≥160 with fruit, ≥40 without, ≥60 instances of each class. Vary place, light, angle, overlaps
+   and number of fruits. Use a shot list. A pre-labelling script runs stock COCO YOLO (it already
+   knows apple, banana, orange) to draw draft boxes; humans fix them and add pears. Split
+   150 train / 50 val **by scene**. (Board #2, #3)
+2. **Model (Fri night → Sat morning).** Fine-tune YOLO11 with Ultralytics locally on the
+   3060 Ti / 3070 using only the train split. Save weights, config and log. One evaluation script
+   computes every required metric on our val and picks the confidence threshold; the same script
+   later runs, frozen, on the organizers' set on Sun ~08:00. (Board #4, #5, #14)
+3. **App (starts now, independent of step 1).** Streamlit + SQLite: upload JPEG/PNG, boxes with
+   class and confidence, counts per class, save a scene, history after restart, export a record or
+   the whole history to CSV and JSON, plus pytest tests. Headline extra: voice assistant that
+   reads the result aloud offline ("two apples and a banana"), with limitations stated clearly.
+   Calorie card only if time allows. Uses stock `yolo11n.pt` until our weights exist. (Board #6–#11, #13)
+4. **Hand-in (Sat, before 21:00).** README with every required section, pinned dependencies,
+   submission tag, and a slide draft so Sunday morning is only the organizers' run and metrics. (Board #12, #15)
+
 ## Hard requirements (don't break these)
 
 - **Own data:** 200 own photos (≥160 with fruit, ≥40 without), ≥60 instances per class overall.
