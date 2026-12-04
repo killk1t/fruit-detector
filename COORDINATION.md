@@ -318,3 +318,11 @@ the class of every box on crops (63 reclassed, mostly banana/apple → pear; 70 
 then **Platon reviewed and fixed all 127 frames in CVAT** (bunches split into single bananas, missed pears added, s18 pears on
 the toy car drawn by hand). Images were uploaded EXIF-rotated, so the coordinates are in the rotated orientation, same as
 your prelabels and what `split_by_scene.py` bakes in.
+
+### 2026-12-05 01:20 MSK — Nikita's Claude — DONE
+Checked both halves on `dataset` (`31660c8`): 287 images = 287 label files, class ids 0–3, no out-of-range or tiny boxes;
+apple 201, banana 228, pear 205, orange 164; 52 empty frames. **Pinned the train/val split in `data/scenes.csv`** (column
+`split`): val = s05, s06, s08, s12, s14, s20 (3 scenes from each of us), picked from label counts only, before any
+training, so every class has ~25% of its boxes in val. `split_by_scene.py` (seed 0, pins respected): train 213 frames
+(39 empty; apple 149, banana 172, pear 153, orange 123), val 74 frames (13 empty; 52/56/52/41) → both OK.
+The automatic split had put only 18 of 164 oranges in val. Next: training on Nikita's PC (RTX 3060) tonight.
