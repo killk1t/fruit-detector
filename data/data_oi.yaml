@@ -1,0 +1,15 @@
+# Own train split + Open Images V7 images whose boxes are all apple or pear (train only).
+# The list datasets/holdout/oi_apple_pear.txt is written by scripts/holdout_experiment.py after
+# scripts/download_openimages.py. Open Images orange/banana boxes are left out: they include grapefruit,
+# lemons, orange slices and banana slices, which our labelling rules do not count.
+# Val is our own val split, the same as in data/data.yaml.
+path: datasets
+train:
+  - own/train/images
+  - holdout/oi_apple_pear.txt
+val: own/val/images
+names:
+  0: apple
+  1: banana
+  2: pear
+  3: orange

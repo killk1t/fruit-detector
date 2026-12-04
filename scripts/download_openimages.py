@@ -12,7 +12,8 @@
     python scripts/download_openimages.py --dry-run
 
 Результат:
-  datasets/openimages_yolo/images/*.jpg, labels/*.txt — готово для обучения (уже прописано в data/data.yaml)
+  datasets/openimages_yolo/images/*.jpg, labels/*.txt — в обучение идут только картинки с яблоками/грушами: data/data_oi.yaml
+                                                        (список пишет scripts/holdout_experiment.py)
   datasets/openimages_yolo/sources.csv                 — откуда взята каждая картинка (для README)
 Обязательно просмотрите часть картинок с рамками: python scripts/preview_labels.py --images datasets/openimages_yolo/images --labels datasets/openimages_yolo/labels
 """

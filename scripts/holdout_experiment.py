@@ -4,8 +4,9 @@ Why: our own val split shares the *same physical fruits* with train (we each had
 oranges and bananas), so it overestimates how well the model handles fruit it has never seen, like the
 organizers' photos. Training on Platon's scenes and testing on Nikita's (and the other way round) gives
 new fruits, a new home and a new phone in the test part. We use it to decide whether extra training data
-(Open Images pears and apples) helps on unfamiliar fruit. It is an experiment only: the submitted model
-is trained on the normal train split (scripts/train.py, data/data.yaml).
+(Open Images pears and apples) helps on unfamiliar fruit. It is an experiment only: the submitted model is
+trained on the normal train split (data/data.yaml), or on it plus the same Open Images list (data/data_oi.yaml)
+if this experiment shows a gain. scripts/run_experiments.py runs all of it in one go.
 
 Steps (after scripts/split_by_scene.py, which writes the oriented images to datasets/own):
     python scripts/download_openimages.py --max-pear 600 --max-other 150   # only for the "+oi" variants

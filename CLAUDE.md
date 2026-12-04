@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-05 01:25 MSK by Nikita's Claude (all 287 frames labelled; split pinned; training started on the PC)._
+_Last updated: 2026-12-05 03:30 MSK by Nikita's Claude (first training results; TTA option; Saturday experiment queue)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -61,11 +61,18 @@ _Last updated: 2026-12-05 01:25 MSK by Nikita's Claude (all 287 frames labelled;
 - **Now:** all 287 frames are labelled on `dataset` (s01–s10 `1ec628d` Nikita, s11–s20 `31660c8` Platon): apple 201,
   banana 228, pear 205, orange 164 boxes; 52 empty frames. **Split pinned** in `data/scenes.csv` (`split` column, chosen
   from label counts only, before training): val = s05, s06, s08, s12, s14, s20 → train 213 frames / val 74 frames, ~25% of
-  every class in val; `data/split.csv` + `reports/dataset.md` committed. Training (Sat ~01:30 MSK, Nikita's RTX 3060):
-  `train.py --imgsz 640 --epochs 150 --patience 40 --batch 16 --name y11s_640` (copies best.pt to `weights/`), then
-  `--imgsz 960 --batch 8 --name y11s_960 --no-copy`. Saturday: evaluate both on own val, keep the better one, sweep threshold.
-- **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
-  on Nikita's Windows PC (RTX 3060 12 GB) → `evaluate.py --sweep --write-config` on own val → freeze.
+  every class in val; `data/split.csv` + `reports/dataset.md` committed.
+  **Training so far** (Nikita's RTX 3060, logs on branch `nikita/runs`): `y11s_640` (val mAP50 0.843 / mAP50:95 0.566) beat
+  `y11s_960`, so imgsz stays 640. Own val with `evaluate.py`: macro F1 0.800 @ conf 0.40; banana recall 0.52 is the weak spot,
+  pear has false positives on bottles/ceramics. **Test-time augmentation** (`model.tta` in `config.yaml`, default false,
+  `evaluate.py --tta on|off`) gives mAP50 0.867 / mAP50:95 0.592 / macro F1 0.810. Overnight: `y11m_640`, `y11l_640`.
+  **Saturday queue on the PC** (one command, unattended): `python scripts/run_experiments.py` downloads Open Images, runs the
+  cross-photographer test (`ho_*`: train on Platon's frames → test on Nikita's and back, with/without Open Images apple+pear)
+  and trains `y11{s,m,l}_640_oi` (own train + Open Images apple/pear, `data/data_oi.yaml`), then evaluates every candidate on
+  own val with/without TTA → `reports/candidates.md` + `reports/holdout_experiment.md`. `data/data.yaml` no longer pulls in
+  Open Images (its orange/banana boxes are noisy).
+- **Next (Sat ~15:00):** push the PC's `runs/` + `reports/` → pick model + TTA on own val (and the holdout table for Open Images)
+  → copy its `best.pt` to `weights/best.pt` → `evaluate.py --name own_val ... --sweep --write-config` → freeze, README, tag.
 - **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that

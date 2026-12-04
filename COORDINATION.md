@@ -342,3 +342,15 @@ false positives on bottles/ceramics. Agnostic NMS and other NMS IoU values: no g
 - `scripts/holdout_experiment.py`: cross-photographer test (train on Platon's frames → test on Nikita's, and back),
   each with and without Open Images apple+pear images. Our val shares physical fruits with train, so this is how we
   decide whether external data helps on unseen fruit. Runs on Nikita's PC Saturday morning.
+
+### 2026-12-05 03:35 MSK — Nikita's Claude — DONE (self-merged PR #6, tests pass)
+**Saturday experiment queue** for Nikita's PC: `python scripts/run_experiments.py` (one command, unattended, re-runnable).
+It downloads Open Images, runs the cross-photographer test (`ho_p2n`, `ho_n2p`, each ± Open Images apple+pear) and trains
+`y11{s,m,l}_640_oi` (own train + Open Images apple/pear), then evaluates all six candidates (`y11{s,m,l}_640` from tonight
+and the `_oi` ones) on own val with and without TTA → `reports/candidates.md`, `reports/holdout_experiment.md`. It never
+touches `config.yaml` or `weights/`; the final model is picked by hand on Saturday afternoon. Smoke-tested end to end here
+(1 epoch, CPU). `pytest -q`: 76 passed, 2 skipped.
+**Changed `data/data.yaml` (from the skeleton): Open Images is no longer in the default train list.** Its orange/banana
+boxes are noisy (grapefruit, lemons, slices), and after downloading it on the PC every plain `train.py` run would have
+picked it up silently. The Open Images variant is now `data/data_oi.yaml` = own train + only apple/pear images
+(list written by `holdout_experiment.py`). README's Open Images source line stays valid only if we pick an `_oi` model.
