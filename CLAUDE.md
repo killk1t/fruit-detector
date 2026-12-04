@@ -40,6 +40,11 @@ _Last updated: 2026-12-04 17:50 MSK by Nikita's Claude._
 - **Step-by-step runbook for the humans:** [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md) (Russian): shooting rules and shot list,
   labelling, external data, split, training, threshold, final checklist, organizers' run. Follow it rather than
   inventing a parallel process.
+- **Photos (Nikita's Claude, 18:25 MSK):** concrete shot list in [`docs/SHOT_LIST.md`](docs/SHOT_LIST.md) /
+  `data/shot_list.csv` (Nikita s01–s10, Platon s11–s20, 244 photos, one folder per scene id). Import with
+  `python scripts/import_photos.py --src <folder with scene subfolders>` (PR #2, merged): renames to
+  `datasets/raw/own/images/<scene_id>_<nn>.jpg`, fills `data/scenes.csv`, refuses HEIC, warns about near-duplicates.
+  This replaces filling `scenes.csv` by hand in PLAYBOOK §1.
 - **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
