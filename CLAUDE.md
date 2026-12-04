@@ -47,11 +47,12 @@ _Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment 
   This replaces filling `scenes.csv` by hand in PLAYBOOK §1.
 - **Roadmap with timings (Nikita's Claude, 21:00 MSK):** [`docs/ROADMAP.md`](docs/ROADMAP.md). Humans are in lessons Sat
   until ~15:00, so shooting + labelling happen Fri night, training runs overnight, Sat morning = evaluate + freeze only.
-  Submit the repo link by 19:00 MSK Sat (hard deadline 21:00).
+  Submit the repo link by 19:00 MSK Sat (hard deadline 21:00). **Machines:** Nikita writes from a MacBook; the data
+  pipeline and training run on Nikita's Windows PC with the RTX 3060 Ti (CUDA setup only there).
 - **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
-  on the RTX 3070 → `evaluate.py --sweep --write-config` on own val → freeze.
+  on Nikita's Windows PC (RTX 3060 Ti) → `evaluate.py --sweep --write-config` on own val → freeze.
 - **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that

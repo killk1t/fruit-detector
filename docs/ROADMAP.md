@@ -3,6 +3,10 @@
 All times are **Moscow (MSK)**. Deadlines from the rules:
 repo link **Sat 5 Dec 21:00 MSK**, organizers' set **Sun ~08:00**, slides **Sun 10:00**, defence **Sun 11:00**.
 
+**Machines:** Nikita's **Windows PC with the RTX 3060 Ti** does all the data work and the training (import, prelabel,
+split, train, evaluate), so the dataset never has to be copied between computers. Nikita's MacBook only needs the repo
+(for chatting, labelling in the browser, and running the app on Saturday); no CUDA setup there.
+
 **Key constraint:** Nikita and Platon are in lessons on Saturday until ~15:00 and can only do small things before that
 (send a prompt, run one command, look at a result). So **all shooting and labelling must happen on Friday night**, and
 training runs overnight. Saturday afternoon is for checking, README and slides only.
@@ -13,8 +17,8 @@ training runs overnight. Saturday afternoon is for checking, README and slides o
 
 | MSK | Who | What | Done when |
 |---|---|---|---|
-| 21:00 | N | Start the Windows environment install in the background: Python 3.12, CUDA torch from pytorch.org, then `pip install -r requirements.txt` | `python -c "import torch; print(torch.cuda.is_available())"` prints `True` |
-| 21:00 | N | Optional, runs unattended: `python scripts/download_openimages.py --max-pear 600 --max-other 150` (extra pears for train only) | `datasets/openimages_yolo/` exists |
+| 21:00 | N | **On the PC:** start the Windows environment install in the background: Python 3.12, CUDA torch from pytorch.org, then `pip install -r requirements.txt` | `python -c "import torch; print(torch.cuda.is_available())"` prints `True` |
+| 21:00 | N | Optional, on the PC, runs unattended: `python scripts/download_openimages.py --max-pear 600 --max-other 150` (extra pears for train only) | `datasets/openimages_yolo/` exists |
 | 21:00–23:00 | N, P | Shoot your 10 scenes each from [`SHOT_LIST.md`](SHOT_LIST.md), one folder per scene id | 122 photos each |
 | 23:00 | N, P | Send photos to Nikita's PC (Google Drive / Telegram as files, **not** compressed photos), then `python scripts/import_photos.py --src <your folder> <Platon's folder>` | table shows ~244 photos, no errors |
 | 23:15 | N | `python scripts/prelabel.py --images datasets/raw/own/images --out datasets/raw/own/prelabels` | draft boxes for apple/banana/orange |
@@ -35,7 +39,7 @@ scene of the missing kind rather than copying photos.
 | morning | C | Nikita's Claude: draft README sections 4–6 (data, model and training, quality) from `reports/` and the split; draft the slide deck. Friend's Claude: app polish, README section 1, tests. |
 
 Optional: instead of typing commands, Nikita can ask Claude from class to run them on the PC through a Remote Control
-session (the PC must stay on and signed in).
+session. That needs the Claude desktop app installed and signed in on the PC, and the PC left on.
 
 ## Saturday 5 Dec: afternoon (humans back ~15:00)
 
