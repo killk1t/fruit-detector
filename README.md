@@ -29,7 +29,9 @@
 
 ## 2. Установка и запуск
 
-Проверено на: <!-- TODO: macOS 15 (MacBook, Apple M5, 16 ГБ) и Windows 11 (RTX 3070, 32 ГБ); Python 3.11/3.12 -->
+Нужен **Python 3.11–3.14**. На Python 3.15 зависимости не ставятся: для macOS и Windows нет готовых сборок torch, и pip начинает собирать пакеты из исходников.
+
+Проверено на: <!-- TODO: macOS (MacBook, Apple M5, 16 ГБ, Python 3.14) и Windows 11 (RTX 3070, 32 ГБ, Python …) -->
 
 ```bash
 git clone <URL репозитория> && cd fruitscan
