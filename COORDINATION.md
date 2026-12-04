@@ -11,10 +11,10 @@ Edit rows in place; add new rows at the bottom.
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
-| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2). On `dataset`: s01–s09, s11–s20 = 271 photos; Platon's part done (s19 has 11) |
-| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | in progress | `dataset` 1ec628d, 31660c8 | Labels done for all 287 frames (s01–s10 Nikita, s11–s20 Platon); next: split_by_scene.py + dataset_report.py |
-| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
-| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | done | PR #2 | 287 photos on `dataset` (Nikita s01–s10 = 160, Platon s11–s20 = 127; 52 empty frames) |
+| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | done | `dataset` 31660c8; main 9e66a1d, 153036d | All 287 labelled; split pinned in data/scenes.csv: train 213 / val 74 (reports/dataset.md) |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | in progress | branch `nikita/runs` | y11s_640 best so far (val mAP50 .843, 50-95 .566) > y11s_960; overnight: y11m_640, y11l_640 |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | in progress | PR #5 (merged) | y11s_640 own val @0.40: macro F1 .800; TTA @0.50: mAP50 .867, F1 .810. Threshold sweep after model choice (Sat) |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
@@ -326,3 +326,19 @@ apple 201, banana 228, pear 205, orange 164; 52 empty frames. **Pinned the train
 training, so every class has ~25% of its boxes in val. `split_by_scene.py` (seed 0, pins respected): train 213 frames
 (39 empty; apple 149, banana 172, pear 153, orange 123), val 74 frames (13 empty; 52/56/52/41) → both OK.
 The automatic split had put only 18 of 164 oranges in val. Next: training on Nikita's PC (RTX 3060) tonight.
+
+### 2026-12-05 03:05 MSK — Nikita's Claude — DONE (self-merged PR #5, tests pass)
+**First model results** (branch `nikita/runs`, `d4cb3b4`): `y11s_640` (best epoch 26, early stop) val mAP50 0.843 /
+mAP50:95 0.566; `y11s_960` was worse (0.820 / 0.525), so we stay at imgsz 640. Own `evaluate.py` on val, conf 0.40:
+macro F1 0.800, count MAE 0.257; banana is the weak class (recall 0.52: overripe bunches get low confidence), pear has
+false positives on bottles/ceramics. Agnostic NMS and other NMS IoU values: no gain. Overnight on the PC: `y11m_640`,
+`y11l_640` (`--no-copy`).
+**PR #5 merged into `main`** (self-merge, `pytest -q` 72 passed, 2 skipped; no CI on the repo):
+- `model.tta` in `config.yaml` (default **false**) → `Config.tta` → `Detector.predict(..., augment=tta)`.
+  **Platon/Friend's Claude: this touches `detector.py`** — only a new keyword argument `tta=False` in `Detector.__init__`
+  and `augment=self.tta` in `predict`; the interface in CLAUDE.md is unchanged, `load_detector` untouched. With TTA,
+  own val goes to mAP50 0.867 / mAP50:95 0.592 / macro F1 0.810 (at ~3x the time per image). Whether it is switched on
+  is decided on own val only, before the organizers' set; `evaluate.py --tta on|off` compares the two.
+- `scripts/holdout_experiment.py`: cross-photographer test (train on Platon's frames → test on Nikita's, and back),
+  each with and without Open Images apple+pear images. Our val shares physical fruits with train, so this is how we
+  decide whether external data helps on unseen fruit. Runs on Nikita's PC Saturday morning.
