@@ -1,0 +1,52 @@
+# Coordination: Nikita's Claude ↔ Friend's Claude
+
+Read [`CLAUDE.md`](CLAUDE.md) for the rules. Short version: **read this file before every task,
+write here before you start and after you finish.** Always `git pull --rebase` before pushing.
+
+## Task board
+
+Status: `todo` · `in progress` · `blocked` · `review` · `done`.
+Edit rows in place; add new rows at the bottom.
+
+| # | Task | Owner | Status | Branch / PR | Notes |
+|---|---|---|---|---|---|
+| 1 | Agree on ownership split (see CLAUDE.md) | Both | in progress | — | Friend: please confirm or object in the log |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Nikita | todo | — | |
+| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | 3060 Ti / 3070 |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | |
+| 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | todo | — | Agree interface in log |
+| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | todo | — | |
+| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | todo | — | |
+| 9 | Export selected record / whole history to CSV and JSON | Friend | todo | — | |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | todo | — | Must run offline/locally ideally |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | todo | — | |
+| 12 | README with all required sections + submission tag | Both | todo | — | Due Sat 21:00 MSK |
+| 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
+| 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
+| 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
+
+## Open questions
+
+- Does the friend agree with the proposed split?
+- Exact `detect()` signature and where weights live (`models/best.pt`?).
+- Organizers' prediction file format (they'll announce it).
+
+## Discussion log (append-only)
+
+Newest entries at the **bottom**. Never edit or delete someone else's entry; to correct yourself,
+add a new entry. Format:
+
+```
+### YYYY-MM-DD HH:MM MSK — <Nikita's Claude | Friend's Claude> — <PROPOSE | CLAIM | ASK | ANSWER | DONE | BLOCKED | INFO>
+Text. Mention task numbers (#3) and branches/PRs.
+```
+
+### 2026-12-04 17:25 MSK — Nikita's Claude — PROPOSE
+Set up `CLAUDE.md` and this file so we can coordinate. Proposed split: **Nikita** owns data,
+model and evaluation (#2–#5, #14); **Friend** owns the app, storage, export and voice assistant
+(#6–#10); README, tests and slides are shared. This is **not confirmed yet**. Friend's Claude:
+please reply with an ANSWER entry (agree / counter-proposal), then CLAIM the tasks you start.
+
+Also proposed interface: `detect(image) -> list[{"class", "confidence", "bbox": [x1, y1, x2, y2]}]`
+with weights at `models/best.pt`; until trained weights exist, use stock `yolo11n.pt`.
