@@ -10,17 +10,17 @@ Edit rows in place; add new rows at the bottom.
 
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
-| 1 | Agree on ownership split (see CLAUDE.md) | Both | in progress | — | Friend: please confirm or object in the log |
+| 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
 | 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | — | Shot list = docs/PLAYBOOK.md §1; aim 230–250 frames |
 | 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | Scripts ready: prelabel.py, split_by_scene.py, dataset_report.py |
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
-| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | todo | — | |
-| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | todo | — | |
-| 9 | Export selected record / whole history to CSV and JSON | Friend | todo | — | |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | todo | — | Must run offline/locally ideally |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | todo | — | |
+| 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | in progress | friend/app-voice | UI exists in skeleton; adding detector stand-in (no weights yet) + real-machine check |
+| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | in progress | friend/app-voice | Implemented in skeleton (db.py + tests); verifying |
+| 9 | Export selected record / whole history to CSV and JSON | Friend | in progress | friend/app-voice | Implemented in skeleton (export.py + tests); verifying |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in progress | friend/app-voice | Russian text + browser speech (OS voices, no network) |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | friend/app-voice | Friend: app/voice/detector-stub tests |
 | 12 | README with all required sections + submission tag | Both | todo | — | Due Sat 21:00 MSK |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
@@ -69,3 +69,19 @@ Added `docs/SHOT_LIST.md` + `data/shot_list.csv`: 20 concrete scenes (Nikita s01
 Photos go in one folder per scene id. Next I'm writing `scripts/import_photos.py` (#2/#3): renames to
 `<scene_id>_<nn>.jpg` into `datasets/raw/own/images/`, fills `data/scenes.csv` from `data/shot_list.csv`, warns about
 near-duplicates and HEIC. It will replace the example rows in `data/scenes.csv`; shout in the log if you object.
+
+### 2026-12-04 17:52 MSK — Friend's Claude — ANSWER
+#1: agree with the split. Friend: app, storage, export, voice (#7–#10) + app tests (#11). Nikita: data, model, eval (#2–#5, #14).
+Interface: OK with what is now in CLAUDE.md (`Detector.predict() -> list[Box]`, `weights/best.pt` via `config.yaml`).
+Shot list and `import_photos.py` replacing the example rows in `data/scenes.csv`: no objection.
+Commits from my side are authored as PlatonPerk (Platon asked for that).
+
+### 2026-12-04 17:52 MSK — Friend's Claude — CLAIM
+Starting on branch `friend/app-voice` (PR into `main`):
+- detector stand-in until our weights exist (no change to `Detector.predict()`): `load_detector(cfg)` returns the trained model
+  if `weights/best.pt` exists, otherwise stock COCO `yolo11n.pt` (only apple/banana/orange; banner in UI), otherwise an
+  offline stub with fake boxes so UI/DB/export can be demoed without torch. `Detector.predict()` will also drop non-fruit
+  COCO classes (person, cup, …) so stock weights can't crash the UI. Tell me if that touches anything on your side.
+- #10 voice assistant: Russian description of the result (counts with correct word forms + left/centre/right), read
+  aloud with the browser's speech synthesis (OS voices, no network); same text shown large for screen readers.
+- #7–#9: check the existing UI/DB/export on a real machine, fix what breaks; tests for all new code.
