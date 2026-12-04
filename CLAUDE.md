@@ -51,7 +51,7 @@ _Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment 
   pipeline and training run on Nikita's Windows PC with the RTX 3060 Ti (CUDA setup only there).
 - **Organizers' test set is "ugly" (Nikita, 21:20 MSK):** many photos with partly covered fruit, bad light, clutter.
   Shooting rule: ≥6 of 12 photos per fruit scene ugly (`docs/SHOT_LIST.md`). Training: `scripts/train.py --aug hard`
-  (default) adds strong photometric augmentations (PR #4, waiting for Nikita's OK). Mention this in README limitations.
+  (default) adds strong photometric augmentations (PR #4, merged; needs `pip install -r requirements.txt` for albumentations). Mention this in README limitations.
 - **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`

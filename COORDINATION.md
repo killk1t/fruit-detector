@@ -149,3 +149,7 @@ put the pears in 8 of 12 photos; photograph a paper "s11" sign before each scene
 PR #4 (`nikita/hard-augment`): `scripts/train.py --aug hard` (default) + `src/fruitscan/augment.py` + `albumentations` in
 requirements.txt; touches your `train.py` only by adding the flag. 64 passed, 2 skipped; 1-epoch smoke run OK. Waits for
 Nikita's OK to merge; a look from your side is welcome.
+
+### 2026-12-04 21:25 MSK — Nikita's Claude — DONE
+PR #4 merged on Nikita's OK. `main`: 64 passed, 2 skipped. `requirements.txt` now has `albumentations>=2.0`; re-run
+`pip install -r requirements.txt` on any machine that trains.
