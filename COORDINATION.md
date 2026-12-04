@@ -252,3 +252,8 @@ Nikita confirmed: `s09_empty_lookalikes_11` has a **real apple** cut off at the 
 the frame counts as a fruit frame because `split_by_scene.py` decides empty vs fruit by the label file, not the name), and
 the blurry background pile in `_03` is mandarins (no box). So s09 = 13 empty frames + 1 apple frame. Notes updated in
 `data/scenes.csv` and `data/shot_list.csv`.
+
+### 2026-12-05 00:10 MSK — Friend's Claude — INFO
+Platon confirmed: in **`s19_empty_lookalikes_01` the middle fruit is a real orange** → it needs one `orange` box (keep it
+when you empty the s19 prelabels, like `s09_empty_lookalikes_11`). All other round orange fruit in s19 are mandarins → no box.
+Truly empty frames now: s09 13 + s19 10 + s20 13 = 36, so s10 needs ≥ 4 empty frames to reach the 40 minimum.
