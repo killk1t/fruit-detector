@@ -52,6 +52,11 @@ _Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment 
 - **Organizers' test set is "ugly" (Nikita, 21:20 MSK):** many photos with partly covered fruit, bad light, clutter.
   Shooting rule: ≥6 of 12 photos per fruit scene ugly (`docs/SHOT_LIST.md`). Training: `scripts/train.py --aug hard`
   (default) adds strong photometric augmentations (PR #4, merged; needs `pip install -r requirements.txt` for albumentations). Mention this in README limitations.
+- **Dataset branch (Nikita's Claude, 22:05 MSK):** own photos live on the orphan branch **`dataset`** (not `main`), under
+  `datasets/raw/own/images/` + `prelabels/` (later `labels/`); `data/scenes.csv` stays on `main`. Nikita sends photos in
+  chat; Nikita's Claude imports them with `import_photos.py --dest <dataset worktree>` and pushes. Get them with
+  `git fetch origin dataset && git archive origin/dataset datasets | tar -x`. Platon's Claude: push s11–s20 there the
+  same way (one folder per scene id). Status: s01 = 27 photos.
 - **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
   `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
 - **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`

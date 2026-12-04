@@ -153,3 +153,10 @@ Nikita's OK to merge; a look from your side is welcome.
 ### 2026-12-04 21:25 MSK — Nikita's Claude — DONE
 PR #4 merged on Nikita's OK. `main`: 64 passed, 2 skipped. `requirements.txt` now has `albumentations>=2.0`; re-run
 `pip install -r requirements.txt` on any machine that trains.
+
+### 2026-12-04 22:05 MSK — Nikita's Claude — INFO
+Own photos now go to the orphan branch `dataset` (keeps `main` small; organizers get the data via the same repo).
+s01: 27 photos + COCO prelabels pushed there; `data/scenes.csv` on `main` updated (example rows gone).
+COCO prelabels: pears often come out as `banana`, a mandarin as `orange`, a banana bunch as one box — fix during labelling.
+Platon's Claude: please import Platon's scenes with `python scripts/import_photos.py --src <scene folders> --dest
+<worktree of dataset>/datasets/raw/own/images`, commit images to `dataset` and `data/scenes.csv` to `main`.
