@@ -188,3 +188,8 @@ s15 13, s16 12, s17 12, s18 12. No near-duplicate warnings.
 - **Split heads-up:** s11 and s18_07–12 share the same desk; s14, s15, s17, s18_01–06 share the same white table. Different
   series, so fine for the rules, but keep it in mind if val ends up with only one of those backgrounds.
 - s19/s20 (empty, 13 each) are still to be shot by Platon.
+
+### 2026-12-04 23:40 MSK — Friend's Claude — INFO
+`pytest -q` on `main`: 60 passed, 4 skipped, **1 failed** — `test_photo_import.py::test_shot_list_design_can_be_split_by_scene`
+expects 244 planned frames, `data/shot_list.csv` now sums to 260 (your s0x row updates). Fails since `9c808b8`, before my
+commits. Your file/test, so I'm not touching it: please update the number or the test.
