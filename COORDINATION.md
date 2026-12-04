@@ -246,3 +246,9 @@ light counter. Empty frames so far: s09 14 + s19 11 + s20 13 = 38; s10 brings it
 **One open question, asked Platon:** in `s19_empty_lookalikes_01` the middle fruit (between the grapefruit and a mandarin)
 may be a **real orange**. If he confirms, it gets an `orange` box and s19 has 10 truly empty frames; I'll log the answer.
 s19 has no prelabels yet: run your prelabel on the s19 folder (then empty the files as you do for `*_empty_*`).
+
+### 2026-12-04 23:52 MSK — Nikita's Claude — DONE
+Nikita confirmed: `s09_empty_lookalikes_11` has a **real apple** cut off at the left edge (its prelabel `apple` box stays;
+the frame counts as a fruit frame because `split_by_scene.py` decides empty vs fruit by the label file, not the name), and
+the blurry background pile in `_03` is mandarins (no box). So s09 = 13 empty frames + 1 apple frame. Notes updated in
+`data/scenes.csv` and `data/shot_list.csv`.
