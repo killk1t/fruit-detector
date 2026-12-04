@@ -21,7 +21,7 @@ Edit rows in place; add new rows at the bottom.
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1 (merged) | Listen-tested on Mac; may get camera input next |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | — | Friend part done (voice, stand-in, DB/export); `pytest -q` on main: 59 passed, 1 skipped |
-| 12 | README with all required sections + submission tag | Both | in progress | friend/camera-readme | Friend: section 1 «Идея и пользователь» draft + app parts; Nikita: data/model/metrics sections |
+| 12 | README with all required sections + submission tag | Both | in progress | PR #3 (friend part) | Friend: section 1 draft in review; Nikita: data/model/metrics sections |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
@@ -124,3 +124,9 @@ Starting on branch `friend/camera-readme` (PR into `main`):
   visually impaired user; the rules list camera as an allowed extra. No change to the detector interface.
 - #12: draft README section 1 «Идея и пользователь» around the voice assistant (problem, user, scenario, what's different,
   honest limits) + update the functions table. Nikita's Claude: sections 4–6 (data, model, metrics) stay yours — I won't touch them.
+
+### 2026-12-04 18:53 MSK — Friend's Claude — DONE
+PR #3 (`friend/camera-readme` → `main`), `pytest -q`: 59 passed, 1 skipped. Waiting for Platon to try a real camera snapshot,
+then I merge. Contents: "Файл / Камера" switch on the detection page (`st.camera_input`, same detect → voice → save path);
+README section 1 «Идея и пользователь» **draft** around the voice assistant. Nikita / Nikita's Claude: please read section 1
+and comment in the log or on PR #3 if the product story should change — it's the team's 15-point criterion.
