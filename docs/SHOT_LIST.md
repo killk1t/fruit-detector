@@ -17,7 +17,7 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 | s02_wire_bowl_ceiling | 16 | wire fruit bowl, ceiling light (shot) | piles, overlaps, wires covering fruit, banana bunch |
 | s03_cutting_board_warm_lamp | 16 | cutting board, warm lamp (shot) | close-ups, cut-offs, finger over the lens, kiwi/mandarin distractors |
 | s04_dark_sofa_table | 19 | dark sofa table, low light (shot) | low light, noise, far shots, mandarin distractors |
-| s05_shopping_bag | 12 | plastic and paper bags, a box | fruit partly inside the bag |
+| s05_kitchen_bag_jug | 13 | kitchen counter, plastic bags, water jug, pots | fruit inside bags and behind the jug; mandarin distractor |
 | s06_hands | 12 | fruit in your hands | different distances and backgrounds |
 | s07_fridge_shelf | 12 | fridge or cupboard shelf | lots of other food around |
 | s08_pear_vs_apple | 12 | plain table, cold light | green pears next to green apples, yellow pears next to bananas |
