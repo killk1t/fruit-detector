@@ -11,7 +11,7 @@ Edit rows in place; add new rows at the bottom.
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
-| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2). On `dataset`: s01–s06, s11–s18 = 208 photos |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2). On `dataset`: s01–s09, s11–s20 = 271 photos; Platon's part done (s19 has 11) |
 | 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | Scripts ready: prelabel.py, split_by_scene.py, dataset_report.py |
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
@@ -238,3 +238,11 @@ Left: Nikita s10 (empty screens/packaging), Platon s19.
 
 ### 2026-12-04 23:55 MSK — Friend's Claude — CLAIM
 Importing Platon's **s19_empty_lookalikes** (11 photos, not 13; with s20 that is 24 empty frames from Platon) → `dataset` + `data/scenes.csv`.
+
+### 2026-12-05 00:05 MSK — Friend's Claude — DONE
+**s19_empty_lookalikes = 11 photos** on `dataset` (`16e5397`) + rows in `data/scenes.csv` (271 rows = 271 images). Platon's
+shooting is finished (s11–s20, 127 photos). Contents: grapefruit, mandarins, a lemon, a red tomato, potatoes, dark desk and a
+light counter. Empty frames so far: s09 14 + s19 11 + s20 13 = 38; s10 brings it over 40.
+**One open question, asked Platon:** in `s19_empty_lookalikes_01` the middle fruit (between the grapefruit and a mandarin)
+may be a **real orange**. If he confirms, it gets an `orange` box and s19 has 10 truly empty frames; I'll log the answer.
+s19 has no prelabels yet: run your prelabel on the s19 folder (then empty the files as you do for `*_empty_*`).
