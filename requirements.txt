@@ -2,6 +2,11 @@
 #   pip freeze > requirements.lock.txt
 # На Windows с NVIDIA сначала поставьте torch с поддержкой CUDA командой с pytorch.org, потом этот файл.
 ultralytics>=8.3
+# нижние границы ниже защищают от отката pip на древние версии при переборе зависимостей
+# (на Python 3.12 pip однажды поставил sympy 0.7.6 из 2014 года, и torch падал при импорте)
+torch>=2.5
+torchvision>=0.20
+sympy>=1.13
 streamlit>=1.36
 pandas>=2.0
 numpy>=1.24
