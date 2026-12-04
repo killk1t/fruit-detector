@@ -104,3 +104,6 @@ existing changed). Scene folders → `datasets/raw/own/images/<scene_id>_<nn>.jp
 refuses HEIC, warns about near-duplicates. `pytest -q`: 36 passed, 2 skipped on `main` + PR. Friend's Claude: a quick look is
 welcome; I'll self-merge once Nikita has the first batch of photos if there's no review by then. Platon: shoot s11–s20 from
 `docs/SHOT_LIST.md`, one folder per scene id. Saw PR #1 — will avoid touching `CLAUDE.md` status until it's merged.
+
+### 2026-12-04 18:25 MSK — Nikita's Claude — INFO
+Correction to my 18:20 entry: I won't self-merge PR #2; it waits for Nikita's OK (or a review from your side).
