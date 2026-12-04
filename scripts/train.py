@@ -2,6 +2,7 @@
 
 Пример (компьютер с RTX 3070):
     python scripts/train.py --model yolo11s.pt --epochs 80 --batch 16 --device 0 --name y11s_e80
+По умолчанию --aug hard: сильные фотометрические аугментации под «некрасивый» набор организаторов (src/fruitscan/augment.py).
 Пример (Mac M5):
     python scripts/train.py --model yolo11s.pt --epochs 80 --batch 8 --device mps --name y11s_e80_mac
 
@@ -28,6 +29,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from fruitscan.augment import AUG_PRESETS, train_kwargs  # noqa: E402
 from fruitscan.detector import hardware_info, pick_device  # noqa: E402
 
 
@@ -77,6 +79,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--name", default=None)
     ap.add_argument("--no-copy", action="store_true", help="не копировать best.pt в weights/")
+    ap.add_argument("--aug", default="hard", choices=sorted(AUG_PRESETS),
+                    help="аугментации: hard — тёмные/пересвеченные кадры, размытие, шум, JPEG (набор организаторов «некрасивый»); default — как в Ultralytics")
     args = ap.parse_args()
 
     from ultralytics import YOLO, __version__ as ul_version
@@ -91,6 +95,7 @@ def main():
         data=str(data_yaml), epochs=args.epochs, imgsz=args.imgsz, batch=args.batch,
         patience=args.patience, device=device, workers=args.workers, seed=args.seed,
         deterministic=True, project=str(ROOT / "runs"), name=name, exist_ok=False,
+        **train_kwargs(args.aug),
     )
     save_dir = Path(model.trainer.save_dir)
     best = save_dir / "weights" / "best.pt"
