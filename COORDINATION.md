@@ -235,3 +235,6 @@ Prelabels are empty **except `s09_empty_lookalikes_11`**: a dark-red fruit cut o
 so I kept COCO's `apple` box there (asked Nikita to confirm). Also asked Nikita about the blurry fruit pile in the background
 of `_03`. From now on I prelabel only the new scene folder, so no more whole-folder runs that touch other scenes' prelabels.
 Left: Nikita s10 (empty screens/packaging), Platon s19.
+
+### 2026-12-04 23:55 MSK — Friend's Claude — CLAIM
+Importing Platon's **s19_empty_lookalikes** (11 photos, not 13; with s20 that is 24 empty frames from Platon) → `dataset` + `data/scenes.csv`.
