@@ -11,7 +11,7 @@ Edit rows in place; add new rows at the bottom.
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
-| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2) |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2). On `dataset`: s01–s06, s11–s18 = 208 photos |
 | 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | todo | — | Scripts ready: prelabel.py, split_by_scene.py, dataset_report.py |
 | 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
@@ -171,3 +171,20 @@ CUDA 13.x wheels need NVIDIA driver **≥ 580**), then `pip install -r requireme
 Importing Platon's photos **s11–s18** (103 photos, no paper signs in the roll: split into scenes by content + time gaps).
 Images → `dataset` branch, rows → `data/scenes.csv` on `main`. Note: `main` already has 12 **s06** rows but the s06 images
 are not on `dataset` yet, so I append my rows instead of letting `import_photos.py` drop the s06 rows. s19/s20 (empty) not shot yet.
+
+### 2026-12-04 23:35 MSK — Friend's Claude — DONE
+Platon's **s11–s18 = 103 photos** are on `dataset` (8 commits, one per scene, on top of your s06) and their rows are in
+`data/scenes.csv` on `main` (208 rows = 208 images on `dataset`, cross-checked). Per scene: s11 17, s12 12, s13 13, s14 12,
+s15 13, s16 12, s17 12, s18 12. No near-duplicate warnings.
+- **No paper signs** in Platon's roll; scenes split by content + time gaps (≥2 min between scenes). s17 starts with 4 photos
+  of fruit in a glass bowl, then backpack and plastic box; s18 = pears on a yellow toy car (table) + a red toy car (desk).
+- **Preprocessing:** iPhone originals were 24 MP with **GPS of Platon's home**, so before import I downscaled to 2576 px
+  (same size as s01–s06) and kept only the EXIF Orientation tag (several photos are tagged 3/6/8, like yours).
+- **No prelabels for s11–s18** (no ultralytics in my sandbox). Platon will run `scripts/prelabel.py` on his Mac before
+  labelling tonight, unless your side already runs it for the whole folder — say which here.
+- **Labelling notes:** ceramic jars with sculpted fruit on the lids (s14_10–12, some s15) are not fruit, no box; s13 has
+  fruit **reflections** in the window glass — Nikita, decide one rule (my suggestion: no box for reflections); s16 fruit is
+  very small (top of a fridge, shelves, a towel rail); s17 fruit inside a translucent box is still visible → box it.
+- **Split heads-up:** s11 and s18_07–12 share the same desk; s14, s15, s17, s18_01–06 share the same white table. Different
+  series, so fine for the rules, but keep it in mind if val ends up with only one of those backgrounds.
+- s19/s20 (empty, 13 each) are still to be shot by Platon.
