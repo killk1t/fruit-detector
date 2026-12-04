@@ -48,6 +48,20 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 - Mix portrait and landscape. Let some fruit be cut off by the frame edge and some hidden behind others.
 - Mandarins and lemons may appear in fruit scenes too, as distractors (they are simply not labelled).
 
+## Make half of every scene "ugly" (organizers' warning)
+
+The organizers said their test set has many "ugly" photos: fruit partly covered, bad light, clutter. So **at least 6 of
+the 12 photos in every fruit scene must be ugly**, the other 6 normal:
+
+- **Covered:** fruit behind a mug, bottle, bag, a hand or other fruit; only a half or a third visible.
+- **Bad light:** one weak lamp far away; a lamp shining into the camera from behind the fruit (backlight); a hard shadow
+  across the fruit; flash on up close (glare); warm and cold lamps mixed.
+- **Messy:** cluttered table, fruit among dishes, cables, packaging; a mandarin or persimmon right next to an orange.
+- **Imperfect camera:** slight shake-blur in 1–2 photos, tilted horizon, fruit cut off by the frame edge, fruit far and small.
+
+Limit: when labelling you must still be able to tell what each fruit is. Training adds more of this synthetically
+(`scripts/train.py --aug hard`, the default).
+
 ## If you have only a few pears or oranges
 
 Nikita has 2 pears and 2 oranges. That is enough: the rules count boxes per photo, so put **both pears and at least one

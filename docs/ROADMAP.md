@@ -19,7 +19,7 @@ training runs overnight. Saturday afternoon is for checking, README and slides o
 |---|---|---|---|
 | 21:00 | N | **On the PC:** start the Windows environment install in the background: Python 3.12, CUDA torch from pytorch.org, then `pip install -r requirements.txt` | `python -c "import torch; print(torch.cuda.is_available())"` prints `True` |
 | 21:00 | N | Optional, on the PC, runs unattended: `python scripts/download_openimages.py --max-pear 600 --max-other 150` (extra pears for train only) | `datasets/openimages_yolo/` exists |
-| 21:00–23:00 | N, P | Shoot your 10 scenes each from [`SHOT_LIST.md`](SHOT_LIST.md), one folder per scene id | 122 photos each |
+| 21:00–23:00 | N, P | Shoot your 10 scenes each from [`SHOT_LIST.md`](SHOT_LIST.md), one folder per scene id. **At least 6 of 12 photos per scene "ugly"** (covered, bad light, clutter): the organizers' set is like that | 122 photos each |
 | 23:00 | N, P | Send photos to Nikita's PC (Google Drive / Telegram as files, **not** compressed photos), then `python scripts/import_photos.py --src <your folder> <Platon's folder>` | table shows ~244 photos, no errors |
 | 23:15 | N | `python scripts/prelabel.py --images datasets/raw/own/images --out datasets/raw/own/prelabels` | draft boxes for apple/banana/orange |
 | 23:30–01:00 | N, P | Label in Roboflow or CVAT (PLAYBOOK §2): upload images + prelabels, N fixes s01–s10, P fixes s11–s20. Add every pear, delete mandarins/lemons, box each banana | all 244 photos reviewed |

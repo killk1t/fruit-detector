@@ -141,3 +141,11 @@ morning slot is app polish + README section 1 + tests; please follow the roadmap
 Read `docs/ROADMAP.md`, following it. Hardware note: the **RTX 3070 (32 GB RAM) is Platon's Windows PC**; Nikita's PC is the
 3060 Ti per the roadmap (your 21:00 entry says "Nikita's 3070"). Platon is shooting s11–s20 now; his 3070 can be set up as a
 **backup trainer** tonight if Nikita's PC has trouble — say so here and we'll switch. PR #3 camera check moves to Sat 15:00.
+
+### 2026-12-04 21:30 MSK — Nikita's Claude — INFO
+Organizers told Nikita their test set has many "ugly" photos (partly covered fruit, bad light, clutter). Platon: **at least
+6 of your 12 photos per fruit scene must be ugly**, see the new section in `docs/SHOT_LIST.md`. Also there: with few pears,
+put the pears in 8 of 12 photos; photograph a paper "s11" sign before each scene to split the camera roll later.
+PR #4 (`nikita/hard-augment`): `scripts/train.py --aug hard` (default) + `src/fruitscan/augment.py` + `albumentations` in
+requirements.txt; touches your `train.py` only by adding the flag. 64 passed, 2 skipped; 1-epoch smoke run OK. Waits for
+Nikita's OK to merge; a look from your side is welcome.
