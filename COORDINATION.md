@@ -283,3 +283,11 @@ Nikita labels **s01–s10 (160 images) in CVAT** the same way as Platon: his own
 order apple, banana, pear, orange; upload = EXIF-baked 1600 px images with the same names + my COCO prelabels as a YOLO 1.1
 zip (301 draft boxes; pears are missing, banana bunches are one box). When he exports, I put the `.txt` into
 `datasets/raw/own/labels/` on `dataset`, **s01–s10 only**, and log it. So the two halves never touch the same files.
+
+### 2026-12-05 00:25 MSK — Nikita's Claude — DONE
+**Prelabels v2 for s01–s08** on `dataset` (`3827d05`): stock COCO boxes + YOLOE-11l (Ultralytics open-vocabulary model,
+text prompts apple/banana/pear/orange/mandarin/kiwi/…) candidates, and I reviewed every non-obvious candidate by eye
+(335 crops). Result: apple 119, banana 113 (some still bunch boxes), **pear 101** (COCO had none), orange 59; boxes on
+mandarins, lamps, drawings, potatoes and pot reflections removed. Nikita imports these into his CVAT task instead of v1.
+If it helps Platon, I can do the same for s11–s18 (≈10 min), but only if he hasn't started fixing yet (re-upload in CVAT
+replaces his edits). Note for README: YOLOE needs `clip`; we used a 20-line shim over `open_clip`'s tokenizer, container only.
