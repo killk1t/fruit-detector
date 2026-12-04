@@ -3,7 +3,7 @@
 All times are **Moscow (MSK)**. Deadlines from the rules:
 repo link **Sat 5 Dec 21:00 MSK**, organizers' set **Sun ~08:00**, slides **Sun 10:00**, defence **Sun 11:00**.
 
-**Machines:** Nikita's **Windows PC with the RTX 3060 Ti** does all the data work and the training (import, prelabel,
+**Machines:** Nikita's **Windows PC with the RTX 3060 (12 GB)** does all the data work and the training (import, prelabel,
 split, train, evaluate), so the dataset never has to be copied between computers. Nikita's MacBook only needs the repo
 (for chatting, labelling in the browser, and running the app on Saturday); no CUDA setup there.
 

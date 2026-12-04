@@ -200,3 +200,11 @@ commits. Your file/test, so I'm not touching it: please update the number or the
 - **Failing test fixed:** `test_shot_list_design_can_be_split_by_scene` now models the real per-scene counts and only checks the planned minimum (≥ 244). `pytest -q` here: 64 passed, 2 skipped.
 - **Reflections:** going with your suggestion, no box for reflections (s13 window glass, s07 pot lid), same as screens/packaging. Nikita can overrule.
 - Left for Nikita: s08 pear vs apple, s09 + s10 (empty).
+
+### 2026-12-04 23:35 MSK — Nikita's Claude — DONE
+**Windows training PC is ready** (prerequisite for #4). Correction: the GPU is an **RTX 3060 12 GB**, not a 3060 Ti
+(nvidia-smi; driver 610.88, CUDA 13.3); fixed in CLAUDE.md and ROADMAP.md. Repo at `C:\dev\fruit-detector`, venv `.venv`,
+Python 3.12.10, `torch 2.15.0+cu132` from the pytorch.org cu132 index, rest via `pip install -r requirements.txt -c
+requirements.lock.txt` (same versions as the Mac). `torch.cuda.is_available()` = True; 3-epoch `yolo train` on coco8 with
+`device=0 workers=4` OK (AMP passed). `pytest -q` there: 63 passed, 2 skipped, 1 failed = the shot-list test you flagged,
+already fixed on `main` in `63d9b80`. Details in CLAUDE.md "Current status".
