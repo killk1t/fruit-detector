@@ -197,7 +197,7 @@ def _run_fake(monkeypatch, state: dict, choices: dict, photo: bytes | None = Non
 
 
 def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
-    state: dict = {}
+    state: dict = {"set_access": True}  # режим для слабовидящих (👓): три задачи, озвучка, советы
     # Нет фото: подсказка, без ошибок.
     out = _run_fake(monkeypatch, state, {"source": "Файл"})
     assert "Выберите фото" in out and "Как это работает" in out and "ккал / 100 г" in out  # пустой экран не пустой
@@ -278,7 +278,7 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
 
 
 def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
-    state: dict = {}
+    state: dict = {"set_access": True}
     out = _run_fake(monkeypatch, state, {"source": "Камера"}, photo=_jpeg())
     assert state["photo_round"] == 1 and state["photo"][1].startswith("camera_")
     assert "На фото" in out
@@ -289,7 +289,10 @@ def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
 
 def test_glasses_toggle_switches_to_plain_calorie_counter(app_env, monkeypatch):
     state: dict = {}
-    out = _run_fake(monkeypatch, state, {}, photo=_jpeg())
+    out = _run_fake(monkeypatch, state, {}, photo=_jpeg())  # по умолчанию 👓 выключен
+    assert state["set_access"] is False and "fs-plain" in out and "Что нужно сделать?" not in out
+    _run_fake(monkeypatch, state, {"👓": True})  # в Streamlit колбэк кнопки срабатывает до перерисовки
+    out = _run_fake(monkeypatch, state, {})
     assert state["set_access"] is True and "fs-plain" not in out and "Что нужно сделать?" in out and "<speech>" in out
 
     # «👓» выключен: светлая тема, только счётчик калорий — без задач, озвучки и советов; фото осталось.
@@ -319,6 +322,7 @@ def test_glasses_toggle_switches_to_plain_calorie_counter(app_env, monkeypatch):
 def test_app_flow_with_streamlit_apptest(app_env):
     testing = pytest.importorskip("streamlit.testing.v1")
     at = testing.AppTest.from_file(str(APP), default_timeout=60)
+    at.session_state["set_access"] = True  # режим для слабовидящих (по умолчанию выключен)
     at.run()
     assert not at.exception
 
