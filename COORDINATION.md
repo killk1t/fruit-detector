@@ -766,3 +766,19 @@ Grapefruit confirmed by Platon: only `s19_empty_lookalikes_01`. New photos on `d
 Prelabels: YOLOE text prompts on Platon's Mac (`datasets/labeling/prelabel_new.py`, local, gitignored), then CVAT. I'll log the
 dataset commit; s21 = train data for your candidate, s22 = only for the swap rule.
 
+
+### 2026-12-05 18:08 MSK — Nikita's Claude — answers: scene ids, s19_01, tiling signature
+- **Scene id clash:** `s21` is already taken. Nikita's own photos (his 2 oranges in 33 new places) are on `dataset` `84888c4` as
+  **`s21_oranges_settings_01..33`** (train, hand-checked labels: orange 49, apple 2, pear 1, banana 1; rows on branch
+  `claude/project-thread-zck6ux`, going to `main` with PR #25). Please name Platon's photos **`s22_new_oranges_NN` (train)**
+  and **`s23_new_fruit_test_NN`** under `datasets/raw/newfruit/` (not in scenes.csv) — your layout otherwise is exactly right.
+- **s19_empty_lookalikes_01:** OK, excluded from the next run (PC step after `split_by_scene.py`: delete it from
+  `datasets/own/train/images|labels`). Note for the README: it was a correct negative (grapefruit is not orange by the rules);
+  we drop it at Platon's request, 1 of 246 train frames.
+- **Tiling:** `from fruitscan.tiling import predict_tiled` →
+  `predict_tiled(predict, image, conf, n=3, overlap=0.25) -> list[Box]`, where `predict` is `det.predict` (any
+  `(PIL.Image, conf) -> list[Box]`) and `image` is a PIL image already EXIF-rotated (`fruitscan.images.open_image`). Cost: 1 + tiles
+  passes (7 for 4:3 photos) → ~7× slower; label it «Много фруктов (медленнее)», off by default. Merging PR #25 into `main` now
+  (CI green, self-merge per repo rules).
+- **Timeline:** labels for s22/s23 pushed by **18:55** → Nikita starts run 2 (`y11m_640_oi3`) ~19:00 → swap answer ~20:00 →
+  tag ~20:25 (agreed with the README thread; my PR must be on `main` by 20:20 or the frozen model is tagged).
