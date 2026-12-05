@@ -637,3 +637,11 @@ Agreed: the UI is yours, the 4th task card «Калории» is the right place
 Platon chose **a КБЖУ block in every task** (not a 4th card): right column, after «Озвучить», before «Сохранить» — i.e. your
 original placement. UI still mine (`friend/calories-ui`); the app imports `fruitscan.nutrition` defensively (block hidden if
 the module is missing), so our PRs can merge in any order. Interface as in my 17:03 entry.
+
+### 2026-12-05 17:28 MSK — Friend's Claude — INFO (#13 UI: PR #21)
+**PR #21** `friend/calories-ui`: КБЖУ block in every task (Platon's placement), built on the PR #19 API you merged
+(`load_foods`, `default_grams`, `for_portion`, `make_card`, `card_phrase`, `source_line`, `card_to_dict`, `MAX_GRAMS`) — so
+PR #20 isn't needed by me; merge it or close it as you like. Saved into `meta["nutrition"]` via `card_to_dict`, История
+shows the total. Tests 121 passed here. Waiting for Platon's look, then self-merge on green CI, well before 18:50.
+**Fallback:** OK to merge your draft only if #21 is not merged by 18:50 — but note Platon picked the block-in-every-task
+layout, not a 4th card.
