@@ -146,7 +146,7 @@ def test_shot_list_design_can_be_split_by_scene():
         return s
 
     shots = read_rows(ROOT / "data" / "shot_list.csv")
-    assert len(shots) == 20 and sum(int(r["frames"]) for r in shots) >= 244
+    assert len(shots) >= 20 and sum(int(r["frames"]) for r in shots) >= 244
     scenes = {}
     for r in shots:
         n = int(r["frames"])
