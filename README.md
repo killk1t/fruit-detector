@@ -1,5 +1,7 @@
 # FruitScan — фрукты на фото, вслух
 
+[![tests](https://github.com/killk1t/fruit-detector/actions/workflows/tests.yml/badge.svg)](https://github.com/killk1t/fruit-detector/actions/workflows/tests.yml)
+
 <!-- TODO: финальное название продукта, если придумаем лучше -->
 
 Приложение находит на фотографии яблоки, бананы, груши и апельсины, показывает рамки, уверенность и количество каждого вида, сохраняет результат в историю и выгружает выбранные записи в CSV или JSON. Для человека со слабым зрением оно проговаривает результат вслух, подсказывает, как переснять неудачный кадр, находит нужный фрукт и сверяет найденное с ожидаемым набором (например, с заказом).
@@ -112,7 +114,7 @@ src/fruitscan/
   assist.py                 советы при съёмке, поиск фрукта, сверка с ожидаемым набором
   draw.py, boxes.py, ...    отрисовка рамок, общий формат рамки
 scripts/                    подготовка данных, обучение, оценка, прогон набора организаторов
-tests/                      pytest
+tests/                      pytest; автопрогон на GitHub — .github/workflows/tests.yml
 data/                       data.yaml (набор для обучения), scenes.csv (журнал съёмки), split.csv (разбиение)
 weights/best.pt             итоговые веса
 runs/<имя>/                 журнал обучения: args.yaml, results.csv, графики, train_meta.json
@@ -182,6 +184,11 @@ python scripts/predict_folder.py --images datasets/organizers/images --name orga
 ```bash
 pytest -q
 ```
+
+Те же тесты автоматически запускаются на GitHub при каждом пуше в `main` и в каждом PR
+([`.github/workflows/tests.yml`](.github/workflows/tests.yml)): чистая Ubuntu, Python 3.12, CPU-версия torch,
+остальные пакеты — версии из `requirements.lock.txt`. Обученных весов там нет, поэтому тесты модели пропускаются,
+а приложение проверяется с заглушкой детектора.
 
 | Файл | Что проверяет |
 |---|---|
