@@ -108,6 +108,9 @@ class FakeStreamlit(types.ModuleType):
     def dataframe(self, *a, **kw):
         self.out.append("<dataframe>")
 
+    def table(self, *a, **kw):
+        self.out.append("<table>")
+
     def download_button(self, label, data, *a, key=None, **kw):
         assert data, label
         self.out.append(f"<download {key or label}>")
@@ -194,10 +197,15 @@ def _run_fake(monkeypatch, state: dict, choices: dict, photo: bytes | None = Non
 
 
 def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
-    state: dict = {}
+    state: dict = {"set_access": True}  # режим для слабовидящих (👓): три задачи, озвучка, советы
     # Нет фото: подсказка, без ошибок.
     out = _run_fake(monkeypatch, state, {"source": "Файл"})
-    assert "Сделайте снимок или выберите фото" in out
+    assert "Выберите фото" in out and "Как это работает" in out and "ккал / 100 г" in out  # пустой экран не пустой
+    out = _run_fake(monkeypatch, state, {"source": "Видео"})  # подсказка — про видео, а не про фото
+    assert "Выберите видео" in out and "ролик" in out and "Выберите фото" not in out
+    out = _run_fake(monkeypatch, state, {"source": "Камера"})
+    assert "Сделайте снимок" in out
+    state["source"] = "Файл"
 
     # Выбрали файл: «Что на фото» — заголовок с количеством, строка по всем классам, кнопка озвучки.
     out = _run_fake(monkeypatch, state, {}, photo=_jpeg())
@@ -270,7 +278,7 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
 
 
 def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
-    state: dict = {}
+    state: dict = {"set_access": True}
     out = _run_fake(monkeypatch, state, {"source": "Камера"}, photo=_jpeg())
     assert state["photo_round"] == 1 and state["photo"][1].startswith("camera_")
     assert "На фото" in out
@@ -279,9 +287,42 @@ def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
     assert state["photo_round"] == 1 and "На фото" in out
 
 
+def test_glasses_toggle_switches_to_plain_calorie_counter(app_env, monkeypatch):
+    state: dict = {}
+    out = _run_fake(monkeypatch, state, {}, photo=_jpeg())  # по умолчанию 👓 выключен
+    assert state["set_access"] is False and "fs-plain" in out and "Что нужно сделать?" not in out
+    _run_fake(monkeypatch, state, {"👓": True})  # в Streamlit колбэк кнопки срабатывает до перерисовки
+    out = _run_fake(monkeypatch, state, {})
+    assert state["set_access"] is True and "fs-plain" not in out and "Что нужно сделать?" in out and "<speech>" in out
+
+    # «👓» выключен: светлая тема, только счётчик калорий — без задач, озвучки и советов; фото осталось.
+    out = _run_fake(monkeypatch, state, {"👓": True})
+    assert state["set_access"] is False
+    out = _run_fake(monkeypatch, state, {})
+    assert "fs-plain" in out and "<image>" in out and "fs-cnts" in out
+    assert "Калории и БЖУ" in out and "ккал" in out and "Источник: USDA FoodData Central" in out
+    assert "<speech>" not in out and "Что нужно сделать?" not in out and "class='fs-tip'" not in out
+    out = _run_fake(monkeypatch, state, {"Сохранить в историю": True})
+    assert "Сцена сохранена в историю (№1)" in out
+    meta = HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()[0]["meta"]
+    assert meta["helper_mode"] is False and meta["nutrition"]["total"]["kcal"] > 0
+
+    # «История» и «Настройки» остаются, но без голоса.
+    out = _run_fake(monkeypatch, state, {"page": "История"})
+    assert "История · 1 запись" in out and "<speech>" not in out and "fs-plain" in out
+    out = _run_fake(monkeypatch, state, {"page": "Настройки"})
+    assert "Голос" not in out and "Модель:" in out
+
+    # Снова «👓» — режим для слабовидящих со всеми задачами и озвучкой.
+    _run_fake(monkeypatch, state, {"page": "Проверка", "👓": True})
+    out = _run_fake(monkeypatch, state, {})
+    assert state["set_access"] is True and "fs-plain" not in out and "Что нужно сделать?" in out and "<speech>" in out
+
+
 def test_app_flow_with_streamlit_apptest(app_env):
     testing = pytest.importorskip("streamlit.testing.v1")
     at = testing.AppTest.from_file(str(APP), default_timeout=60)
+    at.session_state["set_access"] = True  # режим для слабовидящих (по умолчанию выключен)
     at.run()
     assert not at.exception
 
@@ -294,6 +335,13 @@ def test_app_flow_with_streamlit_apptest(app_env):
     assert not at.exception
     at.radio(key="mode").set_value("check").run()
     assert not at.exception
+    # «👓» выключен: обычный счётчик калорий — задач нет, фото и КБЖУ на месте; и обратно.
+    at.button(key="access").click().run()
+    assert not at.exception and at.session_state["set_access"] is False
+    assert not any(r.key == "mode" for r in at.radio)
+    assert any("Калории и БЖУ" in m.value for m in at.markdown)
+    at.button(key="access").click().run()
+    assert not at.exception and at.session_state["set_access"] is True and any(r.key == "mode" for r in at.radio)
 
     # История с двумя записями: выбрана новая, «Старее ▶» переходит к старой, удаление в два шага.
     db = HistoryDB(app_env.db_path, app_env.images_dir)

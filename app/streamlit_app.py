@@ -13,6 +13,11 @@
 Во всех задачах: фото с рамками и уверенностью, строка с количеством по классам, советы по съёмке, сохранение в историю.
 Раздел «История»: сохранённые сцены (переживают перезапуск — лежат в SQLite), просмотр, экспорт в CSV/JSON.
 
+Кнопка «👓» слева вверху переключает режим (по умолчанию выключен — светлая тема):
+  👓 включён  — всё описанное выше: тёмная контрастная тема, три задачи, озвучка, советы по съёмке;
+  👓 выключен — обычный счётчик калорий: светлая тема, фото → рамки и количество → калории и БЖУ, без озвучки,
+                без задач «Найти» и «Сверить» и без советов. «История» и «Настройки» (без голоса) остаются.
+
 Пока нет обученных весов (weights/best.pt), приложение работает на стандартной COCO-модели или на офлайн-заглушке —
 об этом всегда предупреждает баннер (см. fruitscan.detector.load_detector).
 """
@@ -74,6 +79,8 @@ PLURAL_SHORT = {"apple": "Яблоки", "banana": "Бананы", "pear": "Гр
 CSS = """
 <style>
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
+/* Кнопка режима «👓» слева вверху: включена (жёлтая) — режим для слабовидящих. */
+.st-key-access button { min-height: 60px !important; font-size: 1.9rem !important; padding: 0 .4rem !important; }
 .block-container { padding-top: 3.6rem; padding-bottom: 2rem; max-width: 1320px; }  /* место под верхнюю панель */
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
@@ -95,6 +102,13 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 200px; margin: 0 !important; min-height: 60px;
   padding: .7rem 1rem; box-sizing: border-box; border: 2px solid #8a8a8a; border-radius: 14px; background: #141414;
   display: flex; align-items: center; }
+/* Нажимается вся карточка, а не только текст в середине: невидимый слой подписи (label::after) накрывает карточку,
+   а щелчок по нему — это щелчок по самой подписи. Работает, и если карточка — сам <label>, и если он внутри. */
+[data-testid="stRadio"] [role="radiogroup"] > * { position: relative; cursor: pointer; }
+[data-testid="stRadio"] [role="radiogroup"] > * label { position: static !important; }
+[data-testid="stRadio"] [role="radiogroup"] label::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  border-radius: inherit; cursor: pointer; }
+[data-testid="stRadio"] [role="radiogroup"] > *:hover { border-color: #FFD60A; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked),
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) { background: #FFD60A; border-color: #FFD60A; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked) *,
@@ -119,6 +133,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
   border: 2px solid #fff !important; background: #000 !important; color: #fff !important; }
 [data-testid="stFileUploaderDropzone"] button > * { display: none !important; }
 [data-testid="stFileUploaderDropzone"] button::after { content: "📁  Выбрать фото"; font-size: 1.35rem; font-weight: 800; }
+.st-key-video_upload [data-testid="stFileUploaderDropzone"] button::after { content: "🎬  Выбрать видео"; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
@@ -164,12 +179,98 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-cnt.total { border-color: #fff; }
 @media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
+.fs-steps .fs-name { font-size: 1.15rem; font-weight: 700; }
+.fs-cnts.fs-fruits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Выбор записи в истории — крупная плашка, как кнопки. */
 [data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 64px; font-size: 1.25rem; font-weight: 800;
   border: 2px solid #fff; border-radius: 14px; }
 [data-baseweb="popover"] li { font-size: 1.2rem; min-height: 48px; }
 </style>
 """
+
+# Обычный режим (👓 выключен): светлая тема поверх тёмной из .streamlit/config.toml, шрифты и элементы обычного размера.
+CSS_PLAIN = """
+<style>
+/* fs-plain */
+html, body, [data-testid="stAppViewContainer"] { font-size: 16px; }
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stMain"], [data-testid="stBottom"],
+[data-testid="stBottomBlockContainer"] { background: #ffffff !important; color: #1d1d1f !important; }
+.stApp p, .stApp li, .stApp label, .stApp span, .stApp h1, .stApp h2, .stApp h3, .stApp td, .stApp th, .stApp summary,
+[data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"], [data-testid="stWidgetLabel"] p { color: #1d1d1f; }
+[data-testid="stCaptionContainer"] p { color: #6e6e73 !important; }
+[data-testid="stWidgetLabel"] p { font-size: 1rem; font-weight: 600; }
+.stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
+  min-height: 46px; font-size: 1rem; font-weight: 600; border-radius: 10px; border: 1px solid #d2d2d7 !important;
+  background: #ffffff !important; color: #1d1d1f !important; }
+.stButton > button:hover, .stDownloadButton > button:hover { border-color: #1f8f4e !important; color: #1f8f4e !important; }
+button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] { background: #1f8f4e !important; color: #ffffff !important;
+  border-color: #1f8f4e !important; }
+button:disabled { opacity: .45; }
+[data-testid="stRadio"] [role="radiogroup"] > * { min-height: 46px; padding: .45rem .9rem; border: 1px solid #d2d2d7;
+  border-radius: 10px; background: #f5f5f7; }
+[data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked),
+[data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) { background: #1f8f4e; border-color: #1f8f4e; }
+[data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked) *,
+[data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #ffffff !important; }
+[data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; font-weight: 600; }
+[data-testid="stRadio"] [role="radiogroup"] > *:hover { border-color: #1f8f4e; }
+[data-testid="stFileUploaderDropzone"] button { min-height: 56px; border-radius: 10px; border: 1px dashed #a1a1a6 !important;
+  background: #f5f5f7 !important; color: #1d1d1f !important; }
+[data-testid="stFileUploaderDropzone"] button::after { font-size: 1.1rem; font-weight: 600; }
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="input"] input, [data-baseweb="textarea"] textarea,
+[data-baseweb="select"] > div { background: #f5f5f7 !important; color: #1d1d1f !important; }
+[data-testid="stNumberInput"] input { font-size: 1.15rem; font-weight: 600; min-height: 44px; }
+[data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { background: #e8e8ed !important;
+  color: #1d1d1f !important; }
+[data-testid="stTextInput"] input { font-size: 1rem; min-height: 44px; }
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 46px; font-size: 1rem; font-weight: 600;
+  border: 1px solid #d2d2d7; border-radius: 10px; }
+[data-testid="stSelectbox"] [data-baseweb="select"], [data-testid="stSelectbox"] [data-baseweb="select"] div {
+  background-color: #f5f5f7 !important; color: #1d1d1f !important; }
+[data-testid="stSelectbox"] svg { fill: #1d1d1f !important; color: #1d1d1f !important; }
+/* Выпадающий список (в 1.68 он виртуальный, без ul/li) — всё внутри светлое. */
+[data-testid="stSelectbox"] div, [data-testid="stSelectbox"] input { background-color: #f5f5f7 !important;
+  color: #1d1d1f !important; }
+[data-baseweb="popover"], [data-baseweb="popover"] div, [data-baseweb="popover"] ul, [data-baseweb="popover"] li,
+[data-testid="stSelectboxVirtualDropdown"], [data-testid="stSelectboxVirtualDropdown"] * {
+  background-color: #ffffff !important; color: #1d1d1f !important; }
+[data-baseweb="popover"] [aria-selected="true"], [data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] li:hover { background-color: #e8f5ec !important; }
+/* Подсказки при наведении: светлая плашка с тёмным текстом. */
+[data-baseweb="tooltip"], [data-baseweb="tooltip"] div, [data-testid="stTooltipContent"] {
+  background-color: #ffffff !important; color: #1d1d1f !important; }
+[data-baseweb="tooltip"] *, [data-testid="stTooltipContent"] * { color: #1d1d1f !important; }
+[data-baseweb="tooltip"] { box-shadow: 0 4px 16px rgba(0,0,0,.15); border: 1px solid #e5e5ea; border-radius: 8px; }
+/* Кружки радиокнопок из тёмной темы на светлых карточках не нужны: выбранная карточка и так зелёная.
+   Прячем только первый блок подписи без текста (сам кружок). */
+[data-testid="stRadio"] [role="radiogroup"] label > div:first-child:not(:has(p)):not(:has([data-testid="stMarkdownContainer"])) {
+  display: none !important; }
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li { background: #ffffff !important; color: #1d1d1f !important;
+  font-size: 1rem; }
+[data-testid="stForm"], [data-testid="stExpander"] details { border: 1px solid #e5e5ea !important; background: #ffffff; }
+[data-testid="stCameraInput"] { background: #f5f5f7; border-radius: 10px; }
+.stApp table { background: #ffffff; } .stApp td, .stApp th { border-color: #e5e5ea !important; }
+.st-key-access button { background: #f5f5f7 !important; border: 1px solid #d2d2d7 !important; }
+.fs-brand { font-size: 1.8rem; color: #1d1d1f; }
+.fs-h { font-size: 1.3rem; } .fs-title { font-size: 1.35rem; } .fs-h2 { font-size: 1.15rem; }
+.fs-sub, .fs-cnt span, .fs-kbju span { color: #6e6e73 !important; }
+.fs-name { font-size: 1.15rem; } .fs-num { font-size: 1.4rem; }
+.fs-row, .fs-cnt { border: 1px solid #e5e5ea; background: #fafafa; }
+.fs-cnt b { font-size: 1.35rem; } .fs-cnt.total { border-color: #1d1d1f; }
+.fs-kbju { border: 1px solid #b7e1c4; background: #effaf2; }
+.fs-kbju b { font-size: 1.5rem; color: #1d1d1f; }
+</style>
+"""
+
+
+def access() -> bool:
+    """Режим для слабовидящих (кнопка «👓»). По умолчанию выключен: светлый счётчик калорий."""
+    return bool(st.session_state.get("set_access", False))
+
+
+def _toggle_access() -> None:
+    st.session_state["set_access"] = not access()
 
 
 def esc(text) -> str:
@@ -289,9 +390,10 @@ def nutrition_block(counts: dict, photo_hash: str) -> dict | None:
     t = card.total
     st.markdown(f"<div class='fs-kbju'><b>≈ {t.kcal:.0f} ккал</b><span>белки {t.protein:.1f} г · жиры {t.fat:.1f} г · "
                 f"углеводы {t.carbs:.1f} г</span></div>", unsafe_allow_html=True)
-    components.html(speech_html(nutrition.card_phrase(card), autoplay=False, big=True, compact=True,
-                                label="🔊 Озвучить КБЖУ",
-                                rate=SPEECH_RATES.get(st.session_state.get("set_rate_name"), 1.0)), height=92)
+    if access():
+        components.html(speech_html(nutrition.card_phrase(card), autoplay=False, big=True, compact=True,
+                                    label="🔊 Озвучить КБЖУ",
+                                    rate=SPEECH_RATES.get(st.session_state.get("set_rate_name"), 1.0)), height=92)
     st.caption(nutrition.source_line(foods))
     return nutrition.card_to_dict(card, foods) if card.total_grams > 0 else None
 
@@ -450,20 +552,63 @@ def pick_video_frame() -> tuple[bytes, str] | None:
     return buf.getvalue(), f"{Path(got.name).stem}_frame{frame.index}.jpg"
 
 
+FRUIT_EMOJI = {"apple": "🍎", "banana": "🍌", "pear": "🍐", "orange": "🍊"}
+
+
+def empty_state(helper: bool, source: str) -> None:
+    """Пока фото нет: как пользоваться (по шагам) и что умеет находить модель — с калорийностью на 100 г (USDA)."""
+    if helper:
+        first = {"Камера": "Наведите камеру на фрукты и сделайте снимок",
+                 "Файл": "Нажмите «Выбрать фото»", "Видео": "Нажмите «Выбрать видео»"}[source]
+        steps = ["Выберите задачу сверху: что на фото, найти фрукт или сверить с заказом", first,
+                 "Нажмите «Озвучить» — помощник прочитает результат и подскажет, если кадр неудачный"]
+    else:
+        first = {"Камера": "Сфотографируйте фрукты", "Файл": "Выберите фото с фруктами",
+                 "Видео": "Выберите видео с фруктами"}[source]
+        steps = [first, "Модель обведёт и посчитает каждый фрукт",
+                 "Калории и БЖУ посчитаются сами; массу можно поправить"]
+    rows = "".join(f"<li class='fs-row'><span class='fs-name'>{i}. {esc(t)}</span></li>" for i, t in enumerate(steps, 1))
+    st.markdown(f"<div class='fs-h2'>Как это работает</div><ul class='fs-list fs-steps'>{rows}</ul>",
+                unsafe_allow_html=True)
+    foods = get_foods()
+    cells = "".join(
+        f"<div class='fs-cnt'><span>{FRUIT_EMOJI[c]} {esc(CLASS_LABELS_RU[c].capitalize())}</span>"
+        + (f"<b>{nutrition.for_portion(foods[c], 100).kcal:.0f}</b><span>ккал / 100 г</span>" if foods else "")
+        + "</div>" for c in CLASS_NAMES)
+    st.markdown(f"<div class='fs-h2'>Что находит модель</div><div class='fs-cnts fs-fruits'>{cells}</div>",
+                unsafe_allow_html=True)
+    if foods:
+        st.caption(nutrition.source_line(foods))
+
+
 def page_detect(db: HistoryDB) -> None:
     conf = float(st.session_state["set_conf"])  # по умолчанию — порог из config.yaml (подобран на своей проверочной части)
-    st.markdown("<div class='fs-h'>Что нужно сделать?</div>", unsafe_allow_html=True)
-    mode = card_radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
-                      format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
+    helper = access()  # 👓: три задачи, озвучка и советы; без него — только счётчик калорий
+    if helper:
+        st.markdown("<div class='fs-h'>Что нужно сделать?</div>", unsafe_allow_html=True)
+        mode = card_radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
+                          format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
+    else:
+        mode = "scene"
 
     left, right = st.columns([3, 2], gap="large")
     with left:
         photo = pick_photo()
     if photo is None:
         with right:
-            st.markdown("<div class='fs-title'>Сделайте снимок или выберите фото</div><div class='fs-sub'>"
-                        "Помощник найдёт яблоки, бананы, груши и апельсины, скажет результат вслух и подскажет, "
-                        "как переснять, если кадр неудачный.</div>", unsafe_allow_html=True)
+            source = st.session_state.get("source", "Камера")
+            if source == "Видео":
+                title = "Выберите видео"
+                about = ("Помощник просмотрит ролик, посчитает каждый фрукт один раз и скажет результат вслух. "
+                         "Потом можно выбрать кадр и сохранить его в историю." if helper else
+                         "Посчитаем каждый фрукт в ролике один раз; кадр для калорий и сохранения выберете ползунком.")
+            else:
+                title = "Сделайте снимок" if source == "Камера" else "Выберите фото"
+                about = ("Помощник найдёт яблоки, бананы, груши и апельсины, скажет результат вслух и подскажет, "
+                         "как переснять, если кадр неудачный." if helper else
+                         "Найдём яблоки, бананы, груши и апельсины и посчитаем калории и БЖУ.")
+            st.markdown(f"<div class='fs-title'>{title}</div><div class='fs-sub'>{about}</div>", unsafe_allow_html=True)
+            empty_state(helper, source)
         return
     data, photo_name = photo
     try:
@@ -491,7 +636,7 @@ def page_detect(db: HistoryDB) -> None:
     boxes = [b for b in found if b.confidence >= conf]
     doubtful = len(found) - len(boxes)
     counts = count_by_class(boxes)
-    tips = shooting_tips(boxes, image, doubtful=doubtful)
+    tips = shooting_tips(boxes, image, doubtful=doubtful) if helper else []
     if not tiled and any("кучей" in t for t in tips):
         tips.append("Если фруктов много, включите в «Настройках» режим «Много фруктов»: модель посчитает их по частям.")
     photo_key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
@@ -510,14 +655,21 @@ def page_detect(db: HistoryDB) -> None:
 
     with right:
         expected = {c: st.session_state.get(f"exp_{c}", 0) for c in CLASS_NAMES}
-        if mode == "scene":
+        if not helper:  # счётчик калорий: итог по фото и сразу КБЖУ
+            expected = {}
+            st.markdown(f"<div class='fs-title'>{esc(scene_title(boxes))}</div>", unsafe_allow_html=True)
+            if not boxes:
+                st.markdown("<div class='fs-sub'>Фрукты не найдены — считать нечего. Попробуйте другое фото.</div>",
+                            unsafe_allow_html=True)
+        elif mode == "scene":
             text, param = scene_panel(boxes, image.width), ""
         elif mode == "find":
             param, text = find_panel(boxes, image.width, image.height)
         else:
             expected, text = check_panel(counts)
             param = str(sorted(expected.items()))
-        speak_button(" ".join([text, *tips]), "result", f"{photo_key}:{mode}:{param}")
+        if helper:
+            speak_button(" ".join([text, *tips]), "result", f"{photo_key}:{mode}:{param}")
         kbju = nutrition_block(counts, photo_key.split(":")[0])
 
         with st.form("save_form", clear_on_submit=True):
@@ -531,6 +683,7 @@ def page_detect(db: HistoryDB) -> None:
                     meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
                           "doubtful_below_threshold": doubtful,
                           "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz, "tiled": tiled,
+                          "helper_mode": helper,
                           **({"expected": expected} if expected_total(expected) else {}),
                           **({"nutrition": kbju} if kbju else {}),
                           **({"video": st.session_state["video_res"].summary() | {"frame": photo_name}}
@@ -656,7 +809,8 @@ def page_history(db: HistoryDB) -> None:
             body = "".join(f"<div>{esc(line)}</div>" for line in lines)
             st.markdown(f"<div class='fs-summary{'' if ok else ' bad'}'><b>Сверка при сохранении: {esc(title)}</b>"
                         f"{body}</div>", unsafe_allow_html=True)
-        speak_button(text, "history", f"history:{sid}")
+        if access():
+            speak_button(text, "history", f"history:{sid}")
         nutrition_line(scene["meta"])
         if scene["note"]:
             st.markdown(f"<div class='fs-note'>Заметка: {esc(scene['note'])}</div>", unsafe_allow_html=True)
@@ -670,7 +824,10 @@ def page_history(db: HistoryDB) -> None:
         record_actions(db, scene)
         if scene["boxes"]:
             with st.expander("Все рамки: класс, уверенность, координаты"):
-                st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
+                if access():
+                    st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
+                else:  # таблица-холст st.dataframe не берёт светлые цвета из CSS — в светлой теме обычная таблица
+                    st.table(boxes_table(scene["boxes"]).set_index("Класс"))
 
 
 # ---------------- Настройки ----------------
@@ -678,10 +835,11 @@ SPEECH_RATES = {"Медленно": 0.8, "Обычно": 1.0, "Быстро": 1.
 
 
 def init_settings() -> None:
-    st.session_state.setdefault("set_autoplay", True)
+    st.session_state.setdefault("set_autoplay", False)  # озвучка по кнопке; автоозвучка — в «Настройках»
     st.session_state.setdefault("set_rate_name", "Обычно")
     st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
     st.session_state.setdefault("set_tiled", False)
+    st.session_state.setdefault("set_access", False)  # 👓 — режим для слабовидящих; по умолчанию светлая тема
 
 
 def _reset_conf() -> None:
@@ -708,10 +866,11 @@ def page_settings(db: HistoryDB) -> None:
     """Голос, порог уверенности и справка о модели — всё, что не нужно на экране «Проверки»."""
     left, right = st.columns([3, 2], gap="large")
     with left:
-        st.markdown("<div class='fs-h'>Голос</div>", unsafe_allow_html=True)
-        persistent(st.checkbox, "Озвучивать результат сразу", "set_autoplay",
-                   help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
-        persistent(card_radio, "Скорость речи", "set_rate_name", list(SPEECH_RATES), horizontal=True)
+        if access():  # голос — только в режиме для слабовидящих (👓)
+            st.markdown("<div class='fs-h'>Голос</div>", unsafe_allow_html=True)
+            persistent(st.checkbox, "Озвучивать результат сразу", "set_autoplay",
+                       help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
+            persistent(card_radio, "Скорость речи", "set_rate_name", list(SPEECH_RATES), horizontal=True)
 
         default = float(cfg.conf_threshold)
         st.markdown("<div class='fs-h'>Распознавание</div>", unsafe_allow_html=True)
@@ -740,11 +899,17 @@ def page_settings(db: HistoryDB) -> None:
 
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
-    st.markdown(CSS, unsafe_allow_html=True)
     init_settings()
+    st.markdown(CSS if access() else CSS + CSS_PLAIN, unsafe_allow_html=True)
     db = get_db()
     brand, nav = st.columns([2, 3], vertical_alignment="center")
-    brand.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
+    with brand:
+        glasses, name = st.columns([1, 3], vertical_alignment="center")
+        with glasses:
+            on = access()
+            stretched(st.button, "👓", key="access", on_click=_toggle_access, type="primary" if on else "secondary",
+                      help="Режим для слабовидящих: включён" if on else "Режим для слабовидящих: выключен")
+        name.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
         page = card_radio("Раздел", ["Проверка", "История", "Настройки"], horizontal=True, key="page",
                           label_visibility="collapsed")
