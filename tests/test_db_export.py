@@ -69,6 +69,7 @@ def test_exports(tmp_path):
 
     summary = list(csv.DictReader(io.StringIO(to_csv_summary(scenes))))
     assert summary[0]["orange"] == "2" and summary[0]["total"] == "2" and summary[0]["note"] == "витрина"
+    assert set(summary[0]) >= {"model_name", "conf_threshold"}  # модель и порог не на экране истории, но в выгрузке
 
     rows = list(csv.DictReader(io.StringIO(to_csv_detections(scenes))))
     assert len(rows) == 2 and rows[0]["class_name"] == "orange"

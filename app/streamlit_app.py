@@ -45,10 +45,10 @@ from fruitscan.boxes import count_by_class  # noqa: E402
 from fruitscan.classes import CLASS_LABELS_RU, CLASS_NAMES  # noqa: E402
 from fruitscan.config import Config  # noqa: E402
 from fruitscan.db import HistoryDB  # noqa: E402
-from fruitscan.draw import draw_boxes  # noqa: E402
+from fruitscan.draw import draw_for_display  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
-from fruitscan.voice import LOW_CONFIDENCE, describe_scene, speech_html  # noqa: E402
+from fruitscan.voice import LOW_CONFIDENCE, NOUNS, describe_scene, plural_form, speech_html  # noqa: E402
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
 cfg = Config.load()
@@ -68,6 +68,11 @@ html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
   width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 800; border-radius: 14px; border: 2px solid #fff; }
+/* Кнопки — на всю ширину своей колонки (обёртки у Streamlit по умолчанию шириной «по содержимому»). */
+[data-testid="stElementContainer"]:has(.stButton), [data-testid="stElementContainer"]:has(.stDownloadButton),
+.stButton, .stDownloadButton { width: 100% !important; max-width: 100% !important; }
+/* Вертикальное фото не должно уходить за экран: высота не больше 75% окна, пропорции сохраняются. */
+[data-testid="stImage"] img { max-height: 75vh; object-fit: contain; }
 button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"],
 [data-testid="stBaseButton-primaryFormSubmit"] { color: #000 !important; border-color: #FFD60A !important; }
 button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !important; outline-offset: 2px; }
@@ -86,16 +91,12 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #000 !important; }
 [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.25rem; font-weight: 800; }
 [data-testid="stRadio"] [role="radiogroup"] [data-testid="stCaptionContainer"] p { font-size: 1rem; font-weight: 600; }
-/* В узкой боковой панели — по одному варианту в строке, во всю ширину. */
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: .4rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 100%; min-height: 48px;
-  padding: .4rem .8rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; }
-/* Раздел (Проверка/История) и источник (Камера/Файл) — всегда в одну строку, даже в узкой колонке.
+/* Раздел, источник фото и скорость речи — всегда в одну строку, даже в узкой колонке.
    Класс st-key-<key> Streamlit вешает на контейнер виджета с key=. */
-.st-key-page [role="radiogroup"], .st-key-source [role="radiogroup"] { flex-wrap: nowrap !important; }
-.st-key-page [role="radiogroup"] > *, .st-key-source [role="radiogroup"] > * { flex: 1 1 0 !important; min-width: 0;
-  justify-content: center; }
+.st-key-page [role="radiogroup"], .st-key-source [role="radiogroup"],
+.st-key-w_set_rate_name [role="radiogroup"] { flex-wrap: nowrap !important; }
+.st-key-page [role="radiogroup"] > *, .st-key-source [role="radiogroup"] > *,
+.st-key-w_set_rate_name [role="radiogroup"] > * { flex: 1 1 0 !important; min-width: 0; justify-content: center; }
 /* Загрузка файла: только большая кнопка, без подсказок и без карточки с именем файла. */
 [data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderFile"],
 [data-testid="stFileUploaderDeleteBtn"], [data-testid="stFileChips"] { display: none !important; }
@@ -133,17 +134,51 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-places { margin: 0 0 1rem; padding-left: 2rem; font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
 .fs-tip { border: 3px solid #FFD60A; border-radius: 12px; padding: .7rem 1rem; margin: .5rem 0; font-size: 1.15rem;
   font-weight: 600; }
-.fs-counts { font-size: 1.1rem; font-weight: 700; margin: 1rem 0 .2rem; color: #d6d6d6; }
 .fs-summary { border-radius: 14px; padding: .9rem 1.1rem; margin: .4rem 0 1rem; color: #000; background: #b9f6c5; }
 .fs-summary.bad { background: #ff8a80; }
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
 .fs-summary div { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+.fs-h2 { font-size: 1.3rem; font-weight: 800; margin: .6rem 0 .3rem; }
+/* Полоса «сколько каждого вида» под фото: все четыре вида и всего; нули приглушены. */
+.fs-cnts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 .4rem; }
+.fs-cnt { border: 2px solid #5c5c5c; border-radius: 12px; padding: .35rem .7rem; display: flex; align-items: baseline;
+  justify-content: space-between; gap: .4rem; min-width: 0; }
+.fs-cnt span { font-size: .95rem; font-weight: 700; color: #d6d6d6; overflow: hidden; text-overflow: ellipsis; }
+.fs-cnt b { font-size: 1.5rem; font-weight: 800; }
+.fs-cnt.zero { opacity: .5; }
+.fs-cnt.total { border-color: #fff; }
+@media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
+/* Выбор записи в истории — крупная плашка, как кнопки. */
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 64px; font-size: 1.25rem; font-weight: 800;
+  border: 2px solid #fff; border-radius: 14px; }
+[data-baseweb="popover"] li { font-size: 1.2rem; min-height: 48px; }
 </style>
 """
 
 
 def esc(text) -> str:
     return html.escape(str(text))
+
+
+def stretched(widget, *args, **kwargs):
+    """Кнопка на всю ширину колонки: width="stretch" есть только в новых Streamlit, в старых хватает CSS выше."""
+    try:
+        return widget(*args, width="stretch", **kwargs)
+    except TypeError:
+        return widget(*args, **kwargs)
+
+
+def _keep(widget_key: str, store_key: str) -> None:
+    st.session_state[store_key] = st.session_state[widget_key]
+
+
+def persistent(widget, label: str, store_key: str, *wargs, **kwargs):
+    """Виджет настроек, значение которого живёт в session_state[store_key] и не теряется при переходе между
+    разделами (Streamlit удаляет состояние виджетов, которых нет на текущей странице)."""
+    widget_key = f"w_{store_key}"
+    st.session_state[widget_key] = st.session_state[store_key]
+    return widget(label, *wargs, key=widget_key, on_change=_keep, args=(widget_key, store_key), **kwargs)
 
 
 def card_radio(label: str, options, **kwargs):
@@ -160,12 +195,22 @@ def get_db() -> HistoryDB:
     return HistoryDB(cfg.db_path, cfg.images_dir)
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner="Загружаю модель распознавания… Только при первом запуске, до минуты.")
 def get_detector():
-    """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка."""
+    """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка.
+
+    Загружается один раз на запуск сервера (torch, веса, перенос на GPU/MPS) и сразу прогревается одним пустым
+    кадром: иначе первое настоящее фото обрабатывалось бы в разы дольше остальных."""
+    from PIL import Image
+
     from fruitscan.detector import load_detector  # тяжёлый импорт (torch) — только при первой детекции
 
-    return load_detector(cfg)
+    loaded = load_detector(cfg)
+    try:
+        loaded.detector.predict(Image.new("RGB", (cfg.imgsz, cfg.imgsz)), conf=float(cfg.conf_threshold))
+    except Exception:  # прогрев — только ускорение; если не вышел, первая детекция просто будет медленнее
+        pass
+    return loaded
 
 
 def show_mode_banner(loaded) -> None:
@@ -183,7 +228,7 @@ def autoplay_once(slot: str, key: str) -> bool:
     if st.session_state.get(f"_last_spoken_{slot}") == key:
         return False
     st.session_state[f"_last_spoken_{slot}"] = key  # уже показанное не озвучиваем позже «вдогонку»
-    if not st.session_state.get("voice_autoplay", False) or st.session_state.get("_spoke_this_run"):
+    if not st.session_state.get("set_autoplay", False) or st.session_state.get("_spoke_this_run"):
         return False
     st.session_state["_spoke_this_run"] = True
     return True
@@ -192,16 +237,20 @@ def autoplay_once(slot: str, key: str) -> bool:
 def speak_button(text: str, slot: str, key: str) -> None:
     """Большая кнопка «Озвучить» на всю ширину панели."""
     components.html(
-        speech_html(text, autoplay=autoplay_once(slot, key), rate=st.session_state.get("voice_rate", 1.0), big=True),
+        speech_html(text, autoplay=autoplay_once(slot, key),
+                    rate=SPEECH_RATES.get(st.session_state.get("set_rate_name"), 1.0), big=True),
         height=130,
     )
 
 
 # ---------------- Блоки результата ----------------
-def counts_line(counts: dict) -> None:
-    """Количество по каждому классу — видно во всех задачах (обязательная функция ТЗ)."""
-    parts = [f"{PLURAL_SHORT[c]}: {counts[c]}" for c in CLASS_NAMES]
-    st.markdown(f"<div class='fs-counts'>{' · '.join(esc(p) for p in parts)} · Всего: {sum(counts.values())}</div>",
+def counts_strip(counts: dict) -> None:
+    """Сколько каждого вида — под фото во всех задачах, включая нули (обязательная функция ТЗ: количество объектов
+    каждого класса). В «Найти фрукт» так видно и остальные фрукты на фото."""
+    cells = "".join(f"<div class='fs-cnt{' zero' if counts[c] == 0 else ''}'><span>{esc(PLURAL_SHORT[c])}</span>"
+                    f"<b>{counts[c]}</b></div>" for c in CLASS_NAMES)
+    cells += f"<div class='fs-cnt total'><span>Всего</span><b>{sum(counts.values())}</b></div>"
+    st.markdown(f"<div class='fs-cnts' role='group' aria-label='Количество по видам'>{cells}</div>",
                 unsafe_allow_html=True)
 
 
@@ -275,30 +324,32 @@ def boxes_table(boxes) -> pd.DataFrame:
 
 # ---------------- Проверка ----------------
 def pick_photo() -> tuple[bytes, str] | None:
-    """Источник фото: камера или файл. Возвращает (байты картинки, имя) или None, пока фото нет."""
+    """Источник фото: камера или файл. Возвращает последнее выбранное фото (байты, имя) или None, пока фото нет.
+
+    Фото держим в session_state["photo"], а сам виджет сразу сбрасываем (новый key):
+    * файл — иначе Streamlit рисует в загрузчике карточку с именем файла и кнопку «+» (место занимают, пользу не несут);
+    * камера — видоискатель снова «живой», и следующий снимок — одно нажатие, как в приложении камеры
+      (без сброса пришлось бы сначала нажимать «Clear photo»).
+    Новое фото из любого источника заменяет предыдущее."""
     source = card_radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
                         label_visibility="collapsed")
+    round_ = st.session_state.get("photo_round", 0)
     if source == "Камера":
-        shot = st.camera_input("Сделайте снимок фруктов", label_visibility="collapsed")
-        if shot is None:
-            return None
-        data = shot.getvalue()
-        return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
-    # Выбранное фото держим в session_state, а загрузчик сразу сбрасываем (новый key). Иначе Streamlit 1.4x+ рисует
-    # в нём карточку с именем файла и кнопку «+»: место занимают, пользователю со слабым зрением ничего не дают.
-    # Остаётся одна большая кнопка; новое фото заменяет предыдущее.
-    round_ = st.session_state.get("upload_round", 0)
-    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"], key=f"upload_{round_}",
-                              label_visibility="collapsed")
-    if upload is not None:
-        st.session_state["uploaded_photo"] = (upload.getvalue(), upload.name)
-        st.session_state["upload_round"] = round_ + 1
+        got = st.camera_input("Сделайте снимок фруктов", key=f"camera_{round_}", label_visibility="collapsed")
+    else:
+        got = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"], key=f"upload_{round_}",
+                               label_visibility="collapsed")
+    if got is not None:
+        data = got.getvalue()
+        name = got.name if source == "Файл" else f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"
+        st.session_state["photo"] = (data, name)
+        st.session_state["photo_round"] = round_ + 1
         st.rerun()
-    return st.session_state.get("uploaded_photo")
+    return st.session_state.get("photo")
 
 
 def page_detect(db: HistoryDB) -> None:
-    conf = float(cfg.conf_threshold)  # рабочий порог заморожен: выбран на собственной проверочной части
+    conf = float(st.session_state["set_conf"])  # по умолчанию — порог из config.yaml (подобран на своей проверочной части)
     st.markdown("<div class='fs-h'>Что нужно сделать?</div>", unsafe_allow_html=True)
     mode = card_radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
                       format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
@@ -329,9 +380,14 @@ def page_detect(db: HistoryDB) -> None:
     find_class = st.session_state.get("find_class", CLASS_NAMES[0])
     shown = [b for b in boxes if b.class_name == find_class] if mode == "find" else boxes
 
+    st.session_state["last_run"] = {"ms": ms, "device": str(detector.device)}  # видно в «Настройках»
+
     with left:
         show_mode_banner(loaded)
-        st.image(draw_boxes(image, shown))
+        if abs(conf - float(cfg.conf_threshold)) > 1e-9:  # чтобы не забыть, что порог меняли
+            st.caption(f"Порог уверенности изменён в «Настройках»: {conf:.2f} (обычно {cfg.conf_threshold:.2f}).")
+        st.image(draw_for_display(image, shown))
+        counts_strip(counts)
         tips_block(tips)
 
     with right:
@@ -347,66 +403,129 @@ def page_detect(db: HistoryDB) -> None:
 
         with st.form("save_form", clear_on_submit=True):
             note = st.text_input("Заметка к сцене (необязательно)")
-            if st.form_submit_button("Сохранить в историю", type="primary"):
+            if stretched(st.form_submit_button, "Сохранить в историю", type="primary"):
                 model_name = cfg.model_name if loaded.mode == "trained" else f"{detector.weights.name} ({loaded.mode})"
                 scene_id = db.save_scene(
                     data, boxes, original_name=photo_name, model_name=model_name,
                     conf_threshold=conf, note=note,
-                    meta={"detector_mode": loaded.mode, "tips": tips,
+                    # справочное (время, устройство, TTA) в интерфейсе не показываем, но сохраняем — оно попадает в JSON
+                    meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
+                          "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz,
                           **({"expected": expected} if expected_total(expected) else {})},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
-        if boxes:
-            with st.expander("Все рамки: класс, уверенность, координаты"):
-                st.dataframe(boxes_table(boxes), hide_index=True)
-        counts_line(counts)  # все четыре класса, включая нули, — во всех задачах
-        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог уверенности: {conf:.2f}")
 
 
 # ---------------- История ----------------
+RECORD_FORMS = ("запись", "записи", "записей")
+
+
+def scene_label(scene: dict) -> str:
+    """«№5 · 05.12 10:20 · 2 фрукта» — для выбора записи."""
+    when = scene["created_at"]  # ISO: 2026-12-05T10:20:31+03:00
+    total = scene["total"]
+    what = f"{total} {plural_form(total, NOUNS['fruit'][0])}" if total else "фруктов нет"
+    return f"№{scene['id']} · {when[8:10]}.{when[5:7]} {when[11:16]} · {what}"
+
+
+def _history_step(ids: list[int], delta: int) -> None:
+    """Кнопки «◀ Новее / Старее ▶»: сдвигают выбранную запись (список — новые сверху)."""
+    i = ids.index(st.session_state["hist_id"]) if st.session_state.get("hist_id") in ids else 0
+    st.session_state["hist_id"] = ids[max(0, min(len(ids) - 1, i + delta))]
+
+
+def record_actions(db: HistoryDB, scene: dict) -> None:
+    """Одна строка: выгрузить эту запись (JSON, CSV с рамками) или удалить её. Удаление — в два шага."""
+    sid = scene["id"]
+    st.markdown("<div class='fs-h2'>Эта запись</div>", unsafe_allow_html=True)
+    c_json, c_csv, c_del = st.columns([1, 1, 1.4])
+    with c_json:
+        stretched(st.download_button, "JSON", to_json([scene]), f"fruitscan_{sid}.json", "application/json",
+                  key=f"dl_fruitscan_{sid}_json")
+    with c_csv:
+        stretched(st.download_button, "CSV", to_csv_detections([scene]), f"fruitscan_{sid}_boxes.csv", "text/csv",
+                  key=f"dl_fruitscan_{sid}_boxes")
+    confirming = st.session_state.get("hist_confirm_delete") == sid
+    with c_del:
+        if stretched(st.button, "🗑 Удалить", key="hist_del", disabled=confirming):
+            st.session_state["hist_confirm_delete"] = sid
+            st.rerun()
+    if not confirming:
+        return
+    st.markdown(f"<div class='fs-tip'>Удалить запись №{sid}? Восстановить её будет нельзя.</div>",
+                unsafe_allow_html=True)
+    yes, no = st.columns(2)
+    with yes:
+        if stretched(st.button, "Да, удалить", type="primary", key="hist_del_yes"):
+            db.delete_scene(sid)
+            st.session_state.pop("hist_confirm_delete", None)
+            st.rerun()  # выбор записи сам перейдёт на самую новую
+    with no:
+        if stretched(st.button, "Отмена", key="hist_del_no"):
+            st.session_state.pop("hist_confirm_delete", None)
+            st.rerun()
+
+
+def whole_history_actions(scenes: list[dict], n_records: str) -> None:
+    """Выгрузка всей истории: JSON, CSV с количеством по сценам, CSV со всеми рамками — одной строкой."""
+    st.markdown(f"<div class='fs-h2'>Вся история ({n_records})</div>", unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        stretched(st.download_button, "JSON", to_json(scenes), "fruitscan_history.json", "application/json",
+                  key="dl_fruitscan_history_json")
+    with c2:
+        stretched(st.download_button, "CSV: количество", to_csv_summary(scenes), "fruitscan_history_counts.csv",
+                  "text/csv", key="dl_fruitscan_history_counts")
+    with c3:
+        stretched(st.download_button, "CSV: все рамки", to_csv_detections(scenes), "fruitscan_history_boxes.csv",
+                  "text/csv", key="dl_fruitscan_history_boxes")
+    with st.expander("Таблица всех записей"):
+        st.dataframe(pd.DataFrame([
+            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
+             **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
+            for s in scenes
+        ]), hide_index=True)
+
+
 def page_history(db: HistoryDB) -> None:
-    st.markdown("## История сохранённых результатов")
-    scenes = db.list_scenes()
+    scenes = db.list_scenes()  # новые сверху; база SQLite — история переживает перезапуск приложения
+    n = len(scenes)
+    n_records = f"{n} {plural_form(n, RECORD_FORMS)}"
+    st.markdown(f"<div class='fs-h'>История{' · ' + n_records if n else ''}</div>", unsafe_allow_html=True)
     if not scenes:
-        st.info("История пуста. Сохраните результат в разделе «Проверка».")
+        st.markdown("<div class='fs-title'>Пока пусто</div><div class='fs-sub'>Сохраните результат в разделе «Проверка» — "
+                    "он останется здесь и после перезапуска приложения.</div>", unsafe_allow_html=True)
         return
 
-    st.dataframe(pd.DataFrame([
-        {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
-         **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
-        for s in scenes
-    ]), hide_index=True)
-
     by_id = {s["id"]: s for s in scenes}
-    label = lambda i: f"№{i} · {by_id[i]['created_at'][:16].replace('T', ' ')} · {by_id[i]['original_name']}"  # noqa: E731
+    ids = list(by_id)
+    if st.session_state.get("hist_id") not in by_id:  # первая загрузка или запись удалили
+        st.session_state["hist_id"] = ids[0]
+    current = st.session_state["hist_id"]
+    newer, pick, older = st.columns([1, 3, 1], vertical_alignment="center")
+    with newer:
+        stretched(st.button, "◀ Новее", key="hist_newer", on_click=_history_step, args=(ids, -1),
+                  disabled=current == ids[0])
+    with pick:
+        sid = st.selectbox("Запись", ids, key="hist_id", format_func=lambda i: scene_label(by_id[i]),
+                           label_visibility="collapsed")
+    with older:
+        stretched(st.button, "Старее ▶", key="hist_older", on_click=_history_step, args=(ids, 1),
+                  disabled=current == ids[-1])
 
-    st.markdown("### Экспорт")
-    select_all = st.checkbox("Выбрать всю историю")
-    chosen = list(by_id) if select_all else st.multiselect("Записи для выгрузки", list(by_id), format_func=label)
-    if chosen:
-        selected = [by_id[i] for i in chosen]
-        c1, c2, c3 = st.columns(3)
-        c1.download_button("JSON (всё)", to_json(selected), "fruitscan_export.json", "application/json")
-        c2.download_button("CSV: количество по сценам", to_csv_summary(selected), "fruitscan_counts.csv", "text/csv")
-        c3.download_button("CSV: все рамки", to_csv_detections(selected), "fruitscan_boxes.csv", "text/csv")
-    else:
-        st.caption("Выберите записи, чтобы выгрузить их в CSV или JSON.")
-
-    st.markdown("### Просмотр сцены")
-    sid = st.selectbox("Сцена", list(by_id), format_func=label)
     scene = by_id[sid]
     path = db.image_path(scene)
     left, right = st.columns([3, 2], gap="large")
     with left:
         if path.exists():
-            st.image(draw_boxes(open_image(path), scene["boxes"]))
+            st.image(draw_for_display(open_image(path), scene["boxes"]))
+            counts_strip(scene["counts"])
         else:
             st.error(f"Файл изображения не найден: {path}")
-        counts_line(scene["counts"])
-        st.caption(f"Модель: {scene['model_name']} · порог: {scene['conf_threshold']}")
+        when = scene["created_at"]
+        not_ours = " · распознано не нашей моделью" if scene["meta"].get("detector_mode", "trained") != "trained" else ""
+        st.caption(f"Сохранено {when[8:10]}.{when[5:7]}.{when[:4]} {when[11:16]}{not_ours}")
     with right:
-        if scene["meta"].get("detector_mode", "trained") != "trained":
-            st.warning("Этот результат получен не обученной моделью, а стандартной или демо-заглушкой.")
         text = scene_panel(scene["boxes"], scene["width"] or 1)
         if scene["meta"].get("expected"):
             ok, title, lines = check_display(scene["counts"], scene["meta"]["expected"])
@@ -415,46 +534,83 @@ def page_history(db: HistoryDB) -> None:
                         f"{body}</div>", unsafe_allow_html=True)
         speak_button(text, "history", f"history:{sid}")
         if scene["note"]:
-            st.write(f"Заметка: {scene['note']}")
+            st.markdown(f"<div class='fs-note'>Заметка: {esc(scene['note'])}</div>", unsafe_allow_html=True)
+
+    # Выгрузка всей истории и этой записи — одним уровнем под фото и результатом. Модель, порог, время обработки
+    # в интерфейсе не показываются, но есть в JSON (и модель с порогом — в CSV с количеством).
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        whole_history_actions(scenes, n_records)
+    with right:
+        record_actions(db, scene)
         if scene["boxes"]:
             with st.expander("Все рамки: класс, уверенность, координаты"):
                 st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
-        if st.checkbox("Удалить эту запись"):
-            if st.button("Подтвердить удаление"):
-                db.delete_scene(sid)
-                st.rerun()
 
 
 # ---------------- Настройки ----------------
 SPEECH_RATES = {"Медленно": 0.8, "Обычно": 1.0, "Быстро": 1.3}
 
 
-def sidebar_settings() -> None:
-    """Только голос: ползунки неудобны при слабом зрении, а порог уверенности заморожен и в интерфейсе не меняется."""
-    sb = st.sidebar
-    sb.markdown("## Голос")
-    sb.checkbox("Озвучивать результат сразу", value=True, key="voice_autoplay",
-                help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
-    with sb:
-        rate = card_radio("Скорость речи", list(SPEECH_RATES), index=1, key="voice_rate_name")
-    st.session_state["voice_rate"] = SPEECH_RATES[rate]
-    sb.caption(f"Модель: {cfg.model_name} · веса: {cfg.weights.name}\n\n"
-               f"Порог уверенности {cfg.conf_threshold:.2f} — выбран на собственной проверочной части и не меняется.")
+def init_settings() -> None:
+    st.session_state.setdefault("set_autoplay", True)
+    st.session_state.setdefault("set_rate_name", "Обычно")
+    st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
+
+
+def _reset_conf() -> None:
+    st.session_state["set_conf"] = float(cfg.conf_threshold)
+
+
+def page_settings() -> None:
+    """Голос, порог уверенности и справка о модели — всё, что не нужно на экране «Проверки»."""
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.markdown("<div class='fs-h'>Голос</div>", unsafe_allow_html=True)
+        persistent(st.checkbox, "Озвучивать результат сразу", "set_autoplay",
+                   help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
+        persistent(card_radio, "Скорость речи", "set_rate_name", list(SPEECH_RATES), horizontal=True)
+
+        default = float(cfg.conf_threshold)
+        st.markdown("<div class='fs-h'>Распознавание</div>", unsafe_allow_html=True)
+        persistent(st.slider, "Порог уверенности", "set_conf", 0.05, 0.95, step=0.05,
+                   help=f"Рамки с уверенностью ниже порога не показываются. Ниже — находит больше, но чаще ошибается. "
+                        f"По умолчанию {default:.2f}: подобран на нашей проверочной части, метрики в README — с ним.")
+        stretched(st.button, f"Вернуть {default:.2f}", key="conf_reset", on_click=_reset_conf,
+                  disabled=abs(st.session_state["set_conf"] - default) < 1e-9)
+    with right:
+        loaded = get_detector()
+        st.markdown("<div class='fs-h'>Модель</div>", unsafe_allow_html=True)
+        show_mode_banner(loaded)
+        from fruitscan.detector import hardware_info
+
+        device = str(loaded.detector.device)
+        name = cfg.model_name if loaded.mode == "trained" else f"{loaded.detector.weights.name} ({loaded.mode})"
+        lines = [f"Модель: {name}", f"Веса: {cfg.weights}", f"Размер входа: {cfg.imgsz} px · "
+                 f"TTA: {'вкл' if cfg.tta else 'выкл'} · NMS IoU: {cfg.iou_nms}", f"Устройство: {device}",
+                 f"Компьютер: {hardware_info(device)}"]
+        last = st.session_state.get("last_run")
+        if last:
+            lines.append(f"Последнее фото: {last['ms']:.0f} мс")
+        st.markdown("".join(f"<div class='fs-sub'>{esc(x)}</div>" for x in lines), unsafe_allow_html=True)
 
 
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
     st.markdown(CSS, unsafe_allow_html=True)
+    init_settings()
     db = get_db()
-    sidebar_settings()
-    brand, nav = st.columns([3, 2], vertical_alignment="center")
+    brand, nav = st.columns([2, 3], vertical_alignment="center")
     brand.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
-        page = card_radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
+        page = card_radio("Раздел", ["Проверка", "История", "Настройки"], horizontal=True, key="page",
+                          label_visibility="collapsed")
     if page == "Проверка":
         page_detect(db)
-    else:
+    elif page == "История":
         page_history(db)
+    else:
+        page_settings()
 
 
 main()
