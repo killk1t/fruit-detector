@@ -255,6 +255,12 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     out = _run_fake(monkeypatch, state, {"page": "Проверка"})
     assert "Порог уверенности изменён" not in out
 
+    # «Много фруктов»: детекция по частям (fruitscan.tiling) включается в «Настройках» и работает на «Проверке».
+    _run_fake(monkeypatch, state, {"page": "Настройки", "w_set_tiled": True})
+    assert state["set_tiled"] is True
+    out = _run_fake(monkeypatch, state, {"page": "Проверка"})
+    assert "fs-cnts" in out and "<image>" in out
+
     # После перезапуска (новая сессия) «последнего фото» нет — время берётся из сохранённых записей нашей модели.
     db = HistoryDB(app_env.db_path, app_env.images_dir)
     db.save_scene(_jpeg(), [], meta={"detector_mode": "trained", "processing_ms": 120.0})

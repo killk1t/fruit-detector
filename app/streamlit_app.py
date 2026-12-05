@@ -22,6 +22,7 @@ import html
 import io
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -477,11 +478,22 @@ def page_detect(db: HistoryDB) -> None:
         # Один проход с порогом пониже: всё, что показывается, сохраняется и выгружается, — только рамки ≥ conf
         # (их набор тот же, что при проходе с conf: NMS по классу сначала оставляет более уверенные рамки; это
         # проверяет tests/test_doubt_probe.py на итоговых весах). Остальные кандидаты — только повод для совета.
-        found, ms = detector.predict_timed(image, min(conf, DOUBT_CONF))
+        probe = min(conf, DOUBT_CONF)
+        if tiled := bool(st.session_state.get("set_tiled")):
+            # «Много фруктов»: фото режется на перекрывающиеся части (fruitscan.tiling), ~7–10 проходов модели
+            from fruitscan.tiling import predict_tiled
+
+            t0 = time.perf_counter()
+            found = predict_tiled(detector.predict, image, probe)
+            ms = (time.perf_counter() - t0) * 1000
+        else:
+            found, ms = detector.predict_timed(image, probe)
     boxes = [b for b in found if b.confidence >= conf]
     doubtful = len(found) - len(boxes)
     counts = count_by_class(boxes)
     tips = shooting_tips(boxes, image, doubtful=doubtful)
+    if not tiled and any("кучей" in t for t in tips):
+        tips.append("Если фруктов много, включите в «Настройках» режим «Много фруктов»: модель посчитает их по частям.")
     photo_key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
     find_class = st.session_state.get("find_class", CLASS_NAMES[0])
     shown = [b for b in boxes if b.class_name == find_class] if mode == "find" else boxes
@@ -518,7 +530,7 @@ def page_detect(db: HistoryDB) -> None:
                     # справочное (время, устройство, TTA) в интерфейсе не показываем, но сохраняем — оно попадает в JSON
                     meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
                           "doubtful_below_threshold": doubtful,
-                          "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz,
+                          "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz, "tiled": tiled,
                           **({"expected": expected} if expected_total(expected) else {}),
                           **({"nutrition": kbju} if kbju else {}),
                           **({"video": st.session_state["video_res"].summary() | {"frame": photo_name}}
@@ -669,6 +681,7 @@ def init_settings() -> None:
     st.session_state.setdefault("set_autoplay", True)
     st.session_state.setdefault("set_rate_name", "Обычно")
     st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
+    st.session_state.setdefault("set_tiled", False)
 
 
 def _reset_conf() -> None:
@@ -707,6 +720,9 @@ def page_settings(db: HistoryDB) -> None:
                         f"По умолчанию {default:.2f}: подобран на нашей проверочной части, метрики в README — с ним.")
         stretched(st.button, f"Вернуть {default:.2f}", key="conf_reset", on_click=_reset_conf,
                   disabled=abs(st.session_state["set_conf"] - default) < 1e-9)
+        persistent(st.checkbox, "Много фруктов (медленнее)", "set_tiled",
+                   help="Для куч и прилавков: фото режется на части, и каждая проверяется отдельно, поэтому мелкие фрукты "
+                        "не теряются. В 7–10 раз медленнее. Результат по-прежнему только с рамками не ниже порога.")
     with right:
         loaded = get_detector()
         st.markdown("<div class='fs-h'>Модель</div>", unsafe_allow_html=True)
