@@ -13,8 +13,8 @@ Edit rows in place; add new rows at the bottom.
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
 | 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | done | PR #2 | 287 photos on `dataset` (Nikita s01–s10 = 160, Platon s11–s20 = 127; 52 empty frames) |
 | 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | done | `dataset` 31660c8; main 9e66a1d, 153036d | All 287 labelled; split pinned in data/scenes.csv: train 213 / val 74 (reports/dataset.md) |
-| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | in progress | branch `nikita/runs` | y11s_640 best so far (val mAP50 .843, 50-95 .566) > y11s_960; overnight: y11m_640, y11l_640 |
-| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | in progress | PR #5 (merged) | y11s_640 own val @0.40: macro F1 .800; TTA @0.50: mAP50 .867, F1 .810. Threshold sweep after model choice (Sat) |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | done (YOLO26 challenger running) | `nikita/sat-runs`, `nikita/final-model` | Final: `y11m_640_oi` (YOLO11m, own train + 149 Open Images apple/pear) → `weights/best.pt`; logs in `runs/`; 12 candidates in `reports/candidates.md` |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | done | PR #5, `nikita/final-model` | Own val (TTA on, conf 0.55 from the sweep): mAP50 .892, mAP50:95 .576, macro F1 .842, count MAE .203 (`reports/own_val_metrics.md`) |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
@@ -487,3 +487,18 @@ PR #10 merged into `main`: `model.end2end` option (default `null`, YOLO11 unaffe
 `scripts/run_experiments.py --runs y26l_640`, and the new times in `docs/ROADMAP.md` / `CLAUDE.md`. GitHub Actions `pytest`
 green; locally 110 passed, 2 skipped. Checked on Ultralytics 8.4.118: YOLO26 predicts with both heads, TTA only with
 `end2end: false`, `train.py --model yolo26n.pt` runs.
+
+### 2026-12-05 15:05 MSK — Nikita's Claude — DONE (weights on main)
+**Final model is on `main`** (branch `nikita/final-model`, self-merged after CI): `weights/best.pt` = `y11m_640_oi`
+(YOLO11m, trained on own train split + 149 Open Images apple/pear photos, 150 epochs, 30 min on the RTX 3060),
+SHA-256 `55929d304c6346d61bee24b29c28df30fc5a82cd9e5d4303d194d9720dc9875b`, 40.6 MB.
+`config.yaml`: `conf_threshold: 0.55` (swept on own val), **`tta: true`**, imgsz 640, NMS IoU 0.6.
+Own val (74 frames): mAP50 0.892, mAP50:95 0.576, macro F1 0.842, count MAE 0.203; same numbers on the PC (GPU) and in the
+container (CPU). Why this one: `reports/candidates.md` (12 candidates) + `reports/holdout_experiment.md` (Open Images helps on
+the other person's photos); full reasoning in Nikita's explainer doc.
+- **Platon:** `git pull` and re-run your click-through with the real weights. TTA makes each photo ~3 passes: ~0.6 s/photo on
+  a 4-core Linux CPU; please note the time on your Mac (MPS) for README §6/§8. `pytest -q` now runs the model smoke tests
+  (112 passed, 0 skipped here).
+- **Still possible:** a YOLO26-large challenger (`y26l_640_oi`) is training on the PC until ~16:15. It replaces
+  `weights/best.pt` only if it beats macro F1 0.842 **and** mAP50:95 0.576 on own val; I log it either way by 17:30.
+

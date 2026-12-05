@@ -1,0 +1,26 @@
+{
+  "command": "python.exe scripts/train.py --data datasets/holdout/p2n_oi.yaml --model yolo11s.pt --imgsz 640 --epochs 150 --patience 40 --batch 16 --name ho_p2n_oi --no-copy",
+  "args": {
+    "data": "datasets/holdout/p2n_oi.yaml",
+    "model": "yolo11s.pt",
+    "epochs": 150,
+    "imgsz": 640,
+    "batch": 16,
+    "patience": 40,
+    "device": "auto",
+    "workers": 4,
+    "seed": 0,
+    "name": "ho_p2n_oi",
+    "no_copy": true,
+    "aug": "hard"
+  },
+  "device": "0",
+  "hardware": "Windows 11, AMD64, CPU: AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD, GPU: NVIDIA GeForce RTX 3060, torch 2.15.0+cu132",
+  "ultralytics": "8.4.118",
+  "git_commit": "0d9277aa945c4c3efd1dfa4b3e236e54818fc6d0",
+  "started": "2026-12-05T10:33:27",
+  "duration_min": 13.7,
+  "data_yaml": "C:\\dev\\fruit-detector\\runs\\ho_p2n_oi_data.yaml",
+  "best_weights": "C:\\dev\\fruit-detector\\runs\\ho_p2n_oi\\weights\\best.pt",
+  "best_sha256": "b7d8e8b68432b16f223e054d6bad84ef351f3d4da541c6d6e183f25a5bd25ded"
+}
