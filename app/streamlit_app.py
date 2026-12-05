@@ -83,7 +83,7 @@ CSS = """
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
 /* Кнопка режима (очки) слева вверху: включена (жёлтая) — режим для слабовидящих. Подпись кнопки — для экранного
    диктора, на экране вместо неё значок очков (GLASSES_ICON). */
-.st-key-access button { min-height: 60px !important; padding: 0 .4rem !important;
+div.st-key-access button { min-height: 60px !important; padding: 0 .4rem !important;
   background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
   background-position: center !important; background-size: auto 62% !important; }
 .st-key-access button * { color: transparent !important; font-size: 0 !important; }
@@ -302,7 +302,10 @@ button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBa
 [data-testid="stForm"], [data-testid="stExpander"] details { border: 1px solid #e5e5ea !important; background: #ffffff; }
 [data-testid="stCameraInput"] { background: #f5f5f7; border-radius: 10px; }
 .stApp table { background: #ffffff; } .stApp td, .stApp th { border-color: #e5e5ea !important; }
-.st-key-access button { background: #f5f5f7 !important; border: 1px solid #d2d2d7 !important; }
+/* Кнопка очков: светлый фон, значок тот же (общее правило для кнопок задаёт background и стёрло бы значок). */
+div.st-key-access button { background-color: #f5f5f7 !important; border: 1px solid #d2d2d7 !important;
+  background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
+  background-position: center !important; background-size: auto 62% !important; }
 .fs-brand { font-size: 1.8rem; color: #1d1d1f; }
 .fs-h { font-size: 1.3rem; } .fs-title { font-size: 1.35rem; } .fs-h2 { font-size: 1.15rem; }
 .fs-sub, .fs-cnt span, .fs-kbju span { color: #6e6e73 !important; }
@@ -985,8 +988,8 @@ def page_settings(db: HistoryDB) -> None:
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
     init_settings()
-    css = CSS.replace("GLASSES_ICON", f'url("{GLASSES_PNG}")')
-    st.markdown(css if access() else css + CSS_PLAIN, unsafe_allow_html=True)
+    css = (CSS if access() else CSS + CSS_PLAIN).replace("GLASSES_ICON", f'url("{GLASSES_PNG}")')
+    st.markdown(css, unsafe_allow_html=True)
     db = get_db()
     brand, nav = st.columns([2, 3], vertical_alignment="center")
     with brand:
