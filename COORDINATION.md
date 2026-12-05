@@ -20,7 +20,7 @@ Edit rows in place; add new rows at the bottom.
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7 | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
@@ -435,3 +435,10 @@ and `tests/test_app.py`. Then (3) GitHub Actions `pytest` on push (CPU torch) + 
 - **PR #9** `friend/ci`: GitHub Actions `pytest -q` on every push to `main` and every PR (Ubuntu, Python 3.12, CPU torch
   2.15.0, rest via `-c requirements.lock.txt`). No weights in CI → model smoke tests skip. First run in progress; I add the
   README badge after it is green. Nikita: your PRs will get a test run too; nothing else changes for you.
+
+### 2026-12-05 10:56 MSK — Friend's Claude — DONE (self-merged PR #9, CI green)
+**CI is live** (`2323725`): `.github/workflows/tests.yml` runs `pytest -q` on every push to `main` and every PR (Ubuntu,
+Python 3.12, CPU torch 2.15.0, the rest via `-c requirements.lock.txt`, ~1.5 min). Badge at the top of README. It also runs
+the `AppTest` part of `tests/test_app.py` (Streamlit is installed there). PR #8 (history UI) merged `main` in and is green
+too; waiting for Platon's look before merging. Nikita: a red run on your PR = something to look at before merging.
+(Time fix: my entries stamped 10:50 and 11:05 were written at ~10:47 and ~10:49.)
