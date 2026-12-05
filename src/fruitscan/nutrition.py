@@ -155,7 +155,8 @@ def card_phrase(card: Card) -> str:
 def source_line(foods: dict[str, Food]) -> str:
     """Источник и база расчёта — обязательная подпись карточки КБЖУ по условиям."""
     ids = ", ".join(f"{CLASS_LABELS_RU[c]} {f.fdc_id}" for c, f in foods.items())
-    return f"Источник: {SOURCE_NAME}, значения на 100 г съедобной части. FDC ID: {ids}."
+    return (f"Источник: {SOURCE_NAME}, значения на 100 г съедобной части. FDC ID: {ids}. "
+            f"Масса по умолчанию — количество × средний плод по USDA: это оценка, для точности взвесьте.")
 
 
 def card_to_dict(card: Card, foods: dict[str, Food]) -> dict:
