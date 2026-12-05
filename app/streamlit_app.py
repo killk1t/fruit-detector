@@ -229,6 +229,14 @@ button:disabled { opacity: .45; }
 [data-testid="stSelectbox"] [data-baseweb="select"], [data-testid="stSelectbox"] [data-baseweb="select"] div {
   background-color: #f5f5f7 !important; color: #1d1d1f !important; }
 [data-testid="stSelectbox"] svg { fill: #1d1d1f !important; color: #1d1d1f !important; }
+/* Выпадающий список (в 1.68 он виртуальный, без ul/li) — всё внутри светлое. */
+[data-testid="stSelectbox"] div, [data-testid="stSelectbox"] input { background-color: #f5f5f7 !important;
+  color: #1d1d1f !important; }
+[data-baseweb="popover"], [data-baseweb="popover"] div, [data-baseweb="popover"] ul, [data-baseweb="popover"] li,
+[data-testid="stSelectboxVirtualDropdown"], [data-testid="stSelectboxVirtualDropdown"] * {
+  background-color: #ffffff !important; color: #1d1d1f !important; }
+[data-baseweb="popover"] [aria-selected="true"], [data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] li:hover { background-color: #e8f5ec !important; }
 /* Подсказки при наведении: светлая плашка с тёмным текстом. */
 [data-baseweb="tooltip"], [data-baseweb="tooltip"] div, [data-testid="stTooltipContent"] {
   background-color: #ffffff !important; color: #1d1d1f !important; }
