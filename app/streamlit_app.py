@@ -278,6 +278,18 @@ button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBa
 [data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"], [data-testid="stCheckbox"] *,
 [data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: #1d1d1f !important; }
 [data-testid="stCameraInput"] button { background-color: #1f8f4e !important; color: #ffffff !important; }
+/* Галочка: белый квадрат с серой рамкой, отмеченная — зелёная. */
+[data-testid="stCheckbox"] label > span:first-of-type:not(:has(p)), [data-baseweb="checkbox"] > span:first-of-type:not(:has(p)) {
+  background-color: #ffffff !important; border: 2px solid #a1a1a6 !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > span:first-of-type:not(:has(p)),
+[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type:not(:has(p)) {
+  background-color: #1f8f4e !important; border-color: #1f8f4e !important; }
+/* Кнопка «на весь экран» у фото и панель кнопок таблиц — светлые. */
+[data-testid="stElementToolbar"], [data-testid="stElementToolbar"] div, [data-testid="stElementToolbar"] button,
+[data-testid="stElementToolbarButton"], [data-testid="stElementToolbarButton"] button {
+  background-color: #ffffff !important; color: #1d1d1f !important; }
+[data-testid="stElementToolbar"] button { border: 1px solid #d2d2d7 !important; border-radius: 8px; }
+[data-testid="stElementToolbar"] svg { fill: #1d1d1f !important; color: #1d1d1f !important; }
 /* Раскрывающиеся блоки: заголовок светлый и в раскрытом виде. */
 [data-testid="stExpander"] details, [data-testid="stExpander"] summary,
 [data-testid="stExpander"] details[open] > summary { background-color: #ffffff !important; }
