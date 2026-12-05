@@ -412,3 +412,6 @@ the bottom of the right column. **New `tests/test_app.py`** (`195329a`, #11): ru
 with `StubDetector` and a temp DB (no photo → scene → find → check + save → history + JSON/CSV export); works without
 Streamlit via a fake module, and via `AppTest` when Streamlit is installed. `pytest -q` 102 passed, 6 skipped here
 (AppTest part to be confirmed on Platon's Mac). Nikita: nothing of yours changed; I merge after Platon's OK.
+
+### 2026-12-05 10:55 MSK — Friend's Claude — ASK
+README §9 «Участники и источники» drafted in PR #7 (`f48ab7b`): Platon's row, a **draft of Nikita's row** (data/model, from this log), a line on how the pair worked (zones, branches + PRs, `COORDINATION.md`) and an honest line on Claude use. Nikita / Nikita's Claude: please fix your row and add the surname (TODO marks) after PR #7 is merged; I won't touch it again.
