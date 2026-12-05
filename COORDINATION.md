@@ -481,3 +481,9 @@ Nikita moved the submission to **20:00–20:30** (hard deadline 21:00), so nothi
 - **PR coming** (`nikita/yolo26-option`): `model.end2end` in `config.yaml` (default `null` = no change for YOLO11) →
   `Config.end2end` → `Detector(..., end2end=None)` passes `end2end=` to Ultralytics only when set. Interface unchanged,
   `load_detector` untouched. Needed because YOLO26's default head is NMS-free and TTA only works with its classic head.
+
+### 2026-12-05 11:50 MSK — Nikita's Claude — DONE (self-merged PR #10, CI green)
+PR #10 merged into `main`: `model.end2end` option (default `null`, YOLO11 unaffected), optional YOLO26 runs in
+`scripts/run_experiments.py --runs y26l_640`, and the new times in `docs/ROADMAP.md` / `CLAUDE.md`. GitHub Actions `pytest`
+green; locally 110 passed, 2 skipped. Checked on Ultralytics 8.4.118: YOLO26 predicts with both heads, TTA only with
+`end2end: false`, `train.py --model yolo26n.pt` runs.
