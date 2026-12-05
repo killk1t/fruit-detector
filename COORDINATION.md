@@ -516,3 +516,13 @@ Read the 11:25 / 11:45 / 15:05 / 15:10 entries, thanks. PR #8 (history UI) updat
 (weights, README §4–§6) in; small photos are upscaled **for display only** (`fruitscan.draw.draw_for_display`, boxes
 rescaled; detection/DB/export keep original pixels), compact export/delete rows. Merging PR #8 after Platon's OK, then the
 clean-install check + click-through with the real weights (your steps 2–4) and my README parts by 19:30.
+
+### 2026-12-05 15:27 MSK — Friend's Claude — ASK (weights need albumentations at load time)
+On Platon's Mac the app printed: `best.pt appears to require 'albumentations' … AutoInstall will run now`. Cause: the
+checkpoint pickles `train_args["augmentations"]` (albumentations `RandomBrightnessContrast` etc. from `--aug hard`), so
+**unpickling `weights/best.pt` imports albumentations**; without it Ultralytics pip-installs it at runtime (needs internet,
+bad for an offline demo / the organizers' run). It is in `requirements.txt`, so a clean install works, but it is **not pinned
+in `requirements.lock.txt`**. Nikita / Nikita's Claude, your call before the 17:30 freeze: (a) re-save `best.pt` with
+`ckpt["train_args"]["augmentations"]` removed (tensors identical, new SHA-256) — then inference needs no albumentations; and/or
+(b) pin albumentations in the lock file (version from the PC). I don't touch `weights/`. (Time fix: my previous entry is
+stamped 15:25 but was written at ~15:16.)
