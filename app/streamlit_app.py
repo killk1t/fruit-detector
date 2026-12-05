@@ -179,6 +179,8 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-cnt.total { border-color: #fff; }
 @media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
+.fs-loading { border: 3px solid #FFD60A; border-radius: 12px; padding: .8rem 1rem; margin: .4rem 0;
+  font-size: 1.15rem; font-weight: 700; }
 .fs-steps .fs-name { font-size: 1.15rem; font-weight: 700; }
 .fs-cnts.fs-fruits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Выбор записи в истории — крупная плашка, как кнопки. */
@@ -290,6 +292,7 @@ button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBa
 .fs-row, .fs-cnt { border: 1px solid #e5e5ea; background: #fafafa; }
 .fs-cnt b { font-size: 1.35rem; } .fs-cnt.total { border-color: #1d1d1f; }
 .fs-kbju { border: 1px solid #b7e1c4; background: #effaf2; }
+.fs-loading { border: 1px solid #b7e1c4; background: #effaf2; color: #1d1d1f; font-size: 1rem; font-weight: 600; }
 .fs-kbju b { font-size: 1.5rem; color: #1d1d1f; }
 </style>
 """
@@ -342,7 +345,30 @@ def get_db() -> HistoryDB:
     return HistoryDB(cfg.db_path, cfg.images_dir)
 
 
-@st.cache_resource(show_spinner="Загружаю модель распознавания… Только при первом запуске, до минуты.")
+@st.cache_resource
+def _model_state() -> dict:
+    """Общий для всех вкладок флаг «модель уже загружена» (живёт, пока запущен сервер)."""
+    return {"ready": False}
+
+
+def load_model():
+    """Модель с нашим сообщением о загрузке вместо стандартного спиннера Streamlit: тот в светлой теме
+    рисовался на чёрном фоне. Сообщение видно только при первой загрузке за запуск сервера."""
+    state = _model_state()
+    if state["ready"]:
+        return get_detector()
+    slot = st.empty()
+    slot.markdown("<div class='fs-loading' role='status'>Загружаю модель распознавания… Только при первом запуске, "
+                  "до минуты.</div>", unsafe_allow_html=True)
+    try:
+        loaded = get_detector()
+        state["ready"] = True
+        return loaded
+    finally:
+        slot.empty()
+
+
+@st.cache_resource(show_spinner=False)
 def get_detector():
     """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка.
 
@@ -561,7 +587,7 @@ def pick_video_frame() -> tuple[bytes, str] | None:
         path.write_bytes(data)
         bar = st.progress(0.0, text="Смотрю видео…")
         try:
-            res = analyze_video(path, get_detector().detector, conf,
+            res = analyze_video(path, load_model().detector, conf,
                                 progress=lambda k, n: bar.progress(k / n, text=f"Смотрю видео: кадр {k} из {n}"))
         except ValueError:
             res = None
@@ -648,7 +674,7 @@ def page_detect(db: HistoryDB) -> None:
         st.error("Не удалось открыть файл как изображение JPEG/PNG.")
         return
 
-    loaded = get_detector()
+    loaded = load_model()
     detector = loaded.detector
     with st.spinner("Ищу фрукты…"):
         # Один проход с порогом пониже: всё, что показывается, сохраняется и выгружается, — только рамки ≥ conf
@@ -918,7 +944,7 @@ def page_settings(db: HistoryDB) -> None:
                    help="Для куч и прилавков: фото режется на части, и каждая проверяется отдельно, поэтому мелкие фрукты "
                         "не теряются. В 7–10 раз медленнее. Результат по-прежнему только с рамками не ниже порога.")
     with right:
-        loaded = get_detector()
+        loaded = load_model()
         st.markdown("<div class='fs-h'>Модель</div>", unsafe_allow_html=True)
         show_mode_banner(loaded)
         from fruitscan.detector import hardware_info

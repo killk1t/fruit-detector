@@ -93,6 +93,9 @@ class FakeStreamlit(types.ModuleType):
 
     form = spinner = expander
 
+    def empty(self):
+        return _Ctx(self)
+
     def rerun(self):
         raise _Rerun
 
