@@ -100,18 +100,24 @@ def speech_html(text: str, autoplay: bool = False, rate: float = 1.0, big: bool 
                        "border-radius: 18px; background: #fff; color: #000; cursor: pointer")
         stop_style = (f"flex: 0 0 {w_stop}px; min-height: {h}px; font-size: {fs_stop}px; font-weight: 700; "
                       "border: 2px solid #fff; border-radius: 18px; background: #000; color: #fff; cursor: pointer")
-        speak_label, stop_label, status_color = "🔊 Озвучить", "⏹ Стоп", "#d6d6d6"
+        speak_label, stop_label, status_color = "Озвучить", "Стоп", "#d6d6d6"
     else:
         speak_style = stop_style = ("font-size: 1.05rem; padding: .55rem 1rem; border-radius: .5rem; "
                                     "border: 1px solid #888; cursor: pointer")
-        speak_label, stop_label, status_color = "🔊 Озвучить результат", "⏹ Стоп", "#888"
+        speak_label, stop_label, status_color = "Озвучить результат", "Стоп", "#888"
+    from fruitscan.icons import SPEAKER  # значок динамика — маска цвета текста кнопки
+
+    icon = (f"display: inline-block; width: 1.15em; height: 1.15em; margin-right: .5em; vertical-align: -0.2em; "
+            f"background-color: currentColor; -webkit-mask: url('{SPEAKER}') center / contain no-repeat; "
+            f"mask: url('{SPEAKER}') center / contain no-repeat")
     aria = "Озвучить результат"
     if label:
         speak_label = aria = html.escape(label)
     return f"""
 <div style="font-family: sans-serif; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0">
-  <button id="speak" aria-label="{aria}" style="{speak_style}">{speak_label}</button>
-  <button id="stop" aria-label="Остановить озвучку" style="{stop_style}">{stop_label}</button>
+  <button id="speak" aria-label="{aria}" style="{speak_style}"><span aria-hidden="true" style="{icon}"></span>{speak_label}</button>
+  <button id="stop" aria-label="Остановить озвучку" style="{stop_style}"><span aria-hidden="true" style="display: inline-block;
+    width: .7em; height: .7em; margin-right: .5em; border-radius: 2px; background: currentColor"></span>{stop_label}</button>
   <span id="status" role="status" aria-live="polite" style="color: {status_color}; width: 100%"></span>
 </div>
 <script>
