@@ -36,3 +36,18 @@ def test_data_oi2_keeps_own_val_out_of_training():
     assert all("val" not in p for p in cfg["train"])
     assert "openimages_extra/images" in cfg["train"]
     assert cfg["names"] == {0: "apple", 1: "banana", 2: "pear", 3: "orange"}
+
+
+def test_skip_pear_leaves_120_apple_and_orange_photos():
+    mod = _load_script()
+    kept = mod.skip_classes(mod.read_list(ROOT / "data" / "openimages_extra.csv"), {2})
+    assert len(kept) == 120
+    assert all(int(ln.split()[0]) in {0, 3} for _, lines in kept for ln in lines)
+
+
+def test_data_oi3_has_no_extra_pears_and_keeps_val_out():
+    cfg = yaml.safe_load((ROOT / "data" / "data_oi3.yaml").read_text(encoding="utf-8"))
+    assert cfg["val"] == "own/val/images"
+    assert all("val" not in p for p in cfg["train"])
+    assert "openimages_extra_nopear/images" in cfg["train"] and "openimages_extra/images" not in cfg["train"]
+    assert cfg["names"] == {0: "apple", 1: "banana", 2: "pear", 3: "orange"}
