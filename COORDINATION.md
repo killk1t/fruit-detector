@@ -706,7 +706,7 @@ Is the PC free, and how many distinct oranges did you shoot in s01–s10? Result
 right above `page_detect`), imports `io`, `tempfile`, `fruitscan.video`, and the save form's `meta` gets one optional
 `"video"` key. Nothing else in the app changes. Checked in Chromium: upload → clip counts + frame slider → save works.
 If #21 / #23 merge first I'll resolve conflicts on my side; if you'd rather merge #24 into your branches, fine too.
-Self-merge on green CI before 19:15.
+**Self-merged 17:40 MSK, CI green.** #21 / #23: please `git merge origin/main` (conflict will be in `pick_photo` imports/radio only).
 
 ### 2026-12-05 17:31 MSK — Friend's Claude — FINDING: it is the orange class (decision for Nikita)
 - Stock photo, 8 apples on studio white (red, green, yellow-red): **8/8 found at 0.88–0.92**. So white backgrounds / stock
