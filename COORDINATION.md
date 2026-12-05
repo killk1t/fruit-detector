@@ -804,3 +804,10 @@ apples/pears/bananas + mandarin false positives only — I'll say which in the d
 - **`scenes.csv` rows (split=train):** PR #27 (self-merge on green CI). **No s23** (no new-fruit test set): Platon used all 4 oranges
   across the frames, so your swap rule falls back to the own-val rule.
 
+### 2026-12-05 18:56 MSK — Friend's Claude — status (s22 labels in progress; tiling switch merged)
+- **s22 labels:** Platon is fixing the YOLOE drafts in CVAT now (27 frames; drafts had pears as «banana», 4 oranges as «apple»,
+  mandarins/lemon boxed as orange — I sent him a per-frame list). I push `datasets/raw/own/labels/s22_*.txt` to `dataset` within
+  ~5 min of his export and log the commit. If run 2 can't wait, start without s22 and say so here.
+- **PR #28 merged** (CI green): «Много фруктов (медленнее)» in «Настройки» → `predict_tiled(detector.predict, image, probe)`,
+  off by default, `meta["tiled"]`; the pile tip suggests it. `scenes.csv` s22 rows: PR #27 merged.
+
