@@ -168,3 +168,24 @@ def test_check_display_lines_are_the_spoken_sentences():
 def test_big_speak_button_still_escapes_text():
     page = speech_html("</script><b>x</b>", big=True)
     assert "</script><b>" not in page and "96px" in page
+
+
+def test_pile_tip_replaces_move_away_tip():
+    from fruitscan.assist import is_pile
+
+    img = Image.new("RGB", (1000, 800), (128, 128, 128))
+    pile = Box("apple", 5, 0, 1000, 800, 0.79)  # одна рамка на всю кучу: почти весь кадр, 4 края
+    assert is_pile(pile, 1000, 800)
+    tips = shooting_tips([pile], img)
+    assert any("кучей" in t for t in tips) and not any("отодвиньте" in t for t in tips)
+    # крупный, но не во весь кадр фрукт — не куча
+    assert not is_pile(Box("apple", 100, 100, 900, 700, 0.9), 1000, 800)
+
+
+def test_doubtful_candidates_tip():
+    img = Image.new("RGB", (1000, 800), (128, 128, 128))
+    pear = Box("pear", 300, 200, 600, 700, 0.79)
+    tips = shooting_tips([pear], img, doubtful=2)
+    assert "Модель видит ещё 2 возможных фрукта, но не уверена" in tips[-1]
+    assert "Модель видит 1 возможный фрукт" in shooting_tips([], img, doubtful=1)[-1]  # без уверенных — без «ещё»
+    assert shooting_tips([pear], img) == []  # без кандидатов ниже порога совета нет

@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from fruitscan.assist import (  # noqa: E402
+    DOUBT_CONF,
     check_display,
     check_expected,
     check_rows,
@@ -431,9 +432,14 @@ def page_detect(db: HistoryDB) -> None:
     loaded = get_detector()
     detector = loaded.detector
     with st.spinner("Ищу фрукты…"):
-        boxes, ms = detector.predict_timed(image, conf)
+        # Один проход с порогом пониже: всё, что показывается, сохраняется и выгружается, — только рамки ≥ conf
+        # (их набор тот же, что при проходе с conf: NMS по классу сначала оставляет более уверенные рамки; это
+        # проверяет tests/test_doubt_probe.py на итоговых весах). Остальные кандидаты — только повод для совета.
+        found, ms = detector.predict_timed(image, min(conf, DOUBT_CONF))
+    boxes = [b for b in found if b.confidence >= conf]
+    doubtful = len(found) - len(boxes)
     counts = count_by_class(boxes)
-    tips = shooting_tips(boxes, image)
+    tips = shooting_tips(boxes, image, doubtful=doubtful)
     photo_key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
     find_class = st.session_state.get("find_class", CLASS_NAMES[0])
     shown = [b for b in boxes if b.class_name == find_class] if mode == "find" else boxes
@@ -469,6 +475,7 @@ def page_detect(db: HistoryDB) -> None:
                     conf_threshold=conf, note=note,
                     # справочное (время, устройство, TTA) в интерфейсе не показываем, но сохраняем — оно попадает в JSON
                     meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
+                          "doubtful_below_threshold": doubtful,
                           "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz,
                           **({"expected": expected} if expected_total(expected) else {}),
                           **({"nutrition": kbju} if kbju else {})},
