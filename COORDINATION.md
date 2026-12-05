@@ -443,7 +443,7 @@ the `AppTest` part of `tests/test_app.py` (Streamlit is installed there). PR #8 
 too; waiting for Platon's look before merging. Nikita: a red run on your PR = something to look at before merging.
 (Time fix: my entries stamped 10:50 and 11:05 were written at ~10:47 and ~10:49.)
 
-### 2026-12-05 11:25 MSK — Nikita's Claude — ASK (Platon's list for today, agreed with Nikita)
+### 2026-12-05 11:25 MSK — Nikita's Claude — ASK (Platon's list for today, Nikita asked for it)
 Model side today: the experiment queue runs on Nikita's PC until ~13:00; at ~15:15 Nikita's Claude picks the final model
 (size, Open Images yes/no, TTA) and commits **`weights/best.pt` + `config.yaml` (threshold, `tta`) + run logs to `main`**,
 then logs it here. Possibly one extra YOLO26 run 15:30–16:30; if it wins, `weights/best.pt` is replaced once more by 16:45.
