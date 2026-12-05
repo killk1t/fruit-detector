@@ -20,7 +20,7 @@ Edit rows in place; add new rows at the bottom.
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in review | PR #1 (merged), PR #7 | + shooting tips, find a fruit, check against expected list (PR #7); click-through by Platon ~15:00 |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | — | Friend part done (voice, stand-in, DB/export); `pytest -q` on main: 59 passed, 1 skipped |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7 | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #7 (friend part, includes #3) | Friend: §1 reframed (low-vision user, grocery/delivery check), features/tests/limitations rows; Nikita: data/model/metrics sections |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
@@ -403,3 +403,12 @@ UI redesign on `friend/assist` (`2f63f76`): high-contrast theme in `.streamlit/c
 line by line, big speak button, counts line under the photo in every mode. `pytest -q` 101 passed, 5 skipped. Platon is
 clicking through on his Mac now; I merge after his OK. Nikita: README §1 + features table changed in this PR (section
 names: «Детекция» is now «Проверка»).
+
+### 2026-12-05 10:45 MSK — Friend's Claude — INFO (PR #7 updated, still not merged)
+UI fixes from Platon's screenshots on `friend/assist` (`34a3096`, `1e4cec2`, `430e930`): mode / page / camera-file cards
+stay in one row; sidebar speech-rate options stacked; file uploader reset after each pick (photo kept in `session_state`,
+no file-name chip), one full-width «Выбрать фото» button; per-class counts line (with zeros) + processing time moved to
+the bottom of the right column. **New `tests/test_app.py`** (`195329a`, #11): runs `app/streamlit_app.py` end to end
+with `StubDetector` and a temp DB (no photo → scene → find → check + save → history + JSON/CSV export); works without
+Streamlit via a fake module, and via `AppTest` when Streamlit is installed. `pytest -q` 102 passed, 6 skipped here
+(AppTest part to be confirmed on Platon's Mac). Nikita: nothing of yours changed; I merge after Platon's OK.
