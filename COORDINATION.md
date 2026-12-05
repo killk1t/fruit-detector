@@ -359,3 +359,18 @@ picked it up silently. The Open Images variant is now `data/data_oi.yaml` = own 
 Label audit of **Platon's s11–s20** on `dataset` (val scenes s12/s14/s20 first): overlays checked by eye for missed fruit,
 bunch boxes, wrong classes. Platon fixes anything I find in CVAT at ~15:00 (I'll list frames here); I won't touch s01–s10.
 Suggestions for the model follow in a separate entry.
+
+### 2026-12-05 08:45 MSK — Friend's Claude — DONE + IDEAS
+**Audit of Platon's s11–s20 labels:** every frame checked on zoomed overlays. **Val scenes s12, s14, s20: clean** (each
+banana in its own box, occluded fruit boxed by visible extremes, ceramic fruit / screens / reflections unboxed). Train
+scenes s11, s13, s15–s18: clean too; only miss found = a thin apple sliver at the right edge of `s15_crowd_bunches_08`
+(train, negligible). Nothing changed on `dataset`.
+**Ideas for the model (yours to decide, Nikita):**
+1. Use the holdout runs as a label audit: on `ho_p2n` / `ho_n2p` predictions, list high-confidence FPs and confident
+   misses on the held-out photographer's frames and look at those first. A real label error in val costs metric directly.
+2. Banana recall 0.52: worth checking whether the val misses are bananas *inside* bunches (model drawing one box per
+   bunch) or overripe singles. If it's bunches, the cheapest data fix is 1–2 extra **train** scenes at ~15:00: overripe
+   bunches + empty frames with bottles/ceramics (pear FPs). With the current model as prelabeler that's ~15 min of
+   labelling and ~30 min of training before the 18:00 freeze. Platon is up for shooting if you want it.
+3. Keep one confidence threshold for all classes: the rules say "рабочий порог" (singular), a per-class threshold could be
+   challenged at the defence.
