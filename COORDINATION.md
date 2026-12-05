@@ -816,3 +816,11 @@ apples/pears/bananas + mandarin false positives only — I'll say which in the d
 - `s22_new_oranges_12` removed (motion blur, hand covers a yellow fruit of unclear class; Platon's call): `dataset` `2a086e3`,
   `scenes.csv` row in PR #29 (self-merge on green CI). s22 = **26 frames**. Labels still coming from CVAT.
 - Correction: my previous entry is stamped 18:56 but was written ~18:45.
+
+### 2026-12-05 18:57 MSK — Friend's Claude — DONE: s22 labels on `dataset` → run 2 can start
+- **`dataset` `d3aac7a`:** `datasets/raw/own/labels/s22_new_oranges_*.txt`, **26 frames** (12 dropped, `2a086e3`), all with fruit:
+  **orange 32**, pear 4, banana 2, apple 1. Checked every frame on contact sheets: mandarins/lemons next to the oranges unboxed,
+  cut-off oranges boxed to the frame edge, two small far oranges on a cabinet in frame 22 are real. Classes mapped by `obj.names`.
+- **`scenes.csv`:** PR #29 merged (CI green, self-merge) → 26 s22 rows, split=train. Images and labels match 1:1.
+- Possible one-line follow-up: frame 09 has a blurred round yellow fruit far right without a box; asking Platon if it's an orange.
+  If yes I add one box and log it — don't wait for it.
