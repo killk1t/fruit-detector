@@ -113,30 +113,39 @@ class FakeStreamlit(types.ModuleType):
         self.out.append(f"<download {key or label}>")
 
     # ввод
-    def _value(self, label, key, default):
+    def _value(self, label, key, default, on_change=None, args=()):
         if key is None:
             return self.choices.get(label, default)
-        value = self.choices.get(key, self.session_state.get(key, default))
+        old = self.session_state.get(key, default)
+        value = self.choices.get(key, old)
         self.session_state[key] = value
+        if on_change is not None and value != old:  # как у Streamlit: колбэк при изменении значения
+            on_change(*args)
         return value
 
-    def radio(self, label, options, index=0, key=None, format_func=str, captions=None, **kw):
+    def radio(self, label, options, index=0, key=None, format_func=str, captions=None, on_change=None, args=(),
+              **kw):
         options = list(options)
         [format_func(o) for o in options]
         assert captions is None or len(captions) == len(options)
-        value = self._value(label, key, options[index])
+        value = self._value(label, key, options[index], on_change, args)
         assert value in options, (label, value)
         return value
 
     def selectbox(self, label, options, index=0, key=None, format_func=str, **kw):
-        return self.radio(label, options, index=index, key=key, format_func=format_func)
+        return self.radio(label, options, index=index, key=key, format_func=format_func, **kw)
+
+    def slider(self, label, min_value, max_value, value=None, step=None, key=None, on_change=None, args=(), **kw):
+        value = self._value(label, key, min_value if value is None else value, on_change, args)
+        assert min_value <= value <= max_value
+        return value
 
     def multiselect(self, label, options, format_func=str, **kw):
         [format_func(o) for o in options]
         return self.choices.get(label, [])
 
-    def checkbox(self, label, value=False, key=None, **kw):
-        return self._value(label, key, value)
+    def checkbox(self, label, value=False, key=None, on_change=None, args=(), **kw):
+        return self._value(label, key, value, on_change, args)
 
     def number_input(self, label, min_value, max_value, step=1, key=None, **kw):
         value = self._value(label, key, min_value)
@@ -146,8 +155,11 @@ class FakeStreamlit(types.ModuleType):
     def text_input(self, label, key=None, **kw):
         return self._value(label, key, "")
 
-    def form_submit_button(self, label, disabled=False, **kw):
-        return not disabled and bool(self.choices.get(label, False))
+    def form_submit_button(self, label, disabled=False, on_click=None, args=(), **kw):
+        clicked = not disabled and bool(self.choices.get(label, False))
+        if clicked and on_click is not None:
+            on_click(*args)
+        return clicked
 
     button = form_submit_button
 
@@ -190,7 +202,8 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     # Выбрали файл: «Что на фото» — заголовок с количеством, строка по всем классам, кнопка озвучки.
     out = _run_fake(monkeypatch, state, {}, photo=_jpeg())
     assert state["photo_round"] == 1 and state["photo"][1] == "test.jpg"
-    assert "На фото" in out and "Всего:" in out and "<image>" in out and "<speech>" in out
+    assert "На фото" in out and "<image>" in out and "<speech>" in out
+    assert "Обработка" not in out and "<dataframe>" not in out  # справочное — в «Настройках» и в JSON
     assert "ДЕМО-ЗАГЛУШКА" in out
 
     # Фото остаётся после сброса загрузчика; «Найти фрукт» → про груши.
@@ -203,6 +216,8 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert "Сцена сохранена в историю" in out
     scenes = HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()
     assert len(scenes) == 1 and scenes[0]["original_name"] == "test.jpg"
+    meta = scenes[0]["meta"]  # время и устройство не на экране, но в записи (и в JSON)
+    assert meta["processing_ms"] >= 0 and meta["device"] and "tta" in meta and meta["expected"]["pear"] == 2
 
     # Сохраняем ещё раз (уже в «Что на фото»): в истории две записи, новая сверху.
     out = _run_fake(monkeypatch, state, {"mode": "scene", "Сохранить в историю": True})
@@ -219,6 +234,19 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert "Удалить запись №2?" in out and len(HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()) == 2
     out = _run_fake(monkeypatch, state, {"Да, удалить": True})
     assert "История · 1 запись" in out and state["hist_id"] == 1
+
+    # «Настройки»: справка о модели и времени последнего фото; порог меняется и возвращается к значению из config.yaml.
+    default = app_env.conf_threshold
+    out = _run_fake(monkeypatch, state, {"page": "Настройки", "w_set_conf": 0.3, "w_set_autoplay": False})
+    assert "Модель:" in out and "Последнее фото:" in out
+    assert state["set_conf"] == 0.3 and state["set_autoplay"] is False
+    out = _run_fake(monkeypatch, state, {"page": "Проверка"})
+    assert "Порог уверенности изменён" in out and "0.30" in out
+    assert state["set_conf"] == 0.3 and state["set_autoplay"] is False  # пережили переход между разделами
+    _run_fake(monkeypatch, state, {"page": "Настройки", f"Вернуть {default:.2f}": True})
+    assert state["set_conf"] == default
+    out = _run_fake(monkeypatch, state, {"page": "Проверка"})
+    assert "Порог уверенности изменён" not in out
 
 
 def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
@@ -261,3 +289,12 @@ def test_app_flow_with_streamlit_apptest(app_env):
     assert not at.exception
     assert [s["id"] for s in db.list_scenes()] == [second]
     assert at.selectbox(key="hist_id").value == second
+
+    # «Настройки»: порог меняется ползунком, переживает переход на «Проверку» и виден там напоминанием.
+    at.radio(key="page").set_value("Настройки").run()
+    assert not at.exception
+    at.slider(key="w_set_conf").set_value(0.3).run()
+    assert at.session_state["set_conf"] == 0.3
+    at.radio(key="page").set_value("Проверка").run()
+    assert not at.exception
+    assert any("Порог уверенности изменён" in c.value for c in at.caption)

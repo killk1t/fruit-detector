@@ -9,7 +9,8 @@ import json
 from fruitscan.classes import CLASS_NAMES
 
 DETECTION_COLUMNS = ["scene_id", "created_at", "image_file", "class_name", "confidence", "x1", "y1", "x2", "y2"]
-SUMMARY_COLUMNS = ["scene_id", "created_at", "image_file", "original_name", "note", *CLASS_NAMES, "total"]
+SUMMARY_COLUMNS = ["scene_id", "created_at", "image_file", "original_name", "note", *CLASS_NAMES, "total",
+                   "model_name", "conf_threshold"]
 
 
 def scene_to_dict(scene: dict) -> dict:
@@ -45,6 +46,7 @@ def to_csv_summary(scenes: list[dict]) -> str:
             "scene_id": s["id"], "created_at": s["created_at"], "image_file": s["image_file"],
             "original_name": s.get("original_name", ""), "note": s.get("note", ""),
             **s["counts"], "total": s["total"],
+            "model_name": s.get("model_name", ""), "conf_threshold": s.get("conf_threshold"),
         })
     return buf.getvalue()
 

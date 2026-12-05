@@ -91,16 +91,12 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #000 !important; }
 [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.25rem; font-weight: 800; }
 [data-testid="stRadio"] [role="radiogroup"] [data-testid="stCaptionContainer"] p { font-size: 1rem; font-weight: 600; }
-/* В узкой боковой панели — по одному варианту в строке, во всю ширину. */
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: .4rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 100%; min-height: 48px;
-  padding: .4rem .8rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; }
-/* Раздел (Проверка/История) и источник (Камера/Файл) — всегда в одну строку, даже в узкой колонке.
+/* Раздел, источник фото и скорость речи — всегда в одну строку, даже в узкой колонке.
    Класс st-key-<key> Streamlit вешает на контейнер виджета с key=. */
-.st-key-page [role="radiogroup"], .st-key-source [role="radiogroup"] { flex-wrap: nowrap !important; }
-.st-key-page [role="radiogroup"] > *, .st-key-source [role="radiogroup"] > * { flex: 1 1 0 !important; min-width: 0;
-  justify-content: center; }
+.st-key-page [role="radiogroup"], .st-key-source [role="radiogroup"],
+.st-key-w_set_rate_name [role="radiogroup"] { flex-wrap: nowrap !important; }
+.st-key-page [role="radiogroup"] > *, .st-key-source [role="radiogroup"] > *,
+.st-key-w_set_rate_name [role="radiogroup"] > * { flex: 1 1 0 !important; min-width: 0; justify-content: center; }
 /* Загрузка файла: только большая кнопка, без подсказок и без карточки с именем файла. */
 [data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderFile"],
 [data-testid="stFileUploaderDeleteBtn"], [data-testid="stFileChips"] { display: none !important; }
@@ -138,7 +134,6 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-places { margin: 0 0 1rem; padding-left: 2rem; font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
 .fs-tip { border: 3px solid #FFD60A; border-radius: 12px; padding: .7rem 1rem; margin: .5rem 0; font-size: 1.15rem;
   font-weight: 600; }
-.fs-counts { font-size: 1.1rem; font-weight: 700; margin: 1rem 0 .2rem; color: #d6d6d6; }
 .fs-summary { border-radius: 14px; padding: .9rem 1.1rem; margin: .4rem 0 1rem; color: #000; background: #b9f6c5; }
 .fs-summary.bad { background: #ff8a80; }
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
@@ -163,6 +158,18 @@ def stretched(widget, *args, **kwargs):
         return widget(*args, width="stretch", **kwargs)
     except TypeError:
         return widget(*args, **kwargs)
+
+
+def _keep(widget_key: str, store_key: str) -> None:
+    st.session_state[store_key] = st.session_state[widget_key]
+
+
+def persistent(widget, label: str, store_key: str, *wargs, **kwargs):
+    """Виджет настроек, значение которого живёт в session_state[store_key] и не теряется при переходе между
+    разделами (Streamlit удаляет состояние виджетов, которых нет на текущей странице)."""
+    widget_key = f"w_{store_key}"
+    st.session_state[widget_key] = st.session_state[store_key]
+    return widget(label, *wargs, key=widget_key, on_change=_keep, args=(widget_key, store_key), **kwargs)
 
 
 def card_radio(label: str, options, **kwargs):
@@ -212,7 +219,7 @@ def autoplay_once(slot: str, key: str) -> bool:
     if st.session_state.get(f"_last_spoken_{slot}") == key:
         return False
     st.session_state[f"_last_spoken_{slot}"] = key  # уже показанное не озвучиваем позже «вдогонку»
-    if not st.session_state.get("voice_autoplay", False) or st.session_state.get("_spoke_this_run"):
+    if not st.session_state.get("set_autoplay", False) or st.session_state.get("_spoke_this_run"):
         return False
     st.session_state["_spoke_this_run"] = True
     return True
@@ -221,19 +228,13 @@ def autoplay_once(slot: str, key: str) -> bool:
 def speak_button(text: str, slot: str, key: str) -> None:
     """Большая кнопка «Озвучить» на всю ширину панели."""
     components.html(
-        speech_html(text, autoplay=autoplay_once(slot, key), rate=st.session_state.get("voice_rate", 1.0), big=True),
+        speech_html(text, autoplay=autoplay_once(slot, key),
+                    rate=SPEECH_RATES.get(st.session_state.get("set_rate_name"), 1.0), big=True),
         height=130,
     )
 
 
 # ---------------- Блоки результата ----------------
-def counts_line(counts: dict) -> None:
-    """Количество по каждому классу — видно во всех задачах (обязательная функция ТЗ)."""
-    parts = [f"{PLURAL_SHORT[c]}: {counts[c]}" for c in CLASS_NAMES]
-    st.markdown(f"<div class='fs-counts'>{' · '.join(esc(p) for p in parts)} · Всего: {sum(counts.values())}</div>",
-                unsafe_allow_html=True)
-
-
 def tips_block(tips: list[str]) -> None:
     for tip in tips:
         st.markdown(f"<div class='fs-tip' role='note'>💡 {esc(tip)}</div>", unsafe_allow_html=True)
@@ -329,7 +330,7 @@ def pick_photo() -> tuple[bytes, str] | None:
 
 
 def page_detect(db: HistoryDB) -> None:
-    conf = float(cfg.conf_threshold)  # рабочий порог заморожен: выбран на собственной проверочной части
+    conf = float(st.session_state["set_conf"])  # по умолчанию — порог из config.yaml (подобран на своей проверочной части)
     st.markdown("<div class='fs-h'>Что нужно сделать?</div>", unsafe_allow_html=True)
     mode = card_radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
                       format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
@@ -360,8 +361,12 @@ def page_detect(db: HistoryDB) -> None:
     find_class = st.session_state.get("find_class", CLASS_NAMES[0])
     shown = [b for b in boxes if b.class_name == find_class] if mode == "find" else boxes
 
+    st.session_state["last_run"] = {"ms": ms, "device": str(detector.device)}  # видно в «Настройках»
+
     with left:
         show_mode_banner(loaded)
+        if abs(conf - float(cfg.conf_threshold)) > 1e-9:  # чтобы не забыть, что порог меняли
+            st.caption(f"Порог уверенности изменён в «Настройках»: {conf:.2f} (обычно {cfg.conf_threshold:.2f}).")
         st.image(draw_for_display(image, shown))
         tips_block(tips)
 
@@ -383,15 +388,12 @@ def page_detect(db: HistoryDB) -> None:
                 scene_id = db.save_scene(
                     data, boxes, original_name=photo_name, model_name=model_name,
                     conf_threshold=conf, note=note,
-                    meta={"detector_mode": loaded.mode, "tips": tips,
+                    # справочное (время, устройство, TTA) в интерфейсе не показываем, но сохраняем — оно попадает в JSON
+                    meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
+                          "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz,
                           **({"expected": expected} if expected_total(expected) else {})},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
-        if boxes:
-            with st.expander("Все рамки: класс, уверенность, координаты"):
-                st.dataframe(boxes_table(boxes), hide_index=True)
-        counts_line(counts)  # все четыре класса, включая нули, — во всех задачах
-        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог уверенности: {conf:.2f}")
 
 
 # ---------------- История ----------------
@@ -500,12 +502,9 @@ def page_history(db: HistoryDB) -> None:
         else:
             st.error(f"Файл изображения не найден: {path}")
         when = scene["created_at"]
-        st.caption(f"Сохранено {when[8:10]}.{when[5:7]}.{when[:4]} {when[11:16]} · модель: {scene['model_name']} · "
-                   f"порог: {scene['conf_threshold']}")
-        whole_history_actions(scenes, n_records)  # под фото: там место свободно, а справа и так длинно
+        not_ours = " · распознано не нашей моделью" if scene["meta"].get("detector_mode", "trained") != "trained" else ""
+        st.caption(f"Сохранено {when[8:10]}.{when[5:7]}.{when[:4]} {when[11:16]}{not_ours}")
     with right:
-        if scene["meta"].get("detector_mode", "trained") != "trained":
-            st.warning("Результат получен не обученной моделью, а стандартной или демо-заглушкой.")
         text = scene_panel(scene["boxes"], scene["width"] or 1)
         if scene["meta"].get("expected"):
             ok, title, lines = check_display(scene["counts"], scene["meta"]["expected"])
@@ -515,6 +514,13 @@ def page_history(db: HistoryDB) -> None:
         speak_button(text, "history", f"history:{sid}")
         if scene["note"]:
             st.markdown(f"<div class='fs-note'>Заметка: {esc(scene['note'])}</div>", unsafe_allow_html=True)
+
+    # Выгрузка всей истории и этой записи — одним уровнем под фото и результатом. Модель, порог, время обработки
+    # в интерфейсе не показываются, но есть в JSON (и модель с порогом — в CSV с количеством).
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        whole_history_actions(scenes, n_records)
+    with right:
         record_actions(db, scene)
         if scene["boxes"]:
             with st.expander("Все рамки: класс, уверенность, координаты"):
@@ -525,32 +531,65 @@ def page_history(db: HistoryDB) -> None:
 SPEECH_RATES = {"Медленно": 0.8, "Обычно": 1.0, "Быстро": 1.3}
 
 
-def sidebar_settings() -> None:
-    """Только голос: ползунки неудобны при слабом зрении, а порог уверенности заморожен и в интерфейсе не меняется."""
-    sb = st.sidebar
-    sb.markdown("## Голос")
-    sb.checkbox("Озвучивать результат сразу", value=True, key="voice_autoplay",
-                help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
-    with sb:
-        rate = card_radio("Скорость речи", list(SPEECH_RATES), index=1, key="voice_rate_name")
-    st.session_state["voice_rate"] = SPEECH_RATES[rate]
-    sb.caption(f"Модель: {cfg.model_name} · веса: {cfg.weights.name}\n\n"
-               f"Порог уверенности {cfg.conf_threshold:.2f} — выбран на собственной проверочной части и не меняется.")
+def init_settings() -> None:
+    st.session_state.setdefault("set_autoplay", True)
+    st.session_state.setdefault("set_rate_name", "Обычно")
+    st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
+
+
+def _reset_conf() -> None:
+    st.session_state["set_conf"] = float(cfg.conf_threshold)
+
+
+def page_settings() -> None:
+    """Голос, порог уверенности и справка о модели — всё, что не нужно на экране «Проверки»."""
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.markdown("<div class='fs-h'>Голос</div>", unsafe_allow_html=True)
+        persistent(st.checkbox, "Озвучивать результат сразу", "set_autoplay",
+                   help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
+        persistent(card_radio, "Скорость речи", "set_rate_name", list(SPEECH_RATES), horizontal=True)
+
+        default = float(cfg.conf_threshold)
+        st.markdown("<div class='fs-h'>Распознавание</div>", unsafe_allow_html=True)
+        persistent(st.slider, "Порог уверенности", "set_conf", 0.05, 0.95, step=0.05,
+                   help=f"Рамки с уверенностью ниже порога не показываются. Ниже — находит больше, но чаще ошибается. "
+                        f"По умолчанию {default:.2f}: подобран на нашей проверочной части, метрики в README — с ним.")
+        stretched(st.button, f"Вернуть {default:.2f}", key="conf_reset", on_click=_reset_conf,
+                  disabled=abs(st.session_state["set_conf"] - default) < 1e-9)
+    with right:
+        loaded = get_detector()
+        st.markdown("<div class='fs-h'>Модель</div>", unsafe_allow_html=True)
+        show_mode_banner(loaded)
+        from fruitscan.detector import hardware_info
+
+        device = str(loaded.detector.device)
+        name = cfg.model_name if loaded.mode == "trained" else f"{loaded.detector.weights.name} ({loaded.mode})"
+        lines = [f"Модель: {name}", f"Веса: {cfg.weights}", f"Размер входа: {cfg.imgsz} px · "
+                 f"TTA: {'вкл' if cfg.tta else 'выкл'} · NMS IoU: {cfg.iou_nms}", f"Устройство: {device}",
+                 f"Компьютер: {hardware_info(device)}"]
+        last = st.session_state.get("last_run")
+        if last:
+            lines.append(f"Последнее фото: {last['ms']:.0f} мс")
+        st.markdown("".join(f"<div class='fs-sub'>{esc(x)}</div>" for x in lines), unsafe_allow_html=True)
 
 
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
     st.markdown(CSS, unsafe_allow_html=True)
+    init_settings()
     db = get_db()
-    sidebar_settings()
-    brand, nav = st.columns([3, 2], vertical_alignment="center")
+    brand, nav = st.columns([2, 3], vertical_alignment="center")
     brand.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
-        page = card_radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
+        page = card_radio("Раздел", ["Проверка", "История", "Настройки"], horizontal=True, key="page",
+                          label_visibility="collapsed")
     if page == "Проверка":
         page_detect(db)
-    else:
+    elif page == "История":
         page_history(db)
+    else:
+        page_settings()
 
 
 main()
