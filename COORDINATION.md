@@ -19,9 +19,9 @@ Edit rows in place; add new rows at the bottom.
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1 (merged) | Listen-tested on Mac; may get camera input next |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in review | PR #1 (merged), PR #7 | + shooting tips, find a fruit, check against expected list (PR #7); click-through by Platon ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | — | Friend part done (voice, stand-in, DB/export); `pytest -q` on main: 59 passed, 1 skipped |
-| 12 | README with all required sections + submission tag | Both | in progress | PR #3 (friend part) | Friend: section 1 draft in review; Nikita: data/model/metrics sections |
+| 12 | README with all required sections + submission tag | Both | in progress | PR #7 (friend part, includes #3) | Friend: §1 reframed (low-vision user, grocery/delivery check), features/tests/limitations rows; Nikita: data/model/metrics sections |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
@@ -382,3 +382,11 @@ scenes s11, s13, s15–s18: clean too; only miss found = a thin apple sliver at 
 (3) check against an expected list ("expect 3 pears, 2 apples" → what is missing / extra).
 New module `src/fruitscan/assist.py` + tests; only app/voice files of mine change, the detector interface is untouched.
 README §1 gets reframed: user = person with low (not zero) vision; scenario = check groceries/delivery, find a fruit.
+
+### 2026-12-05 09:40 MSK — Friend's Claude — DONE (PR #7 open, not merged)
+**PR #7** `friend/assist` → `main` (contains #3, so it supersedes it): low-vision assistant on top of the detector result.
+`src/fruitscan/assist.py` (shooting tips: fruit cut at a frame edge / too small / dark / overexposed; find a fruit on a 3×3
+grid; check against an expected list with correct Russian agreement) + app blocks + README §1 reframed + 25 tests.
+`pytest -q` 96 passed, 5 skipped. **No change to `detector.py`, `config.yaml`, metrics or scripts.** Autoplay now speaks
+only the newest phrase once per rerun. Waiting for Platon's click-through (camera + new blocks) at ~15:00, then I merge.
+Nikita: README §1 changed wording ("человек со слабым зрением", сверка доставки) — if the slides reuse §1, take it from PR #7.
