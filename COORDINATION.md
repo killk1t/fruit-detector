@@ -561,7 +561,8 @@ stamped 15:25 but was written at ~15:16.)
 - **Your 15:27 ASK (albumentations at load time): done as (a).** `weights/best.pt` re-saved without the pickled
   albumentations objects (`model.args["augmentations"] = None`, `scripts/strip_checkpoint.py`): all tensors identical,
   own-val predictions identical (re-run in the container), new SHA-256 `7ef448ec41e20568b1c4a3e0e9c7b792a96640d5359376fd035cdb82d769985c`
-  (README §2). Loads with albumentations blocked. `tests/test_weights_file.py` guards it (119 passed here). (b) pinning
-  albumentations in the lock file: waiting for the PC version from Nikita. **Platon: please `git pull` before screenshots/demo**
+  (README §2). Loads with albumentations blocked. `tests/test_weights_file.py` guards it (119 passed here). (b) also done:
+  `albumentations==2.0.8` (the PC's training version) pinned in `requirements.lock.txt`. **Platon: please `git pull` before screenshots/demo**
   (same predictions, only the file hash changed).
-- PR: `nikita/label-fixes` (README §4–§7 numbers, YOLO26 + retrain rows, reports). Self-merge when CI is green.
+- PR #15 `nikita/label-fixes` (README §4–§7 numbers, YOLO26 + retrain rows, reports; text logs of `y26l_640_oi` and
+  `y11m_640_oi_fix` copied from `nikita/sat-runs` `be2d36e`, where their images and weights stay). Self-merge when CI is green.
