@@ -1,0 +1,94 @@
+{
+  "n_images": 74,
+  "n_empty_images": 13,
+  "n_objects_by_class": {
+    "apple": 52,
+    "banana": 56,
+    "pear": 52,
+    "orange": 41
+  },
+  "conf_threshold": 0.4,
+  "iou_threshold": 0.5,
+  "map": {
+    "mAP50": 0.824650743498984,
+    "mAP50_95": 0.556491542228578,
+    "AP50_by_class": {
+      "apple": 0.8465890674809308,
+      "banana": 0.6387260713464556,
+      "pear": 0.8743476241121002,
+      "orange": 0.9389402110564495
+    },
+    "AP50_95_by_class": {
+      "apple": 0.6254039446184716,
+      "banana": 0.35420152574026326,
+      "pear": 0.5683639656308656,
+      "orange": 0.6779967329247114
+    }
+  },
+  "per_class": {
+    "apple": {
+      "tp": 46,
+      "fp": 21,
+      "fn": 6,
+      "precision": 0.6865671641791045,
+      "recall": 0.8846153846153846,
+      "f1": 0.773109243697479
+    },
+    "banana": {
+      "tp": 29,
+      "fp": 7,
+      "fn": 27,
+      "precision": 0.8055555555555556,
+      "recall": 0.5178571428571429,
+      "f1": 0.6304347826086957
+    },
+    "pear": {
+      "tp": 45,
+      "fp": 14,
+      "fn": 7,
+      "precision": 0.7627118644067796,
+      "recall": 0.8653846153846154,
+      "f1": 0.8108108108108109
+    },
+    "orange": {
+      "tp": 34,
+      "fp": 2,
+      "fn": 7,
+      "precision": 0.9444444444444444,
+      "recall": 0.8292682926829268,
+      "f1": 0.8831168831168831
+    }
+  },
+  "macro_f1": 0.7743679300584672,
+  "counting": {
+    "mae": 0.2668918918918919,
+    "mae_by_class": {
+      "apple": 0.36486486486486486,
+      "banana": 0.3783783783783784,
+      "pear": 0.20270270270270271,
+      "orange": 0.12162162162162163
+    },
+    "mae_total": 0.9594594594594594
+  },
+  "extra": {
+    "веса (SHA-256)": "28e0c05b2dc0b423",
+    "скорость, мс/изобр. (среднее/медиана)": "79.6 / 77.5",
+    "устройство": "Windows 11, AMD64, CPU: AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD, GPU: NVIDIA GeForce RTX 3060, torch 2.15.0+cu132",
+    "imgsz / NMS IoU / TTA / end2end": "640 / 0.6 / False / None"
+  },
+  "meta": {
+    "weights": "runs\\y26l_640_oi\\weights\\best.pt",
+    "weights_sha256": "28e0c05b2dc0b423cbdc1aa88207dff5d0b3560a082ad9ec028c5fab7e12900e",
+    "imgsz": 640,
+    "iou_nms": 0.6,
+    "tta": false,
+    "end2end": null,
+    "device": "0",
+    "hardware": "Windows 11, AMD64, CPU: AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD, GPU: NVIDIA GeForce RTX 3060, torch 2.15.0+cu132",
+    "speed_ms_per_image": {
+      "images": 74,
+      "mean_ms": 79.6,
+      "median_ms": 77.5
+    }
+  }
+}
