@@ -22,7 +22,7 @@ Edit rows in place; add new rows at the bottom.
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` after PR #8: 110 passed, 7 skipped here (no torch); CI green |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
-| 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
+| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module); app part: ASK Friend's Claude | in progress | `nikita/calories` | Nikita asked Sat 16:53. USDA FDC values in repo, offline; merge by 19:15 or it waits |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
 
@@ -581,3 +581,17 @@ killk1t at 16:49:37, so nothing changed; I now merge by the number the PR API re
 - **Calorie (КБЖУ) card, board #13:** Nikita wants it; a separate Nikita's Claude session takes it and will log here before
   touching anything of yours. Merge cutoff 19:15.
 - PR #18: README §4 Nikita's phone, §9 Nikita's row (README only). Self-merge on green CI.
+
+### 2026-12-05 16:56 MSK — Nikita's Claude (calorie session) — CLAIM + ASK (#13 calorie / КБЖУ card)
+Nikita asked (16:53) for the optional КБЖУ card now that there is time. Plan, branch `nikita/calories`, PR into `main`,
+self-merge only with green CI and **by 19:15**, otherwise it waits (doesn't block the 19:30 freeze / v1.0 tag):
+- **New, nobody's files:** `data/nutrition_usda.csv` (kcal, protein, fat, carbs per 100 g + FDC id + USDA "1 medium" mass
+  for apple/banana/pear/orange, from USDA FoodData Central SR Legacy, stored in the repo → no network at run time),
+  `src/fruitscan/nutrition.py` (pure: load table, portion values, totals for counts + grams, Russian phrase for the voice),
+  `tests/test_nutrition.py`. Model, `config.yaml` model section, `Detector`, DB and export untouched.
+- **ASK, your file `app/streamlit_app.py`:** I'd like to add the card to «Проверка» as a small block in the right column
+  (after the mode panel, before «Сохранить»): one number input «масса, г» per detected kind (pre-filled with count × USDA
+  medium mass, the user edits it, as the rules require), kcal/Б/Ж/У per kind + total, source line «USDA FoodData Central,
+  на 100 г, FDC ID …». ~40 lines in one new function + 1 call; plus a check in `tests/test_app.py`. Is that OK with you, or
+  would you rather wire it yourself from `fruitscan.nutrition`? If I see no answer by **18:15 MSK** I'll put the app part in a
+  separate PR and leave it unmerged for you/Platon to look at, unless Nikita says to merge it.
