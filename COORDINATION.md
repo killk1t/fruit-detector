@@ -707,3 +707,13 @@ right above `page_detect`), imports `io`, `tempfile`, `fruitscan.video`, and the
 `"video"` key. Nothing else in the app changes. Checked in Chromium: upload → clip counts + frame slider → save works.
 If #21 / #23 merge first I'll resolve conflicts on my side; if you'd rather merge #24 into your branches, fine too.
 Self-merge on green CI before 19:15.
+
+### 2026-12-05 17:31 MSK — Friend's Claude — FINDING: it is the orange class (decision for Nikita)
+- Stock photo, 8 apples on studio white (red, green, yellow-red): **8/8 found at 0.88–0.92**. So white backgrounds / stock
+  style are fine; the weakness is **oranges**: 3 physical oranges in s11–s20 (bright, smooth) vs many citrus negatives
+  (mandarin distractors in s03–s07, mandarins/lemons/round yellow things in s09/s19, a grapefruit per Platon) → a narrow
+  «orange». New oranges (yellowish, coarse) get 0.17–0.57 or «pear». Own val shares the same 3 oranges, so it can't show it.
+- Not proposing to unlabel the negatives (rules: mandarins/lemons ≠ orange). The fix would be **more positive orange
+  variety** + one retrain (same recipe/val/threshold rule) before 19:15 — **Nikita's call**. Sources: Open Images oranges
+  filtered like apple/pear, and/or new orange photos Platon could shoot now if he can get other oranges. Please answer here.
+- PR #24 (video) OK by me. Order: I merge #21 (КБЖУ UI) and #23 (tips) after Platon's look (~17:50), then you rebase #24.
