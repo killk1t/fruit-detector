@@ -64,7 +64,7 @@ PLURAL_SHORT = {"apple": "Яблоки", "banana": "Бананы", "pear": "Гр
 CSS = """
 <style>
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
-.block-container { padding-top: 4.5rem; max-width: 1320px; }  /* место под верхнюю панель Streamlit */
+.block-container { padding-top: 3.6rem; padding-bottom: 2rem; max-width: 1320px; }  /* место под верхнюю панель */
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
   width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 800; border-radius: 14px; border: 2px solid #fff; }
@@ -72,25 +72,33 @@ button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseBu
 [data-testid="stBaseButton-primaryFormSubmit"] { color: #000 !important; border-color: #FFD60A !important; }
 button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !important; outline-offset: 2px; }
 /* Радиокнопки — большие карточки. Селекторы не завязаны на точную вложенность: в разных версиях Streamlit она разная. */
-[data-testid="stRadio"] [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: .75rem; }
-[data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 200px; margin: 0 !important; min-height: 64px;
-  padding: .8rem 1.1rem; box-sizing: border-box; border: 2px solid #8a8a8a; border-radius: 14px; background: #141414; }
+/* Радио в Streamlit по умолчанию шириной «по содержимому»: тогда карточки переносятся по одной в строку. Растягиваем. */
+[data-testid="stRadio"], [data-testid="stRadio"] > div { width: 100% !important; }
+[data-testid="stRadio"] [role="radiogroup"] { display: flex !important; flex-direction: row !important; flex-wrap: wrap;
+  gap: .75rem; width: 100%; }
+[data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 200px; margin: 0 !important; min-height: 60px;
+  padding: .7rem 1rem; box-sizing: border-box; border: 2px solid #8a8a8a; border-radius: 14px; background: #141414;
+  display: flex; align-items: center; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked),
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) { background: #FFD60A; border-color: #FFD60A; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked) *,
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #000 !important; }
 [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.25rem; font-weight: 800; }
 [data-testid="stRadio"] [role="radiogroup"] [data-testid="stCaptionContainer"] p { font-size: 1rem; font-weight: 600; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 90px; min-height: 52px;
-  padding: .5rem .7rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: .4rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 80px; min-height: 48px;
+  padding: .4rem .5rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1rem; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
-.fs-brand { font-size: 2rem; font-weight: 800; margin-bottom: .4rem; }
-.fs-title { font-size: 1.9rem; font-weight: 800; margin: .2rem 0 .8rem; line-height: 1.25; }
+.fs-brand { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+.fs-h { font-size: 1.6rem; font-weight: 800; margin: .2rem 0 0; }
+.fs-title { font-size: 1.7rem; font-weight: 800; margin: 0 0 .6rem; line-height: 1.25; }
+.fs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .fs-grid { grid-template-columns: minmax(0, 1fr); } }
 .fs-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
-.fs-row { border: 2px solid #5c5c5c; border-radius: 14px; padding: .7rem 1rem; display: flex; align-items: center;
+.fs-row { border: 2px solid #5c5c5c; border-radius: 14px; padding: .6rem .9rem; display: flex; align-items: center;
   justify-content: space-between; gap: 1rem; }
 .fs-row.bad { border: 4px solid #ff8a80; }
 .fs-name { font-size: 1.4rem; font-weight: 800; }
@@ -177,7 +185,7 @@ def scene_panel(boxes, width: int) -> str:
         f"<div class='fs-sub'>{esc(it['where'])}</div></span><span class='fs-num'>{it['count']}</span></li>"
         for it in scene_items(boxes, width)
     )
-    st.markdown(f"<div class='fs-title'>{esc(scene_title(boxes))}</div><ul class='fs-list'>{rows}</ul>",
+    st.markdown(f"<div class='fs-title'>{esc(scene_title(boxes))}</div><ul class='fs-list fs-grid'>{rows}</ul>",
                 unsafe_allow_html=True)
     if any(b.confidence < LOW_CONFIDENCE for b in boxes):
         st.markdown("<div class='fs-sub'>Часть находок неуверенная — лучше переснять ближе и при хорошем свете.</div>",
@@ -236,18 +244,16 @@ def boxes_table(boxes) -> pd.DataFrame:
 # ---------------- Проверка ----------------
 def pick_photo() -> tuple[bytes, str] | None:
     """Источник фото: камера или файл. Возвращает (байты картинки, имя) или None, пока фото нет."""
-    source = st.radio(
-        "Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
-        help="Камера работает прямо в браузере: при первом снимке браузер спросит разрешение. "
-             "На телефоне выберите «Файл» — он предложит «Снять фото».",
-    )
+    source = st.radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
+                      label_visibility="collapsed")
     if source == "Камера":
         shot = st.camera_input("Сделайте снимок фруктов")
         if shot is None:
             return None
         data = shot.getvalue()
         return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
-    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"])
+    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"],
+                              help="На телефоне эта кнопка предложит «Снять фото».")
     if upload is None:
         return None
     return upload.getvalue(), upload.name
@@ -255,7 +261,7 @@ def pick_photo() -> tuple[bytes, str] | None:
 
 def page_detect(db: HistoryDB) -> None:
     conf = float(cfg.conf_threshold)  # рабочий порог заморожен: выбран на собственной проверочной части
-    st.markdown("## Что нужно сделать?")
+    st.markdown("<div class='fs-h'>Что нужно сделать?</div>", unsafe_allow_html=True)
     mode = st.radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
                     format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
 
@@ -402,8 +408,10 @@ def main() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
     db = get_db()
     sidebar_settings()
-    st.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
-    page = st.radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
+    brand, nav = st.columns([1, 1], vertical_alignment="center")
+    brand.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
+    with nav:
+        page = st.radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
     if page == "Проверка":
         page_detect(db)
     else:
