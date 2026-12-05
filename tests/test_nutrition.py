@@ -126,7 +126,7 @@ def test_bad_tables_are_rejected(tmp_path):
 
 
 def test_app_interface_names():
-    """Имена, которые использует приложение (COORDINATION.md, Friend's Claude 17:03)."""
+    """Имена, которые использует приложение."""
     from fruitscan.nutrition import NUTRIENTS, SOURCE_TEXT, default_mass, nutrition_phrase, portion, totals
 
     assert list(NUTRIENTS) == CLASS_NAMES
