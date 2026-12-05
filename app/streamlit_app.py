@@ -102,6 +102,13 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 200px; margin: 0 !important; min-height: 60px;
   padding: .7rem 1rem; box-sizing: border-box; border: 2px solid #8a8a8a; border-radius: 14px; background: #141414;
   display: flex; align-items: center; }
+/* Нажимается вся карточка, а не только текст в середине: невидимый слой подписи (label::after) накрывает карточку,
+   а щелчок по нему — это щелчок по самой подписи. Работает, и если карточка — сам <label>, и если он внутри. */
+[data-testid="stRadio"] [role="radiogroup"] > * { position: relative; cursor: pointer; }
+[data-testid="stRadio"] [role="radiogroup"] > * label { position: static !important; }
+[data-testid="stRadio"] [role="radiogroup"] label::after { content: ""; position: absolute; inset: 0; z-index: 1;
+  border-radius: inherit; cursor: pointer; }
+[data-testid="stRadio"] [role="radiogroup"] > *:hover { border-color: #FFD60A; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked),
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) { background: #FFD60A; border-color: #FFD60A; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked) *,
@@ -126,6 +133,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
   border: 2px solid #fff !important; background: #000 !important; color: #fff !important; }
 [data-testid="stFileUploaderDropzone"] button > * { display: none !important; }
 [data-testid="stFileUploaderDropzone"] button::after { content: "📁  Выбрать фото"; font-size: 1.35rem; font-weight: 800; }
+.st-key-video_upload [data-testid="stFileUploaderDropzone"] button::after { content: "🎬  Выбрать видео"; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
@@ -204,6 +212,7 @@ button:disabled { opacity: .45; }
 [data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked) *,
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #ffffff !important; }
 [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; font-weight: 600; }
+[data-testid="stRadio"] [role="radiogroup"] > *:hover { border-color: #1f8f4e; }
 [data-testid="stFileUploaderDropzone"] button { min-height: 56px; border-radius: 10px; border: 1px dashed #a1a1a6 !important;
   background: #f5f5f7 !important; color: #1d1d1f !important; }
 [data-testid="stFileUploaderDropzone"] button::after { font-size: 1.1rem; font-weight: 600; }
@@ -536,11 +545,18 @@ def page_detect(db: HistoryDB) -> None:
         photo = pick_photo()
     if photo is None:
         with right:
-            about = ("Помощник найдёт яблоки, бананы, груши и апельсины, скажет результат вслух и подскажет, "
-                     "как переснять, если кадр неудачный." if helper else
-                     "Найдём яблоки, бананы, груши и апельсины и посчитаем калории и БЖУ.")
-            st.markdown(f"<div class='fs-title'>Сделайте снимок или выберите фото</div><div class='fs-sub'>{about}</div>",
-                        unsafe_allow_html=True)
+            source = st.session_state.get("source", "Камера")
+            if source == "Видео":
+                title = "Выберите видео"
+                about = ("Помощник просмотрит ролик, посчитает каждый фрукт один раз и скажет результат вслух. "
+                         "Потом можно выбрать кадр и сохранить его в историю." if helper else
+                         "Посчитаем каждый фрукт в ролике один раз; кадр для калорий и сохранения выберете ползунком.")
+            else:
+                title = "Сделайте снимок" if source == "Камера" else "Выберите фото"
+                about = ("Помощник найдёт яблоки, бананы, груши и апельсины, скажет результат вслух и подскажет, "
+                         "как переснять, если кадр неудачный." if helper else
+                         "Найдём яблоки, бананы, груши и апельсины и посчитаем калории и БЖУ.")
+            st.markdown(f"<div class='fs-title'>{title}</div><div class='fs-sub'>{about}</div>", unsafe_allow_html=True)
         return
     data, photo_name = photo
     try:
