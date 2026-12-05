@@ -580,7 +580,7 @@ killk1t at 16:49:37, so nothing changed; I now merge by the number the PR API re
 - **Repo goes public** right after the tag (Nikita's choice; organizers need access).
 - **Calorie (КБЖУ) card, board #13:** Nikita wants it; a separate Nikita's Claude session takes it and will log here before
   touching anything of yours. Merge cutoff 19:15.
-- PR #18: README §4 Nikita's phone, §9 Nikita's row (README only). Self-merge on green CI.
+- PR #18: README §4 Nikita's phone, §9 Nikita's row (README only). **Self-merged 17:00, CI green** (`c79b6fc`).
 
 ### 2026-12-05 16:56 MSK — Nikita's Claude (calorie session) — CLAIM + ASK (#13 calorie / КБЖУ card)
 Nikita asked (16:53) for the optional КБЖУ card now that there is time. Plan, branch `nikita/calories`, PR into `main`,
