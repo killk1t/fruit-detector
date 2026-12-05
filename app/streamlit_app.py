@@ -73,7 +73,8 @@ button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseBu
 button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !important; outline-offset: 2px; }
 /* Радиокнопки — большие карточки. Селекторы не завязаны на точную вложенность: в разных версиях Streamlit она разная. */
 /* Радио в Streamlit по умолчанию шириной «по содержимому»: тогда карточки переносятся по одной в строку. Растягиваем. */
-[data-testid="stRadio"], [data-testid="stRadio"] > div { width: 100% !important; }
+[data-testid="stElementContainer"]:has([data-testid="stRadio"]), [data-testid="stRadio"],
+[data-testid="stRadio"] > div { width: 100% !important; max-width: 100% !important; }
 [data-testid="stRadio"] [role="radiogroup"] { display: flex !important; flex-direction: row !important; flex-wrap: wrap;
   gap: .75rem; width: 100%; }
 [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 200px; margin: 0 !important; min-height: 60px;
@@ -85,18 +86,29 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 [data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #000 !important; }
 [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.25rem; font-weight: 800; }
 [data-testid="stRadio"] [role="radiogroup"] [data-testid="stCaptionContainer"] p { font-size: 1rem; font-weight: 600; }
+/* В узкой боковой панели — по одному варианту в строке, во всю ширину. */
 [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: .4rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 80px; min-height: 48px;
-  padding: .4rem .5rem; }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 100%; min-height: 48px;
+  padding: .4rem .8rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; }
+/* Раздел (Проверка/История) и источник (Камера/Файл) — всегда в одну строку, даже в узкой колонке.
+   Класс st-key-<key> Streamlit вешает на контейнер виджета с key=. */
+.st-key-page [role="radiogroup"], .st-key-source [role="radiogroup"] { flex-wrap: nowrap !important; }
+.st-key-page [role="radiogroup"] > *, .st-key-source [role="radiogroup"] > * { flex: 1 1 0 !important; min-width: 0;
+  justify-content: center; }
+/* Загрузка файла: только большая кнопка, без подсказок и без карточки с именем файла. */
+[data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderFile"],
+[data-testid="stFileUploaderDeleteBtn"] { display: none !important; }
+[data-testid="stFileUploaderDropzone"] { padding: .4rem; }
+[data-testid="stFileUploaderDropzone"] button { width: 100%; min-height: 60px; font-size: 1.15rem; font-weight: 800; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
 .fs-brand { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
 .fs-h { font-size: 1.6rem; font-weight: 800; margin: .2rem 0 0; }
 .fs-title { font-size: 1.7rem; font-weight: 800; margin: 0 0 .6rem; line-height: 1.25; }
-.fs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 640px) { .fs-grid { grid-template-columns: minmax(0, 1fr); } }
+.fs-list.fs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .fs-list.fs-grid { grid-template-columns: minmax(0, 1fr); } }
 .fs-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
 .fs-row { border: 2px solid #5c5c5c; border-radius: 14px; padding: .6rem .9rem; display: flex; align-items: center;
   justify-content: space-between; gap: 1rem; }
@@ -121,6 +133,15 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 
 def esc(text) -> str:
     return html.escape(str(text))
+
+
+def card_radio(label: str, options, **kwargs):
+    """Радио-«карточки» во всю ширину. В новых Streamlit радио по умолчанию шириной по содержимому, и карточки
+    встают по одной в строку; параметра width нет в старых версиях — тогда хватает CSS выше."""
+    try:
+        return st.radio(label, options, width="stretch", **kwargs)
+    except TypeError:
+        return st.radio(label, options, **kwargs)
 
 
 @st.cache_resource
@@ -195,8 +216,8 @@ def scene_panel(boxes, width: int) -> str:
 
 def find_panel(boxes, width: int, height: int) -> tuple[str, str]:
     """«Найти фрукт»: плитки видов, заголовок и нумерованный список мест. Возвращает (вид, фраза для озвучки)."""
-    choice = st.radio("Какой фрукт найти", CLASS_NAMES, horizontal=True, key="find_class",
-                      format_func=lambda c: CLASS_LABELS_RU[c].capitalize())
+    choice = card_radio("Какой фрукт найти", CLASS_NAMES, horizontal=True, key="find_class",
+                        format_func=lambda c: CLASS_LABELS_RU[c].capitalize())
     places = find_places(boxes, choice, width, height)
     items = "".join(f"<li>{esc(p)}</li>" for p in places)
     st.markdown(f"<div class='fs-title'>{esc(find_title(choice, len(places)))}</div>"
@@ -244,16 +265,16 @@ def boxes_table(boxes) -> pd.DataFrame:
 # ---------------- Проверка ----------------
 def pick_photo() -> tuple[bytes, str] | None:
     """Источник фото: камера или файл. Возвращает (байты картинки, имя) или None, пока фото нет."""
-    source = st.radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
-                      label_visibility="collapsed")
+    source = card_radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
+                        label_visibility="collapsed")
     if source == "Камера":
-        shot = st.camera_input("Сделайте снимок фруктов")
+        shot = st.camera_input("Сделайте снимок фруктов", label_visibility="collapsed")
         if shot is None:
             return None
         data = shot.getvalue()
         return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
     upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"],
-                              help="На телефоне эта кнопка предложит «Снять фото».")
+                              label_visibility="collapsed")
     if upload is None:
         return None
     return upload.getvalue(), upload.name
@@ -262,8 +283,8 @@ def pick_photo() -> tuple[bytes, str] | None:
 def page_detect(db: HistoryDB) -> None:
     conf = float(cfg.conf_threshold)  # рабочий порог заморожен: выбран на собственной проверочной части
     st.markdown("<div class='fs-h'>Что нужно сделать?</div>", unsafe_allow_html=True)
-    mode = st.radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
-                    format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
+    mode = card_radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
+                      format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
 
     left, right = st.columns([3, 2], gap="large")
     with left:
@@ -293,7 +314,7 @@ def page_detect(db: HistoryDB) -> None:
 
     with left:
         show_mode_banner(loaded)
-        st.image(draw_boxes(image, shown), caption=photo_name)
+        st.image(draw_boxes(image, shown))
         counts_line(counts)
         st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог уверенности: {conf:.2f}")
         tips_block(tips)
@@ -397,7 +418,8 @@ def sidebar_settings() -> None:
     sb.markdown("## Голос")
     sb.checkbox("Озвучивать результат сразу", value=True, key="voice_autoplay",
                 help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
-    rate = sb.radio("Скорость речи", list(SPEECH_RATES), index=1, key="voice_rate_name")
+    with sb:
+        rate = card_radio("Скорость речи", list(SPEECH_RATES), index=1, key="voice_rate_name")
     st.session_state["voice_rate"] = SPEECH_RATES[rate]
     sb.caption(f"Модель: {cfg.model_name} · веса: {cfg.weights.name}\n\n"
                f"Порог уверенности {cfg.conf_threshold:.2f} — выбран на собственной проверочной части и не меняется.")
@@ -408,10 +430,10 @@ def main() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
     db = get_db()
     sidebar_settings()
-    brand, nav = st.columns([1, 1], vertical_alignment="center")
+    brand, nav = st.columns([3, 2], vertical_alignment="center")
     brand.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
-        page = st.radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
+        page = card_radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
     if page == "Проверка":
         page_detect(db)
     else:
