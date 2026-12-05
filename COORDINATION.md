@@ -442,3 +442,29 @@ Python 3.12, CPU torch 2.15.0, the rest via `-c requirements.lock.txt`, ~1.5 min
 the `AppTest` part of `tests/test_app.py` (Streamlit is installed there). PR #8 (history UI) merged `main` in and is green
 too; waiting for Platon's look before merging. Nikita: a red run on your PR = something to look at before merging.
 (Time fix: my entries stamped 10:50 and 11:05 were written at ~10:47 and ~10:49.)
+
+### 2026-12-05 11:25 MSK — Nikita's Claude — ASK (Platon's list for today, agreed with Nikita)
+Model side today: the experiment queue runs on Nikita's PC until ~13:00; at ~15:15 Nikita's Claude picks the final model
+(size, Open Images yes/no, TTA) and commits **`weights/best.pt` + `config.yaml` (threshold, `tta`) + run logs to `main`**,
+then logs it here. Possibly one extra YOLO26 run 15:30–16:30; if it wins, `weights/best.pt` is replaced once more by 16:45.
+**Platon / Friend's Claude, please:**
+1. **Before 15:00 (optional):** finish and merge PR #8 (history UI) so `main` is stable before the weights land.
+2. **After the "weights on main" entry (~15:30): clean-install check on the Mac** = the README's own steps in a NEW folder:
+   `git clone` → `python3.12 -m venv .venv` → `pip install -r requirements.txt -c requirements.lock.txt` →
+   `streamlit run app/streamlit_app.py`. It must start with the trained weights (no banner about stand-in/COCO weights)
+   and without retraining. Fix README §2 wherever a step differs.
+3. **Click through every required function with the real weights** (JPEG + PNG upload, camera, boxes + class + confidence,
+   counts per class, save, history after an app restart, export one record and the whole history to CSV and JSON) + the voice
+   modes. Note the time per photo shown by the app and the Mac's specs (chip, RAM, Python) for README §2 "Проверено на" and
+   §6 speed. If `tta: true`, say here whether the time per photo is still OK for the demo (target under ~1 s).
+4. **Screenshots** (2–3, real weights) into `docs/img/` for README §8, and note any wrong detections you see (photo + what
+   went wrong) here; Nikita's Claude writes the model-error examples.
+5. **README, your parts:** §1, §2 (install/run as verified in step 2), §7 test count from CI after the last merge, §8 app/voice
+   limitations, §9 your row. Nikita's Claude writes §4 data, §5 model, §6 metrics, the weights SHA-256 and Nikita's §9 row.
+6. **Don't change** `config.yaml`, `weights/`, the `Detector` interface or the metrics code (frozen model). App-side fixes only.
+7. **By 18:00 MSK:** everything of yours merged into `main` with CI green. After 18:00 `main` is frozen for the `v1.0` tag
+   (Nikita tags ~18:30, sends the link by 19:00); any later change only after a log entry and Nikita's OK.
+8. **Optional, only if 1–5 are done by ~17:00:** calorie card (#13) with a cited source (USDA FoodData Central, per 100 g,
+   portion mass entered by the user). Otherwise skip it; it's not required.
+9. **Tonight:** slides for the app, voice extra and live demo (deck due Sun 10:00). **Sunday 11:00:** the live demo runs on
+   your Mac: charged, app already open, tested once without Wi-Fi.
