@@ -108,9 +108,9 @@ class FakeStreamlit(types.ModuleType):
     def dataframe(self, *a, **kw):
         self.out.append("<dataframe>")
 
-    def download_button(self, label, data, *a, **kw):
+    def download_button(self, label, data, *a, key=None, **kw):
         assert data, label
-        self.out.append(f"<download {label}>")
+        self.out.append(f"<download {key or label}>")
 
     # ввод
     def _value(self, label, key, default):
@@ -151,11 +151,11 @@ class FakeStreamlit(types.ModuleType):
 
     button = form_submit_button
 
-    def camera_input(self, *a, **kw):
-        return None
+    def camera_input(self, label, key=None, **kw):
+        return self.file_uploader(label, key=key and key.replace("camera_", "upload_"))
 
     def file_uploader(self, label, type=None, key=None, **kw):
-        # Настоящий загрузчик после смены key (приложение меняет его после выбора файла) снова пуст.
+        # Настоящий виджет после смены key (приложение меняет его после каждого фото) снова пуст.
         if self.photo is None or key != "upload_0":
             return None
         data = self.photo
@@ -189,7 +189,7 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
 
     # Выбрали файл: «Что на фото» — заголовок с количеством, строка по всем классам, кнопка озвучки.
     out = _run_fake(monkeypatch, state, {}, photo=_jpeg())
-    assert state["upload_round"] == 1 and state["uploaded_photo"][1] == "test.jpg"
+    assert state["photo_round"] == 1 and state["photo"][1] == "test.jpg"
     assert "На фото" in out and "Всего:" in out and "<image>" in out and "<speech>" in out
     assert "ДЕМО-ЗАГЛУШКА" in out
 
@@ -204,10 +204,31 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     scenes = HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()
     assert len(scenes) == 1 and scenes[0]["original_name"] == "test.jpg"
 
-    # «История»: запись видна, экспорт всей истории в JSON и CSV.
-    out = _run_fake(monkeypatch, state, {"page": "История", "Выбрать всю историю": True})
-    assert "История сохранённых результатов" in out
-    assert "<download JSON (всё)>" in out and "<download CSV: все рамки>" in out
+    # Сохраняем ещё раз (уже в «Что на фото»): в истории две записи, новая сверху.
+    out = _run_fake(monkeypatch, state, {"mode": "scene", "Сохранить в историю": True})
+    assert "Сцена сохранена в историю (№2)" in out
+
+    # «История»: выбрана самая новая запись, выгрузка этой записи и всей истории в JSON и CSV.
+    out = _run_fake(monkeypatch, state, {"page": "История"})
+    assert "История · 2 записи" in out and state["hist_id"] == 2
+    assert "<download dl_fruitscan_2_json>" in out and "<download dl_fruitscan_2_boxes>" in out
+    assert all(f"<download dl_fruitscan_history_{k}>" in out for k in ("json", "counts", "boxes"))
+
+    # Удаление в два шага: «Удалить запись» → подтверждение → «Да, удалить».
+    out = _run_fake(monkeypatch, state, {"🗑 Удалить запись": True})
+    assert "Удалить запись №2?" in out and len(HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()) == 2
+    out = _run_fake(monkeypatch, state, {"Да, удалить": True})
+    assert "История · 1 запись" in out and state["hist_id"] == 1
+
+
+def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
+    state: dict = {}
+    out = _run_fake(monkeypatch, state, {"source": "Камера"}, photo=_jpeg())
+    assert state["photo_round"] == 1 and state["photo"][1].startswith("camera_")
+    assert "На фото" in out
+    # Следующая перерисовка: камера уже с новым key (пустая, «живая»), а снимок и результат остались.
+    out = _run_fake(monkeypatch, state, {}, photo=_jpeg())
+    assert state["photo_round"] == 1 and "На фото" in out
 
 
 def test_app_flow_with_streamlit_apptest(app_env):
@@ -216,7 +237,7 @@ def test_app_flow_with_streamlit_apptest(app_env):
     at.run()
     assert not at.exception
 
-    at.session_state["uploaded_photo"] = (_jpeg(), "test.jpg")  # как после выбора файла в загрузчике
+    at.session_state["photo"] = (_jpeg(), "test.jpg")  # как после выбора файла или снимка
     at.radio(key="source").set_value("Файл").run()
     assert not at.exception
     assert any("На фото" in m.value for m in at.markdown)
@@ -226,6 +247,17 @@ def test_app_flow_with_streamlit_apptest(app_env):
     at.radio(key="mode").set_value("check").run()
     assert not at.exception
 
+    # История с двумя записями: выбрана новая, «Старее ▶» переходит к старой, удаление в два шага.
+    db = HistoryDB(app_env.db_path, app_env.images_dir)
+    first = db.save_scene(_jpeg(), [], original_name="a.jpg", model_name="stub")
+    second = db.save_scene(_jpeg(), [], original_name="b.jpg", model_name="stub")
     at.radio(key="page").set_value("История").run()
     assert not at.exception
-    assert any("История" in m.value for m in at.markdown)
+    assert at.selectbox(key="hist_id").value == second
+    at.button(key="hist_older").click().run()
+    assert at.selectbox(key="hist_id").value == first
+    at.button(key="hist_del").click().run()
+    at.button(key="hist_del_yes").click().run()
+    assert not at.exception
+    assert [s["id"] for s in db.list_scenes()] == [second]
+    assert at.selectbox(key="hist_id").value == second

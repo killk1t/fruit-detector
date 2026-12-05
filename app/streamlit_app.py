@@ -48,7 +48,7 @@ from fruitscan.db import HistoryDB  # noqa: E402
 from fruitscan.draw import draw_boxes  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
-from fruitscan.voice import LOW_CONFIDENCE, describe_scene, speech_html  # noqa: E402
+from fruitscan.voice import LOW_CONFIDENCE, NOUNS, describe_scene, plural_form, speech_html  # noqa: E402
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
 cfg = Config.load()
@@ -138,6 +138,12 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-summary.bad { background: #ff8a80; }
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
 .fs-summary div { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+.fs-h2 { font-size: 1.3rem; font-weight: 800; margin: 1rem 0 .3rem; }
+.fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
+/* Выбор записи в истории — крупная плашка, как кнопки. */
+[data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 64px; font-size: 1.25rem; font-weight: 800;
+  border: 2px solid #fff; border-radius: 14px; }
+[data-baseweb="popover"] li { font-size: 1.2rem; min-height: 48px; }
 </style>
 """
 
@@ -275,26 +281,28 @@ def boxes_table(boxes) -> pd.DataFrame:
 
 # ---------------- Проверка ----------------
 def pick_photo() -> tuple[bytes, str] | None:
-    """Источник фото: камера или файл. Возвращает (байты картинки, имя) или None, пока фото нет."""
+    """Источник фото: камера или файл. Возвращает последнее выбранное фото (байты, имя) или None, пока фото нет.
+
+    Фото держим в session_state["photo"], а сам виджет сразу сбрасываем (новый key):
+    * файл — иначе Streamlit рисует в загрузчике карточку с именем файла и кнопку «+» (место занимают, пользу не несут);
+    * камера — видоискатель снова «живой», и следующий снимок — одно нажатие, как в приложении камеры
+      (без сброса пришлось бы сначала нажимать «Clear photo»).
+    Новое фото из любого источника заменяет предыдущее."""
     source = card_radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
                         label_visibility="collapsed")
+    round_ = st.session_state.get("photo_round", 0)
     if source == "Камера":
-        shot = st.camera_input("Сделайте снимок фруктов", label_visibility="collapsed")
-        if shot is None:
-            return None
-        data = shot.getvalue()
-        return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
-    # Выбранное фото держим в session_state, а загрузчик сразу сбрасываем (новый key). Иначе Streamlit 1.4x+ рисует
-    # в нём карточку с именем файла и кнопку «+»: место занимают, пользователю со слабым зрением ничего не дают.
-    # Остаётся одна большая кнопка; новое фото заменяет предыдущее.
-    round_ = st.session_state.get("upload_round", 0)
-    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"], key=f"upload_{round_}",
-                              label_visibility="collapsed")
-    if upload is not None:
-        st.session_state["uploaded_photo"] = (upload.getvalue(), upload.name)
-        st.session_state["upload_round"] = round_ + 1
+        got = st.camera_input("Сделайте снимок фруктов", key=f"camera_{round_}", label_visibility="collapsed")
+    else:
+        got = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"], key=f"upload_{round_}",
+                               label_visibility="collapsed")
+    if got is not None:
+        data = got.getvalue()
+        name = got.name if source == "Файл" else f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"
+        st.session_state["photo"] = (data, name)
+        st.session_state["photo_round"] = round_ + 1
         st.rerun()
-    return st.session_state.get("uploaded_photo")
+    return st.session_state.get("photo")
 
 
 def page_detect(db: HistoryDB) -> None:
@@ -364,36 +372,79 @@ def page_detect(db: HistoryDB) -> None:
 
 
 # ---------------- История ----------------
+RECORD_FORMS = ("запись", "записи", "записей")
+
+
+def scene_label(scene: dict) -> str:
+    """«№5 · 05.12 10:20 · 2 фрукта» — для выбора записи."""
+    when = scene["created_at"]  # ISO: 2026-12-05T10:20:31+03:00
+    total = scene["total"]
+    what = f"{total} {plural_form(total, NOUNS['fruit'][0])}" if total else "фруктов нет"
+    return f"№{scene['id']} · {when[8:10]}.{when[5:7]} {when[11:16]} · {what}"
+
+
+def _history_step(ids: list[int], delta: int) -> None:
+    """Кнопки «◀ Новее / Старее ▶»: сдвигают выбранную запись (список — новые сверху)."""
+    i = ids.index(st.session_state["hist_id"]) if st.session_state.get("hist_id") in ids else 0
+    st.session_state["hist_id"] = ids[max(0, min(len(ids) - 1, i + delta))]
+
+
+def history_downloads(scenes: list[dict], prefix: str, whole: bool) -> None:
+    if whole:
+        c1, c2, c3 = st.columns(3)
+        c1.download_button("JSON", to_json(scenes), f"{prefix}.json", "application/json", key=f"dl_{prefix}_json")
+        c2.download_button("CSV: количество", to_csv_summary(scenes), f"{prefix}_counts.csv", "text/csv",
+                           key=f"dl_{prefix}_counts")
+        c3.download_button("CSV: все рамки", to_csv_detections(scenes), f"{prefix}_boxes.csv", "text/csv",
+                           key=f"dl_{prefix}_boxes")
+    else:
+        c1, c2 = st.columns(2)
+        c1.download_button("JSON", to_json(scenes), f"{prefix}.json", "application/json", key=f"dl_{prefix}_json")
+        c2.download_button("CSV", to_csv_detections(scenes), f"{prefix}_boxes.csv", "text/csv",
+                           key=f"dl_{prefix}_boxes")
+
+
+def delete_block(db: HistoryDB, sid: int) -> None:
+    """Удаление в два шага: «Удалить запись» → «Да, удалить» / «Отмена»."""
+    if st.session_state.get("hist_confirm_delete") != sid:
+        if st.button("🗑 Удалить запись", key="hist_del"):
+            st.session_state["hist_confirm_delete"] = sid
+            st.rerun()
+        return
+    st.markdown(f"<div class='fs-tip'>Удалить запись №{sid}? Восстановить её будет нельзя.</div>",
+                unsafe_allow_html=True)
+    yes, no = st.columns(2)
+    if yes.button("Да, удалить", type="primary", key="hist_del_yes"):
+        db.delete_scene(sid)
+        st.session_state.pop("hist_confirm_delete", None)
+        st.rerun()  # выбор записи сам перейдёт на самую новую
+    if no.button("Отмена", key="hist_del_no"):
+        st.session_state.pop("hist_confirm_delete", None)
+        st.rerun()
+
+
 def page_history(db: HistoryDB) -> None:
-    st.markdown("## История сохранённых результатов")
-    scenes = db.list_scenes()
+    scenes = db.list_scenes()  # новые сверху; база SQLite — история переживает перезапуск приложения
+    n = len(scenes)
+    n_records = f"{n} {plural_form(n, RECORD_FORMS)}"
+    st.markdown(f"<div class='fs-h'>История{' · ' + n_records if n else ''}</div>", unsafe_allow_html=True)
     if not scenes:
-        st.info("История пуста. Сохраните результат в разделе «Проверка».")
+        st.markdown("<div class='fs-title'>Пока пусто</div><div class='fs-sub'>Сохраните результат в разделе «Проверка» — "
+                    "он останется здесь и после перезапуска приложения.</div>", unsafe_allow_html=True)
         return
 
-    st.dataframe(pd.DataFrame([
-        {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
-         **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
-        for s in scenes
-    ]), hide_index=True)
-
     by_id = {s["id"]: s for s in scenes}
-    label = lambda i: f"№{i} · {by_id[i]['created_at'][:16].replace('T', ' ')} · {by_id[i]['original_name']}"  # noqa: E731
+    ids = list(by_id)
+    if st.session_state.get("hist_id") not in by_id:  # первая загрузка или запись удалили
+        st.session_state["hist_id"] = ids[0]
+    current = st.session_state["hist_id"]
+    newer, pick, older = st.columns([1, 3, 1], vertical_alignment="center")
+    newer.button("◀ Новее", key="hist_newer", on_click=_history_step, args=(ids, -1), disabled=current == ids[0])
+    with pick:
+        sid = st.selectbox("Запись", ids, key="hist_id", format_func=lambda i: scene_label(by_id[i]),
+                           label_visibility="collapsed")
+    older.button("Старее ▶", key="hist_older", on_click=_history_step, args=(ids, 1), disabled=current == ids[-1])
 
-    st.markdown("### Экспорт")
-    select_all = st.checkbox("Выбрать всю историю")
-    chosen = list(by_id) if select_all else st.multiselect("Записи для выгрузки", list(by_id), format_func=label)
-    if chosen:
-        selected = [by_id[i] for i in chosen]
-        c1, c2, c3 = st.columns(3)
-        c1.download_button("JSON (всё)", to_json(selected), "fruitscan_export.json", "application/json")
-        c2.download_button("CSV: количество по сценам", to_csv_summary(selected), "fruitscan_counts.csv", "text/csv")
-        c3.download_button("CSV: все рамки", to_csv_detections(selected), "fruitscan_boxes.csv", "text/csv")
-    else:
-        st.caption("Выберите записи, чтобы выгрузить их в CSV или JSON.")
-
-    st.markdown("### Просмотр сцены")
-    sid = st.selectbox("Сцена", list(by_id), format_func=label)
     scene = by_id[sid]
     path = db.image_path(scene)
     left, right = st.columns([3, 2], gap="large")
@@ -402,8 +453,9 @@ def page_history(db: HistoryDB) -> None:
             st.image(draw_boxes(open_image(path), scene["boxes"]))
         else:
             st.error(f"Файл изображения не найден: {path}")
-        counts_line(scene["counts"])
-        st.caption(f"Модель: {scene['model_name']} · порог: {scene['conf_threshold']}")
+        when = scene["created_at"]
+        st.caption(f"Сохранено {when[8:10]}.{when[5:7]}.{when[:4]} {when[11:16]} · модель: {scene['model_name']} · "
+                   f"порог: {scene['conf_threshold']}")
     with right:
         if scene["meta"].get("detector_mode", "trained") != "trained":
             st.warning("Этот результат получен не обученной моделью, а стандартной или демо-заглушкой.")
@@ -415,14 +467,23 @@ def page_history(db: HistoryDB) -> None:
                         f"{body}</div>", unsafe_allow_html=True)
         speak_button(text, "history", f"history:{sid}")
         if scene["note"]:
-            st.write(f"Заметка: {scene['note']}")
+            st.markdown(f"<div class='fs-note'>Заметка: {esc(scene['note'])}</div>", unsafe_allow_html=True)
+        st.markdown("<div class='fs-h2'>Выгрузить эту запись</div>", unsafe_allow_html=True)
+        history_downloads([scene], f"fruitscan_{sid}", whole=False)
         if scene["boxes"]:
             with st.expander("Все рамки: класс, уверенность, координаты"):
                 st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
-        if st.checkbox("Удалить эту запись"):
-            if st.button("Подтвердить удаление"):
-                db.delete_scene(sid)
-                st.rerun()
+        counts_line(scene["counts"])
+        delete_block(db, sid)
+
+    st.markdown(f"<div class='fs-h2'>Выгрузить всю историю ({n_records})</div>", unsafe_allow_html=True)
+    history_downloads(scenes, "fruitscan_history", whole=True)
+    with st.expander("Таблица всех записей"):
+        st.dataframe(pd.DataFrame([
+            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
+             **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
+            for s in scenes
+        ]), hide_index=True)
 
 
 # ---------------- Настройки ----------------
