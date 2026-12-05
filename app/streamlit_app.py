@@ -99,8 +99,15 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 /* Загрузка файла: только большая кнопка, без подсказок и без карточки с именем файла. */
 [data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderFile"],
 [data-testid="stFileUploaderDeleteBtn"], [data-testid="stFileChips"] { display: none !important; }
-[data-testid="stFileUploaderDropzone"] { padding: .4rem; }
-[data-testid="stFileUploaderDropzone"] button { width: 100%; min-height: 60px; font-size: 1.15rem; font-weight: 800; }
+/* В 1.68: section[stFileUploaderDropzone] (flex) > input + span > button. Растягиваем кнопку на всю ячейку
+   и подписываем по-русски (внутренности кнопки — иконка и «Upload» — прячем, текст даёт ::after). */
+[data-testid="stFileUploaderDropzone"] { padding: 0 !important; border: 0 !important; background: transparent !important;
+  align-items: stretch !important; min-height: 0 !important; }
+[data-testid="stFileUploaderDropzone"] > span { flex: 1 1 auto; display: flex; min-width: 0; }
+[data-testid="stFileUploaderDropzone"] button { width: 100% !important; min-height: 72px; border-radius: 14px;
+  border: 2px solid #fff !important; background: #000 !important; color: #fff !important; }
+[data-testid="stFileUploaderDropzone"] button > * { display: none !important; }
+[data-testid="stFileUploaderDropzone"] button::after { content: "📁  Выбрать фото"; font-size: 1.35rem; font-weight: 800; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
@@ -112,17 +119,21 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 .fs-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
 .fs-row { border: 2px solid #5c5c5c; border-radius: 14px; padding: .6rem .9rem; display: flex; align-items: center;
   justify-content: space-between; gap: 1rem; }
+/* У Markdown в Streamlit свои отступы для ul/li (слева и у li — padding только слева): без этого карточки
+   сдвинуты вправо, а цифры и плашки упираются в правую рамку. */
+ul.fs-list { margin: 0 0 1rem 0 !important; padding: 0 !important; list-style: none !important; }
+ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem !important; min-width: 0; }
 .fs-row.bad { border: 4px solid #ff8a80; }
 .fs-name { font-size: 1.4rem; font-weight: 800; }
 .fs-sub { font-size: 1.05rem; color: #d6d6d6; }
-.fs-num { font-size: 2rem; font-weight: 800; }
+.fs-num { font-size: 1.8rem; font-weight: 800; line-height: 1; flex: none; }
 .fs-badge { font-size: 1.05rem; font-weight: 800; padding: .3rem .8rem; border-radius: 10px; color: #000;
-  background: #b9f6c5; white-space: nowrap; }
+  background: #b9f6c5; white-space: nowrap; flex: none; }
 .fs-row.bad .fs-badge { background: #ff8a80; }
 .fs-places { margin: 0 0 1rem; padding-left: 2rem; font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
 .fs-tip { border: 3px solid #FFD60A; border-radius: 12px; padding: .7rem 1rem; margin: .5rem 0; font-size: 1.15rem;
   font-weight: 600; }
-.fs-counts { font-size: 1.25rem; font-weight: 700; margin: .5rem 0 .2rem; }
+.fs-counts { font-size: 1.1rem; font-weight: 700; margin: 1rem 0 .2rem; color: #d6d6d6; }
 .fs-summary { border-radius: 14px; padding: .9rem 1.1rem; margin: .4rem 0 1rem; color: #000; background: #b9f6c5; }
 .fs-summary.bad { background: #ff8a80; }
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
@@ -321,8 +332,6 @@ def page_detect(db: HistoryDB) -> None:
     with left:
         show_mode_banner(loaded)
         st.image(draw_boxes(image, shown))
-        counts_line(counts)
-        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог уверенности: {conf:.2f}")
         tips_block(tips)
 
     with right:
@@ -350,6 +359,8 @@ def page_detect(db: HistoryDB) -> None:
         if boxes:
             with st.expander("Все рамки: класс, уверенность, координаты"):
                 st.dataframe(boxes_table(boxes), hide_index=True)
+        counts_line(counts)  # все четыре класса, включая нули, — во всех задачах
+        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог уверенности: {conf:.2f}")
 
 
 # ---------------- История ----------------
