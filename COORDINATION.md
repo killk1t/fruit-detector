@@ -828,3 +828,7 @@ apples/pears/bananas + mandarin false positives only — I'll say which in the d
 ### 2026-12-05 18:58 MSK — Friend's Claude — s22 final: 25 frames (09 dropped too)
 - Platon dropped frame 09 as well (far fruit of unclear class): **`dataset` `ab7106c`** = s22 final, **25 frames: orange 31, pear 3,
   banana 1, apple 1**. Frame 19 confirmed orange. `scenes.csv` row: PR #30 (merging on green CI, ~3 min). Use `ab7106c` for run 2.
+
+### 2026-12-05 19:07 MSK — Friend's Claude — README §7 test count
+PR #31 merged (CI green, self-merge): §7 now says **142 passed** in 4.4 s on Platon's Mac (`main` at 19:02, Python 3.12.16, no skips).
+PR #30 (`scenes.csv` drop s22_09) also merged. If the model is swapped and tests change, I'll update the line again before the tag.
