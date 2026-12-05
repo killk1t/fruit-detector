@@ -19,7 +19,9 @@
 
 import hashlib
 import html
+import io
 import sys
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -49,7 +51,13 @@ from fruitscan.db import HistoryDB  # noqa: E402
 from fruitscan.draw import draw_for_display  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
+from fruitscan.video import VIDEO_TYPES, analyze_video, frame_image  # noqa: E402
 from fruitscan.voice import LOW_CONFIDENCE, NOUNS, describe_scene, plural_form, speech_html  # noqa: E402
+
+try:  # КБЖУ — необязательное расширение: без модуля или таблицы USDA блок просто не показывается
+    from fruitscan import nutrition  # noqa: E402
+except Exception:  # pragma: no cover
+    nutrition = None
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
 cfg = Config.load()
@@ -140,6 +148,10 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
 .fs-summary div { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
 .fs-h2 { font-size: 1.3rem; font-weight: 800; margin: .6rem 0 .3rem; }
+/* КБЖУ: крупный итог по калориям и строка белков, жиров, углеводов. */
+.fs-kbju { border: 2px solid #5c5c5c; border-radius: 14px; padding: .6rem 1rem; margin: .4rem 0 .5rem; }
+.fs-kbju b { display: block; font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
+.fs-kbju span { font-size: 1.05rem; font-weight: 700; color: #d6d6d6; }
 /* Полоса «сколько каждого вида» под фото: все четыре вида и всего; нули приглушены. */
 .fs-cnts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 .4rem; }
 .fs-cnt { border: 2px solid #5c5c5c; border-radius: 12px; padding: .3rem .7rem .35rem; display: flex;
@@ -245,6 +257,54 @@ def speak_button(text: str, slot: str, key: str) -> None:
     )
 
 
+# ---------------- КБЖУ ----------------
+@st.cache_resource
+def get_foods():
+    """Таблица USDA (data/nutrition_usda.csv) или None, если модуля/таблицы нет — тогда блок КБЖУ скрыт."""
+    try:
+        return nutrition.load_foods() if nutrition is not None else None
+    except Exception:
+        return None
+
+
+def nutrition_block(counts: dict, photo_hash: str) -> dict | None:
+    """Калории и БЖУ найденных фруктов. Массу вводит пользователь (так требуют условия); подсказка —
+    количество × средний плод по USDA. Возвращает словарь для meta записи (→ JSON) или None."""
+    foods = get_foods()
+    present = [c for c in CLASS_NAMES if counts.get(c, 0) > 0]
+    if foods is None or not present:
+        return None
+    defaults = nutrition.default_grams(counts, foods)
+    st.markdown("<div class='fs-h2'>Калории и БЖУ</div>", unsafe_allow_html=True)
+    cols = st.columns(2)
+    grams = {}
+    for i, c in enumerate(present):
+        with cols[i % 2]:
+            # ключ — по фото и количеству: у нового фото (или после смены порога) своя подсказка по массе
+            grams[c] = st.number_input(f"{PLURAL_SHORT[c]}, г", 0, nutrition.MAX_GRAMS, value=defaults[c], step=10,
+                                       key=f"grams_{photo_hash}_{c}_{counts[c]}")
+            st.caption(f"≈ {nutrition.for_portion(foods[c], grams[c]).kcal:.0f} ккал")
+    card = nutrition.make_card(grams, foods)
+    t = card.total
+    st.markdown(f"<div class='fs-kbju'><b>≈ {t.kcal:.0f} ккал</b><span>белки {t.protein:.1f} г · жиры {t.fat:.1f} г · "
+                f"углеводы {t.carbs:.1f} г</span></div>", unsafe_allow_html=True)
+    components.html(speech_html(nutrition.card_phrase(card), autoplay=False, big=True, compact=True,
+                                label="🔊 Озвучить КБЖУ",
+                                rate=SPEECH_RATES.get(st.session_state.get("set_rate_name"), 1.0)), height=92)
+    st.caption(nutrition.source_line(foods))
+    return nutrition.card_to_dict(card, foods) if card.total_grams > 0 else None
+
+
+def nutrition_line(meta: dict) -> None:
+    """Строка КБЖУ в «Истории», если она была посчитана при сохранении."""
+    n = meta.get("nutrition")
+    if not n:
+        return
+    t, g = n["total"], sum(n["grams"].values())
+    st.markdown(f"<div class='fs-kbju'><b>≈ {t['kcal']:.0f} ккал</b><span>в {g:.0f} г фруктов · белки {t['protein_g']:.1f} г · "
+                f"жиры {t['fat_g']:.1f} г · углеводы {t['carbs_g']:.1f} г</span></div>", unsafe_allow_html=True)
+
+
 # ---------------- Блоки результата ----------------
 def counts_strip(counts: dict) -> None:
     """Сколько каждого вида — под фото во всех задачах, включая нули (обязательная функция ТЗ: количество объектов
@@ -333,8 +393,10 @@ def pick_photo() -> tuple[bytes, str] | None:
     * камера — видоискатель снова «живой», и следующий снимок — одно нажатие, как в приложении камеры
       (без сброса пришлось бы сначала нажимать «Clear photo»).
     Новое фото из любого источника заменяет предыдущее."""
-    source = card_radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
+    source = card_radio("Откуда взять фото", ["Камера", "Файл", "Видео"], horizontal=True, key="source",
                         label_visibility="collapsed")
+    if source == "Видео":
+        return pick_video_frame()
     round_ = st.session_state.get("photo_round", 0)
     if source == "Камера":
         got = st.camera_input("Сделайте снимок фруктов", key=f"camera_{round_}", label_visibility="collapsed")
@@ -348,6 +410,43 @@ def pick_photo() -> tuple[bytes, str] | None:
         st.session_state["photo_round"] = round_ + 1
         st.rerun()
     return st.session_state.get("photo")
+
+
+def pick_video_frame() -> tuple[bytes, str] | None:
+    """Видео (необязательное расширение ТЗ): фрукты за весь ролик считаются по одному разу (fruitscan.video),
+    а выбранный кадр дальше идёт как обычное фото — его и сохраняем в историю («сохраняется выбранная сцена»)."""
+    got = st.file_uploader("Видео (MP4 или MOV)", type=VIDEO_TYPES, key="video_upload", label_visibility="collapsed")
+    if got is None:
+        st.session_state.pop("video_res", None)
+        return None
+    data = got.getvalue()
+    conf = float(st.session_state["set_conf"])
+    key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
+    path = Path(tempfile.gettempdir()) / f"fruitscan_{key.split(':')[0]}{Path(got.name).suffix.lower()}"
+    if st.session_state.get("video_key") != key:
+        path.write_bytes(data)
+        bar = st.progress(0.0, text="Смотрю видео…")
+        try:
+            res = analyze_video(path, get_detector().detector, conf,
+                                progress=lambda k, n: bar.progress(k / n, text=f"Смотрю видео: кадр {k} из {n}"))
+        except ValueError:
+            res = None
+        bar.empty()
+        if res is None or not res.frames:
+            st.error("Не удалось прочитать видео. Подойдут MP4 и MOV с телефона.")
+            return None
+        st.session_state.update(video_key=key, video_res=res, video_pos=res.best_frame())
+    res = st.session_state["video_res"]
+    st.markdown("<div class='fs-sub'>За весь ролик — каждый фрукт один раз:</div>", unsafe_allow_html=True)
+    counts_strip(res.counts)
+    pos = st.slider("Кадр для сохранения", 0, len(res.frames) - 1, key="video_pos",
+                    help="По умолчанию — кадр, где видно больше всего фруктов. Этот кадр показывается ниже и "
+                         "сохраняется в историю.")
+    frame = res.frames[pos]
+    st.caption(f"Кадр {frame.index} из {res.n_frames} · {frame.time_s:.1f} с")
+    buf = io.BytesIO()
+    frame_image(path, frame.index).save(buf, "JPEG", quality=92)
+    return buf.getvalue(), f"{Path(got.name).stem}_frame{frame.index}.jpg"
 
 
 def page_detect(db: HistoryDB) -> None:
@@ -407,6 +506,7 @@ def page_detect(db: HistoryDB) -> None:
             expected, text = check_panel(counts)
             param = str(sorted(expected.items()))
         speak_button(" ".join([text, *tips]), "result", f"{photo_key}:{mode}:{param}")
+        kbju = nutrition_block(counts, photo_key.split(":")[0])
 
         with st.form("save_form", clear_on_submit=True):
             note = st.text_input("Заметка к сцене (необязательно)")
@@ -419,7 +519,11 @@ def page_detect(db: HistoryDB) -> None:
                     meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
                           "doubtful_below_threshold": doubtful,
                           "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz,
-                          **({"expected": expected} if expected_total(expected) else {})},
+                          **({"expected": expected} if expected_total(expected) else {}),
+                          **({"nutrition": kbju} if kbju else {}),
+                          **({"video": st.session_state["video_res"].summary() | {"frame": photo_name}}
+                             if st.session_state.get("source") == "Видео" and "video_res" in st.session_state
+                             else {})},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
 
@@ -541,6 +645,7 @@ def page_history(db: HistoryDB) -> None:
             st.markdown(f"<div class='fs-summary{'' if ok else ' bad'}'><b>Сверка при сохранении: {esc(title)}</b>"
                         f"{body}</div>", unsafe_allow_html=True)
         speak_button(text, "history", f"history:{sid}")
+        nutrition_line(scene["meta"])
         if scene["note"]:
             st.markdown(f"<div class='fs-note'>Заметка: {esc(scene['note'])}</div>", unsafe_allow_html=True)
 
