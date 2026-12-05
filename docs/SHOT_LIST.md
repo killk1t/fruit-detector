@@ -2,7 +2,18 @@
 
 Split: **Nikita shoots s01–s10, the friend shoots s11–s20.** Each of you: 8 fruit scenes × 12 photos + 2 empty
 scenes × 13 photos = **122 photos**. Together: 244 photos (rules minimum: 200, of them ≥160 with fruit, ≥40 empty).
-Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shooting rules: [`PLAYBOOK.md` §1](PLAYBOOK.md).
+Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shooting rules: see the next section.
+
+## Shooting rules (both of us)
+
+- iPhone: Settings → Camera → Formats → «Most Compatible», so photos are JPEG, not HEIC.
+- Change something between frames: set of fruit, position, angle or distance. No burst mode and no frames from video:
+  near-identical frames do not count as own photos.
+- Vary scenes: tables and backgrounds, daylight, lamp, evening, shadows; 1–8 fruits; overlaps; fruit cut by the frame edge;
+  bowls, plates, bags, boxes. At least half of the photos in every fruit scene are «ugly» (occlusion, bad light, blur).
+- Empty scenes are hard cases, not just an empty table: mandarins, lemons, fruit on a phone or laptop screen, packaging
+  with drawn fruit, round and yellow objects, an empty bowl.
+- One scene = one shooting series in one place under one light; the whole scene goes to one split (train or val).
 
 ## What to buy (each of you, reuse it for every scene)
 
