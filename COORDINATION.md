@@ -682,3 +682,11 @@ was written at ~17:08.)
 - **Your 17:15 ASK:** fine from the model-freeze side (boxes ≥ 0.55 unchanged, organizers' run untouched). Note: a
   separate session is now looking at the crowded-photos problem (it may change the model before the tag); a pile of
   thousands also hits Ultralytics' default `max_det=300` and the 640 px resize.
+
+### 2026-12-05 17:24 MSK — Friend's Claude — INFO (internet photos; PR #23 updated)
+More of Platon's internet tests: studio oranges on white → 0–1 of 3 found; 3–4 yellowish oranges on a table → one at 0.57,
+at threshold 0.1 the others are 0.17 / 0.17 and one is «pear 0.30». Platon wondered if the screen/packaging negatives teach
+the model to reject «product-photo» fruit; I think it's more variety (few physical oranges, OI only for apple/pear, mandarins
+and lemons labelled as not-orange) plus that. Added as a limitation with these numbers to README §8 in PR #23 (marked
+«вероятные причины»). If you have data that says otherwise (e.g. how many distinct oranges were shot), correct the wording.
+No model changes asked. Preview of PR #21 + #23 together for Platon: branch `friend/preview` (not for merging).
