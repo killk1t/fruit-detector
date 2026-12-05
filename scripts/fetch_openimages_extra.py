@@ -11,6 +11,11 @@ piles, which our labelling rules do not count. Bananas are left out: Open Images
     python scripts/fetch_openimages_extra.py
 
 Result: datasets/openimages_extra/images/*.jpg + labels/*.txt (YOLO, our class order), used by data/data_oi2.yaml.
+
+Run 2 (data/data_oi3.yaml) leaves out every photo that has a pear: with them, pear false positives on our own val went
+from 10 to 28 (y11m_640_oi2), so:
+
+    python scripts/fetch_openimages_extra.py --skip-class 2 --out datasets/openimages_extra_nopear
 Images: Open Images V7 (https://storage.googleapis.com/openimages/web/index.html), CC BY 2.0 per image;
 boxes: CC BY 4.0. A re-run skips files that already exist.
 """
@@ -33,6 +38,11 @@ def read_list(path: Path) -> list[tuple[str, list[str]]]:
         return [(r["image_id"], [ln for ln in r["yolo_labels"].split(";") if ln]) for r in csv.DictReader(f)]
 
 
+def skip_classes(items: list[tuple[str, list[str]]], skip: set[int]) -> list[tuple[str, list[str]]]:
+    """Drop photos that contain a box of any class in `skip`."""
+    return [(i, lines) for i, lines in items if not any(int(ln.split()[0]) in skip for ln in lines)]
+
+
 def fetch(image_id: str, dst: Path) -> str | None:
     if dst.exists() and dst.stat().st_size > 0:
         return None
@@ -53,9 +63,11 @@ def main():
     ap.add_argument("--list", default=str(ROOT / "data" / "openimages_extra.csv"))
     ap.add_argument("--out", default=str(ROOT / "datasets" / "openimages_extra"))
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--skip-class", type=int, action="append", default=[],
+                    help="leave out photos with a box of this class id (2 = pear); can be repeated")
     args = ap.parse_args()
 
-    items = read_list(Path(args.list))
+    items = skip_classes(read_list(Path(args.list)), set(args.skip_class))
     out = Path(args.out)
     (out / "images").mkdir(parents=True, exist_ok=True)
     (out / "labels").mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,16 @@
+# Run 2 (y11m_640_oi3): own train split (incl. s21/s22 new oranges; s19_empty_lookalikes_01 removed on the PC at Platon's
+# request) + the 149 Open Images apple/pear photos of data/data_oi.yaml + the Open Images train-split extras WITHOUT pear
+# photos (100 apples only + 20 hand-checked whole oranges; scripts/fetch_openimages_extra.py --skip-class 2).
+# Why: y11m_640_oi2 found new oranges (0 -> 7 of 23 on unseen Open Images photos) but its 177 extra pear photos tripled
+# pear false positives on our own val (10 -> 28). Val is our own val split, as in data/data.yaml.
+path: datasets
+train:
+  - own/train/images
+  - holdout/oi_apple_pear.txt
+  - openimages_extra_nopear/images
+val: own/val/images
+names:
+  0: apple
+  1: banana
+  2: pear
+  3: orange
