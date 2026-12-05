@@ -4,6 +4,7 @@ model:
   imgsz: 640
   conf_threshold: 0.25   # ЗАМЕНИТЬ на порог, выбранный на своей val: scripts/evaluate.py --sweep --write-config
   iou_nms: 0.6
+  tta: false             # test-time augmentation (flips + scales): slower, decided on own val only
   fallback_weights: yolo11n.pt   # только для приложения, пока нет weights/best.pt; пусто = офлайн-заглушка
   device: auto           # auto | cpu | mps | 0 (первая CUDA-видеокарта)
 storage:

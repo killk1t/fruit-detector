@@ -14,15 +14,15 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
 | Scene | Photos | Where / light | What to vary |
 |---|---|---|---|
 | s01_kitchen_table_ceiling | 12 | kitchen table, ceiling light | all 4 fruits, from 1 up to 8 per photo; top-down and 45° |
-| s02_bowl_warm_lamp | 12 | fruit bowl or vase, warm lamp | piles, overlaps, banana bunch |
-| s03_cutting_board_close | 12 | cutting board, close-up | 1–3 big fruits, some cut off by the frame edge |
-| s04_dark_cloth_dim | 12 | dark cloth, one dim lamp far away | low light, strong shadows |
-| s05_shopping_bag | 12 | plastic and paper bags, a box | fruit partly inside the bag |
-| s06_hands | 12 | fruit in your hands | different distances and backgrounds |
-| s07_fridge_shelf | 12 | fridge or cupboard shelf | lots of other food around |
-| s08_pear_vs_apple | 12 | plain table, cold light | green pears next to green apples, yellow pears next to bananas |
-| s09_empty_lookalikes | 13 | table, bowl | **no target fruit**: mandarins, lemons, limes, tomatoes, peaches |
-| s10_empty_screens_packaging | 13 | desk, kitchen | **no target fruit**: fruit photos on a phone/laptop screen, packaging with fruit pictures, empty bowl, balls |
+| s02_wire_bowl_ceiling | 16 | wire fruit bowl, ceiling light (shot) | piles, overlaps, wires covering fruit, banana bunch |
+| s03_cutting_board_warm_lamp | 16 | cutting board, warm lamp (shot) | close-ups, cut-offs, finger over the lens, kiwi/mandarin distractors |
+| s04_dark_sofa_table | 19 | dark sofa table, low light (shot) | low light, noise, far shots, mandarin distractors |
+| s05_kitchen_bag_jug | 13 | kitchen counter, plastic bags, water jug, pots | fruit inside bags and behind the jug; mandarin distractor |
+| s06_hands | 12 | fruit in your hands | walls, floor tiles, fridge; mandarin decoy in hand; one fruit cut off at the edge |
+| s07_fridge_shelf | 13 | fridge shelves and drawer | lots of other food around; potatoes next to pears; mandarin decoy |
+| s08_pear_vs_apple | 12 | white table, textbook cover | green and brown pears next to green apples and bananas; overripe bananas; finger over the lens once |
+| s09_empty_lookalikes | 14 | white table, stone counter | **no target fruit**: kiwis, mandarins, persimmons, plates with drawings, blue glass, gummy pack; finger over the lens once |
+| s10_empty_screens_packaging | 16 | desk, kitchen, Christmas tree | **no target fruit**: fruit pictures on a laptop screen (juice packs, a box of apples), fruit prints on packaging, red and gold Christmas baubles, kiwis, plates, plastic bags |
 
 ## Friend: s11–s20
 
@@ -47,6 +47,32 @@ Machine-readable version: [`data/shot_list.csv`](../data/shot_list.csv). Shootin
   lets the split put whole scenes into validation and still reach ≥15 of each fruit there.
 - Mix portrait and landscape. Let some fruit be cut off by the frame edge and some hidden behind others.
 - Mandarins and lemons may appear in fruit scenes too, as distractors (they are simply not labelled).
+
+## Make half of every scene "ugly" (organizers' warning)
+
+The organizers said their test set has many "ugly" photos: fruit partly covered, bad light, clutter. So **at least 6 of
+the 12 photos in every fruit scene must be ugly**, the other 6 normal:
+
+- **Covered:** fruit behind a mug, bottle, bag, a hand or other fruit; only a half or a third visible.
+- **Bad light:** one weak lamp far away; a lamp shining into the camera from behind the fruit (backlight); a hard shadow
+  across the fruit; flash on up close (glare); warm and cold lamps mixed.
+- **Messy:** cluttered table, fruit among dishes, cables, packaging; a mandarin or persimmon right next to an orange.
+- **Imperfect camera:** slight shake-blur in 1–2 photos, tilted horizon, fruit cut off by the frame edge, fruit far and small.
+
+Limit: when labelling you must still be able to tell what each fruit is. Training adds more of this synthetically
+(`scripts/train.py --aug hard`, the default).
+
+## If you have only a few pears or oranges
+
+Nikita has 2 pears and 2 oranges. That is enough: the rules count boxes per photo, so put **both pears and at least one
+orange in 8 of the 12 photos of every fruit scene** (standing, lying, turned, half hidden, near and far). Pears are the
+class COCO doesn't know, so they need the most examples. Mandarins, kiwis and persimmons can sit in fruit scenes as
+distractors (they are not labelled) and are the main objects of the empty scenes; a persimmon is a great "not an orange".
+
+## Fast way to keep scenes apart on the phone
+
+Before each scene, photograph a sheet of paper with the scene number written big ("s01"). When you copy the photos to the
+PC, cut the camera roll at those sheets into scene folders and **delete the sheet photos**.
 
 ## Saving the photos
 

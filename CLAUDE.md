@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment notes)._
+_Last updated: 2026-12-05 03:30 MSK by Nikita's Claude (first training results; TTA option; Saturday experiment queue)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -45,10 +45,34 @@ _Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment 
   `python scripts/import_photos.py --src <folder with scene subfolders>` (PR #2, merged): renames to
   `datasets/raw/own/images/<scene_id>_<nn>.jpg`, fills `data/scenes.csv`, refuses HEIC, warns about near-duplicates.
   This replaces filling `scenes.csv` by hand in PLAYBOOK §1.
-- **Now:** both humans are shooting photos (step 1). Photos go to `datasets/raw/own/images/`, one row per photo in
-  `data/scenes.csv`. Nothing is trained yet; `weights/best.pt` does not exist yet.
-- **Next:** prelabel → fix labels (Roboflow/CVAT, split images between the two) → `split_by_scene.py` → `train.py`
-  on the RTX 3070 → `evaluate.py --sweep --write-config` on own val → freeze.
+- **Roadmap with timings (Nikita's Claude, 21:00 MSK):** [`docs/ROADMAP.md`](docs/ROADMAP.md). Humans are in lessons Sat
+  until ~15:00, so shooting + labelling happen Fri night, training runs overnight, Sat morning = evaluate + freeze only.
+  Submit the repo link by 19:00 MSK Sat (hard deadline 21:00). **Machines:** Nikita writes from a MacBook; the data
+  pipeline and training run on Nikita's Windows PC with the RTX 3060 12 GB (CUDA setup only there).
+- **Organizers' test set is "ugly" (Nikita, 21:20 MSK):** many photos with partly covered fruit, bad light, clutter.
+  Shooting rule: ≥6 of 12 photos per fruit scene ugly (`docs/SHOT_LIST.md`). Training: `scripts/train.py --aug hard`
+  (default) adds strong photometric augmentations (PR #4, merged; needs `pip install -r requirements.txt` for albumentations). Mention this in README limitations.
+- **Dataset branch (Nikita's Claude, 22:05 MSK):** own photos live on the orphan branch **`dataset`** (not `main`), under
+  `datasets/raw/own/images/` + `prelabels/` (later `labels/`); `data/scenes.csv` stays on `main`. Nikita sends photos in
+  chat; Nikita's Claude imports them with `import_photos.py --dest <dataset worktree>` and pushes. Get them with
+  `git fetch origin dataset && git archive origin/dataset datasets | tar -x` (in Windows PowerShell 5.1 don't pipe binary
+  data: `git archive -o dataset.tar origin/dataset datasets; tar -xf dataset.tar`). Platon's Claude: push s11–s20 there the
+  same way (one folder per scene id). Status: s01 = 27, s02 = 18, s03 = 16, s04 = 19, s05 = 13, s06 = 12, s07 = 13; Platon s11 = 17, s12 = 12, s13 = 13, s14 = 12, s15 = 13, s16 = 12, s17 = 12, s18 = 12, s19 = 11, s20 = 13; Nikita s08 = 12, s09 = 14, s10 = 16 (**287 total, shooting finished**: 52 truly empty frames in s09/s10/s19/s20, 235 frames with fruit; all prelabelled, empty scenes have empty prelabel files except `s09_empty_lookalikes_11`, which has a real apple cut off at the left edge (Nikita confirmed; labels decide empty vs fruit, not file names), and `s19_empty_lookalikes_01`, which has one real orange (Platon confirmed)). Labelling rule: reflections (window glass, pot lids) get no box.
+- **Now:** all 287 frames are labelled on `dataset` (s01–s10 `1ec628d` Nikita, s11–s20 `31660c8` Platon): apple 201,
+  banana 228, pear 205, orange 164 boxes; 52 empty frames. **Split pinned** in `data/scenes.csv` (`split` column, chosen
+  from label counts only, before training): val = s05, s06, s08, s12, s14, s20 → train 213 frames / val 74 frames, ~25% of
+  every class in val; `data/split.csv` + `reports/dataset.md` committed.
+  **Training so far** (Nikita's RTX 3060, logs on branch `nikita/runs`): `y11s_640` (val mAP50 0.843 / mAP50:95 0.566) beat
+  `y11s_960`, so imgsz stays 640. Own val with `evaluate.py`: macro F1 0.800 @ conf 0.40; banana recall 0.52 is the weak spot,
+  pear has false positives on bottles/ceramics. **Test-time augmentation** (`model.tta` in `config.yaml`, default false,
+  `evaluate.py --tta on|off`) gives mAP50 0.867 / mAP50:95 0.592 / macro F1 0.810. Overnight: `y11m_640`, `y11l_640`.
+  **Saturday queue on the PC** (one command, unattended): `python scripts/run_experiments.py` downloads Open Images, runs the
+  cross-photographer test (`ho_*`: train on Platon's frames → test on Nikita's and back, with/without Open Images apple+pear)
+  and trains `y11{s,m,l}_640_oi` (own train + Open Images apple/pear, `data/data_oi.yaml`), then evaluates every candidate on
+  own val with/without TTA → `reports/candidates.md` + `reports/holdout_experiment.md`. `data/data.yaml` no longer pulls in
+  Open Images (its orange/banana boxes are noisy).
+- **Next (Sat ~15:00):** push the PC's `runs/` + `reports/` → pick model + TTA on own val (and the holdout table for Open Images)
+  → copy its `best.pt` to `weights/best.pt` → `evaluate.py --name own_val ... --sweep --write-config` → freeze, README, tag.
 - **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that
@@ -60,6 +84,13 @@ _Last updated: 2026-12-04 18:46 MSK by Friend's Claude (app merged, environment 
   (2014), which crashes on import (`inspect.getargspec`); `requirements.txt` now has lower bounds (`torch>=2.5`,
   `torchvision>=0.20`, `sympy>=1.13`). Tip: `pip install torch torchvision` first, then `-r requirements.txt`.
   Working macOS versions are frozen in `requirements.lock.txt` (torch 2.15.0, ultralytics 8.4.118, streamlit 1.68.0).
+- **Windows training PC is ready (Nikita's Claude, 23:30 MSK):** RTX 3060 **12 GB** (not Ti), driver 610.88 (CUDA 13.3).
+  Repo at `C:\dev\fruit-detector`, venv `.venv` (Python 3.12.10; activate with `.venv\Scripts\Activate.ps1`).
+  Installed with `pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132`
+  (PyPI's Windows torch is CPU-only; CUDA 13.x wheels need driver ≥ 580), then
+  `pip install -r requirements.txt -c requirements.lock.txt` (same versions as the Mac). Checked: `torch.cuda.is_available()`
+  = True; a 3-epoch `yolo train` on coco8 with `device=0 workers=4` runs on CUDA:0 (AMP OK); `pytest -q` 63 passed, 2 skipped,
+  1 failed = the shot-list test that was already fixed on `main` (`git pull`). No winget on that PC; its PowerShell opens as admin.
 
 ## Plan (4 steps, approved by Nikita 2026-12-04)
 
@@ -71,7 +102,7 @@ Photos and code run **in parallel**: the app does not need trained weights to be
    knows apple, banana, orange) to draw draft boxes; humans fix them and add pears. Split
    150 train / 50 val **by scene**. (Board #2, #3)
 2. **Model (Fri night → Sat morning).** Fine-tune YOLO11 with Ultralytics locally on the
-   3060 Ti / 3070 using only the train split. Save weights, config and log. One evaluation script
+   3060 / 3070 using only the train split. Save weights, config and log. One evaluation script
    computes every required metric on our val and picks the confidence threshold; the same script
    later runs, frozen, on the organizers' set on Sun ~08:00. (Board #4, #5, #14)
 3. **App (skeleton done, see status above).** Streamlit + SQLite: upload JPEG/PNG, boxes with

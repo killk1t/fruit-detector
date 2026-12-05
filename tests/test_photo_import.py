@@ -134,7 +134,8 @@ def test_merge_scene_rows_drops_missing_files():
 
 
 def test_shot_list_design_can_be_split_by_scene():
-    """docs/SHOT_LIST.md: 16 fruit scenes x 12 photos (no empty frames) + 4 empty scenes x 13 photos.
+    """docs/SHOT_LIST.md: 16 fruit scenes (>= 12 photos, no empty frames) + 4 empty scenes (>= 13 photos).
+    Rows are updated to the real counts as scenes are shot, so only the planned minimum (244) is fixed.
     With every fruit in >= 6 photos per scene, a split meeting the rules' minimums must exist."""
     from fruitscan.classes import CLASS_NAMES
     from fruitscan.dataset import REQ_TRAIN, REQ_VAL, Stats, check, split_scenes
@@ -145,8 +146,11 @@ def test_shot_list_design_can_be_split_by_scene():
         return s
 
     shots = read_rows(ROOT / "data" / "shot_list.csv")
-    assert len(shots) == 20 and sum(int(r["frames"]) for r in shots) == 244
-    scenes = {r["scene_id"]: (scene(13, 13, 0) if "empty" in r["scene_id"] else scene(12, 0, 6)) for r in shots}
+    assert len(shots) == 20 and sum(int(r["frames"]) for r in shots) >= 244
+    scenes = {}
+    for r in shots:
+        n = int(r["frames"])
+        scenes[r["scene_id"]] = scene(n, n, 0) if "empty" in r["scene_id"] else scene(n, 0, 6)
     assign = split_scenes(scenes, seed=0, attempts=200)
     parts = {"train": Stats(), "val": Stats()}
     for sid, part in assign.items():
