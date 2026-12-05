@@ -56,6 +56,7 @@ from fruitscan.config import Config  # noqa: E402
 from fruitscan.db import HistoryDB  # noqa: E402
 from fruitscan.draw import draw_for_display  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
+from fruitscan import icons  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
 from fruitscan.video import VIDEO_TYPES, analyze_video, frame_image  # noqa: E402
 from fruitscan.voice import LOW_CONFIDENCE, NOUNS, describe_scene, plural_form, speech_html  # noqa: E402
@@ -66,8 +67,6 @@ except Exception:  # pragma: no cover
     nutrition = None
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
-# Значок очков для кнопки режима (PNG 96×96, чёрные линии на прозрачном фоне).
-GLASSES_PNG = "data:image/png;base64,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"
 cfg = Config.load()
 
 MODES = {
@@ -82,9 +81,9 @@ CSS = """
 <style>
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
 /* Кнопка режима (очки) слева вверху: включена (жёлтая) — режим для слабовидящих. Подпись кнопки — для экранного
-   диктора, на экране вместо неё значок очков (GLASSES_ICON). */
+   диктора, на экране вместо неё значок очков (fruitscan.icons.GLASSES). */
 div.st-key-access button { min-height: 60px !important; padding: 0 .4rem !important;
-  background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
+  background-image: @@GLASSES@@ !important; background-repeat: no-repeat !important;
   background-position: center !important; background-size: auto 62% !important; }
 .st-key-access button * { color: transparent !important; font-size: 0 !important; }
 .block-container { padding-top: 3.6rem; padding-bottom: 2rem; max-width: 1320px; }  /* место под верхнюю панель */
@@ -138,8 +137,20 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
 [data-testid="stFileUploaderDropzone"] button { width: 100% !important; min-height: 72px; border-radius: 14px;
   border: 2px solid #fff !important; background: #000 !important; color: #fff !important; }
 [data-testid="stFileUploaderDropzone"] button > * { display: none !important; }
-[data-testid="stFileUploaderDropzone"] button::after { content: "📁  Выбрать фото"; font-size: 1.35rem; font-weight: 800; }
-.st-key-video_upload [data-testid="stFileUploaderDropzone"] button::after { content: "🎬  Выбрать видео"; }
+[data-testid="stFileUploaderDropzone"] button { display: flex !important; align-items: center; justify-content: center; }
+[data-testid="stFileUploaderDropzone"] button::after { content: "Выбрать фото"; font-size: 1.35rem; font-weight: 800; }
+.st-key-video_upload [data-testid="stFileUploaderDropzone"] button::after { content: "Выбрать видео"; }
+/* Значки — маски цвета текста (fruitscan.icons): белые в тёмной теме, тёмные в светлой. */
+[data-testid="stFileUploaderDropzone"] button::before { content: ""; width: 1.6rem; height: 1.6rem; margin-right: .6rem;
+  flex: none; background-color: currentColor; -webkit-mask: @@FOLDER@@ center / contain no-repeat;
+  mask: @@FOLDER@@ center / contain no-repeat; }
+.st-key-video_upload [data-testid="stFileUploaderDropzone"] button::before { -webkit-mask-image: @@VIDEO@@;
+  mask-image: @@VIDEO@@; }
+.st-key-hist_del button::before { content: ""; display: inline-block; width: 1.25em; height: 1.25em; margin-right: .45em;
+  flex: none; background-color: currentColor; -webkit-mask: @@TRASH@@ center / contain no-repeat;
+  mask: @@TRASH@@ center / contain no-repeat; }
+.fs-ic-tip { display: inline-block; width: 1.3em; height: 1.3em; margin-right: .5em; vertical-align: -0.25em;
+  background-color: currentColor; -webkit-mask: @@TIP@@ center / contain no-repeat; mask: @@TIP@@ center / contain no-repeat; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
@@ -304,7 +315,7 @@ button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBa
 .stApp table { background: #ffffff; } .stApp td, .stApp th { border-color: #e5e5ea !important; }
 /* Кнопка очков: светлый фон, значок тот же (общее правило для кнопок задаёт background и стёрло бы значок). */
 div.st-key-access button { background-color: #f5f5f7 !important; border: 1px solid #d2d2d7 !important;
-  background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
+  background-image: @@GLASSES@@ !important; background-repeat: no-repeat !important;
   background-position: center !important; background-size: auto 62% !important; }
 .fs-brand { font-size: 1.8rem; color: #1d1d1f; }
 .fs-h { font-size: 1.3rem; } .fs-title { font-size: 1.35rem; } .fs-h2 { font-size: 1.15rem; }
@@ -470,7 +481,7 @@ def nutrition_block(counts: dict, photo_hash: str) -> dict | None:
                 f"углеводы {t.carbs:.1f} г</span></div>", unsafe_allow_html=True)
     if access():
         components.html(speech_html(nutrition.card_phrase(card), autoplay=False, big=True, compact=True,
-                                    label="🔊 Озвучить КБЖУ",
+                                    label="Озвучить КБЖУ",
                                     rate=SPEECH_RATES.get(st.session_state.get("set_rate_name"), 1.0)), height=92)
     st.caption(nutrition.source_line(foods))
     return nutrition.card_to_dict(card, foods) if card.total_grams > 0 else None
@@ -499,7 +510,8 @@ def counts_strip(counts: dict) -> None:
 
 def tips_block(tips: list[str]) -> None:
     for tip in tips:
-        st.markdown(f"<div class='fs-tip' role='note'>💡 {esc(tip)}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='fs-tip' role='note'><span class='fs-ic-tip' aria-hidden='true'></span>{esc(tip)}</div>",
+                    unsafe_allow_html=True)
 
 
 def scene_panel(boxes, width: int) -> str:
@@ -802,7 +814,7 @@ def record_actions(db: HistoryDB, scene: dict) -> None:
                   key=f"dl_fruitscan_{sid}_boxes")
     confirming = st.session_state.get("hist_confirm_delete") == sid
     with c_del:
-        if stretched(st.button, "🗑 Удалить", key="hist_del", disabled=confirming):
+        if stretched(st.button, "Удалить", key="hist_del", disabled=confirming):
             st.session_state["hist_confirm_delete"] = sid
             st.rerun()
     if not confirming:
@@ -988,7 +1000,9 @@ def page_settings(db: HistoryDB) -> None:
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
     init_settings()
-    css = (CSS if access() else CSS + CSS_PLAIN).replace("GLASSES_ICON", f'url("{GLASSES_PNG}")')
+    css = CSS if access() else CSS + CSS_PLAIN
+    for name, uri in icons.ALL.items():  # значки (fruitscan.icons) подставляются в CSS как url(data:…)
+        css = css.replace(f"@@{name}@@", f'url("{uri}")')
     st.markdown(css, unsafe_allow_html=True)
     db = get_db()
     brand, nav = st.columns([2, 3], vertical_alignment="center")

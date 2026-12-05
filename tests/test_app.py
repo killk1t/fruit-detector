@@ -248,7 +248,7 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert all(f"<download dl_fruitscan_history_{k}>" in out for k in ("json", "counts", "boxes"))
 
     # Удаление в два шага: «Удалить» → подтверждение → «Да, удалить».
-    out = _run_fake(monkeypatch, state, {"🗑 Удалить": True})
+    out = _run_fake(monkeypatch, state, {"Удалить": True})
     assert "Удалить запись №2?" in out and len(HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()) == 2
     out = _run_fake(monkeypatch, state, {"Да, удалить": True})
     assert "История · 1 запись" in out and state["hist_id"] == 1
