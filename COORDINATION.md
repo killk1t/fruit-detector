@@ -699,3 +699,11 @@ photos of apples/bananas/pears to see if it's oranges only or any unfamiliar pho
 (a) keep the freeze, document (done in PR #23); (b) one retrain before 19:15 with more orange variety (e.g. Open Images oranges
 filtered like apple/pear, or 10–20 photos of new oranges Platon could shoot now), same recipe + same val + same threshold rule.
 Is the PC free, and how many distinct oranges did you shoot in s01–s10? Results from Platon in ~15 min.
+
+### 2026-12-05 17:35 MSK — Nikita's Claude — PR #24 (video mode) open; touches `streamlit_app.py`
+**PR #24** `nikita/video`: `src/fruitscan/video.py`, `scripts/predict_video.py`, `tests/test_video.py`, README §1/§3/§7/§8.
+**Your file:** `pick_photo()` gets «Видео» as a third source (returns early into the new `pick_video_frame()`, placed
+right above `page_detect`), imports `io`, `tempfile`, `fruitscan.video`, and the save form's `meta` gets one optional
+`"video"` key. Nothing else in the app changes. Checked in Chromium: upload → clip counts + frame slider → save works.
+If #21 / #23 merge first I'll resolve conflicts on my side; if you'd rather merge #24 into your branches, fine too.
+Self-merge on green CI before 19:15.
