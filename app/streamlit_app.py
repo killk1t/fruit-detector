@@ -141,10 +141,11 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-h2 { font-size: 1.3rem; font-weight: 800; margin: .6rem 0 .3rem; }
 /* Полоса «сколько каждого вида» под фото: все четыре вида и всего; нули приглушены. */
 .fs-cnts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 .4rem; }
-.fs-cnt { border: 2px solid #5c5c5c; border-radius: 12px; padding: .35rem .7rem; display: flex; align-items: baseline;
-  justify-content: space-between; gap: .4rem; min-width: 0; }
-.fs-cnt span { font-size: .95rem; font-weight: 700; color: #d6d6d6; overflow: hidden; text-overflow: ellipsis; }
-.fs-cnt b { font-size: 1.5rem; font-weight: 800; }
+.fs-cnt { border: 2px solid #5c5c5c; border-radius: 12px; padding: .3rem .7rem .35rem; display: flex;
+  flex-direction: column; gap: 0; min-width: 0; }
+.fs-cnt span { font-size: .9rem; font-weight: 700; color: #d6d6d6; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
+.fs-cnt b { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
 .fs-cnt.zero { opacity: .5; }
 .fs-cnt.total { border-color: #fff; }
 @media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -562,7 +563,23 @@ def _reset_conf() -> None:
     st.session_state["set_conf"] = float(cfg.conf_threshold)
 
 
-def page_settings() -> None:
+def timing_lines(db: HistoryDB) -> list[str]:
+    """Время обработки: последнее фото в этом окне и сводка по сохранённым записям (переживает перезапуск)."""
+    lines = []
+    last = st.session_state.get("last_run")
+    if last:
+        lines.append(f"Последнее фото: {last['ms']:.0f} мс")
+    ms = [s["meta"]["processing_ms"] for s in db.list_scenes()
+          if s["meta"].get("detector_mode") == "trained" and s["meta"].get("processing_ms") is not None]
+    if ms:
+        lines.append(f"По истории ({len(ms)} фото): в среднем {sum(ms) / len(ms):.0f} мс, от {min(ms):.0f} до "
+                     f"{max(ms):.0f} мс")
+    if not lines:
+        lines.append("Время обработки появится после первого фото на «Проверке».")
+    return lines
+
+
+def page_settings(db: HistoryDB) -> None:
     """Голос, порог уверенности и справка о модели — всё, что не нужно на экране «Проверки»."""
     left, right = st.columns([3, 2], gap="large")
     with left:
@@ -589,9 +606,7 @@ def page_settings() -> None:
         lines = [f"Модель: {name}", f"Веса: {cfg.weights}", f"Размер входа: {cfg.imgsz} px · "
                  f"TTA: {'вкл' if cfg.tta else 'выкл'} · NMS IoU: {cfg.iou_nms}", f"Устройство: {device}",
                  f"Компьютер: {hardware_info(device)}"]
-        last = st.session_state.get("last_run")
-        if last:
-            lines.append(f"Последнее фото: {last['ms']:.0f} мс")
+        lines += timing_lines(db)
         st.markdown("".join(f"<div class='fs-sub'>{esc(x)}</div>" for x in lines), unsafe_allow_html=True)
 
 
@@ -610,7 +625,7 @@ def main() -> None:
     elif page == "История":
         page_history(db)
     else:
-        page_settings()
+        page_settings(db)
 
 
 main()

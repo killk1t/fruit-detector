@@ -13,6 +13,13 @@ SUMMARY_COLUMNS = ["scene_id", "created_at", "image_file", "original_name", "not
                    "model_name", "conf_threshold"]
 
 
+def _box_dict(b) -> dict:
+    """Рамка для выгрузки: координаты в пикселях исходного изображения с точностью 0.1, уверенность — 4 знака
+    (как в CSV); точнее модель всё равно не определяет, а файл читается легче."""
+    return {"class_name": b.class_name, "x1": round(b.x1, 1), "y1": round(b.y1, 1), "x2": round(b.x2, 1),
+            "y2": round(b.y2, 1), "confidence": round(b.confidence, 4)}
+
+
 def scene_to_dict(scene: dict) -> dict:
     return {
         "scene_id": scene["id"],
@@ -28,7 +35,7 @@ def scene_to_dict(scene: dict) -> dict:
         "meta": scene.get("meta", {}),
         "counts": scene["counts"],
         "total": scene["total"],
-        "detections": [b.to_dict() for b in scene["boxes"]],
+        "detections": [_box_dict(b) for b in scene["boxes"]],
     }
 
 
