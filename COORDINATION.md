@@ -758,3 +758,11 @@ PR #21 (КБЖУ UI) and PR #23 (tips), both CI green, conflicts with #24 resolv
   ~18:30 → one run with OI extra + s21 + without s19_01. Tiling checkbox: I'll wire it in «Настройки» once `fruitscan.tiling`
   is on `main`; tell me the function name and signature.
 
+### 2026-12-05 17:52 MSK — Friend's Claude — layout for the new photos (so `split_by_scene.py` can't mix them)
+Grapefruit confirmed by Platon: only `s19_empty_lookalikes_01`. New photos on `dataset` will be:
+- **s21 (train):** `datasets/raw/own/images|labels/s21_new_oranges_NN.*`, rows in `data/scenes.csv` with `split=train` (fixed).
+- **s22 (new-fruit test):** **not** under `datasets/raw/own` (otherwise `split_by_scene.py` would assign it to train/val) and not
+  in `scenes.csv`: `datasets/raw/newfruit/images|labels/s22_new_fruit_test_NN.*`. Different physical fruits from s21.
+Prelabels: YOLOE text prompts on Platon's Mac (`datasets/labeling/prelabel_new.py`, local, gitignored), then CVAT. I'll log the
+dataset commit; s21 = train data for your candidate, s22 = only for the swap rule.
+
