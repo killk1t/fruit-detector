@@ -179,6 +179,8 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-cnt.total { border-color: #fff; }
 @media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
+.fs-steps .fs-name { font-size: 1.15rem; font-weight: 700; }
+.fs-cnts.fs-fruits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Выбор записи в истории — крупная плашка, как кнопки. */
 [data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 64px; font-size: 1.25rem; font-weight: 800;
   border: 2px solid #fff; border-radius: 14px; }
@@ -224,6 +226,18 @@ button:disabled { opacity: .45; }
 [data-testid="stTextInput"] input { font-size: 1rem; min-height: 44px; }
 [data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 46px; font-size: 1rem; font-weight: 600;
   border: 1px solid #d2d2d7; border-radius: 10px; }
+[data-testid="stSelectbox"] [data-baseweb="select"], [data-testid="stSelectbox"] [data-baseweb="select"] div {
+  background-color: #f5f5f7 !important; color: #1d1d1f !important; }
+[data-testid="stSelectbox"] svg { fill: #1d1d1f !important; color: #1d1d1f !important; }
+/* Подсказки при наведении: светлая плашка с тёмным текстом. */
+[data-baseweb="tooltip"], [data-baseweb="tooltip"] div, [data-testid="stTooltipContent"] {
+  background-color: #ffffff !important; color: #1d1d1f !important; }
+[data-baseweb="tooltip"] *, [data-testid="stTooltipContent"] * { color: #1d1d1f !important; }
+[data-baseweb="tooltip"] { box-shadow: 0 4px 16px rgba(0,0,0,.15); border: 1px solid #e5e5ea; border-radius: 8px; }
+/* Кружки радиокнопок из тёмной темы на светлых карточках не нужны: выбранная карточка и так зелёная.
+   Прячем только первый блок подписи без текста (сам кружок). */
+[data-testid="stRadio"] [role="radiogroup"] label > div:first-child:not(:has(p)):not(:has([data-testid="stMarkdownContainer"])) {
+  display: none !important; }
 [data-baseweb="popover"] ul, [data-baseweb="popover"] li { background: #ffffff !important; color: #1d1d1f !important;
   font-size: 1rem; }
 [data-testid="stForm"], [data-testid="stExpander"] details { border: 1px solid #e5e5ea !important; background: #ffffff; }
@@ -530,6 +544,35 @@ def pick_video_frame() -> tuple[bytes, str] | None:
     return buf.getvalue(), f"{Path(got.name).stem}_frame{frame.index}.jpg"
 
 
+FRUIT_EMOJI = {"apple": "🍎", "banana": "🍌", "pear": "🍐", "orange": "🍊"}
+
+
+def empty_state(helper: bool, source: str) -> None:
+    """Пока фото нет: как пользоваться (по шагам) и что умеет находить модель — с калорийностью на 100 г (USDA)."""
+    if helper:
+        first = {"Камера": "Наведите камеру на фрукты и сделайте снимок",
+                 "Файл": "Нажмите «Выбрать фото»", "Видео": "Нажмите «Выбрать видео»"}[source]
+        steps = ["Выберите задачу сверху: что на фото, найти фрукт или сверить с заказом", first,
+                 "Нажмите «Озвучить» — помощник прочитает результат и подскажет, если кадр неудачный"]
+    else:
+        first = {"Камера": "Сфотографируйте фрукты", "Файл": "Выберите фото с фруктами",
+                 "Видео": "Выберите видео с фруктами"}[source]
+        steps = [first, "Модель обведёт и посчитает каждый фрукт",
+                 "Калории и БЖУ посчитаются сами; массу можно поправить"]
+    rows = "".join(f"<li class='fs-row'><span class='fs-name'>{i}. {esc(t)}</span></li>" for i, t in enumerate(steps, 1))
+    st.markdown(f"<div class='fs-h2'>Как это работает</div><ul class='fs-list fs-steps'>{rows}</ul>",
+                unsafe_allow_html=True)
+    foods = get_foods()
+    cells = "".join(
+        f"<div class='fs-cnt'><span>{FRUIT_EMOJI[c]} {esc(CLASS_LABELS_RU[c].capitalize())}</span>"
+        + (f"<b>{nutrition.for_portion(foods[c], 100).kcal:.0f}</b><span>ккал / 100 г</span>" if foods else "")
+        + "</div>" for c in CLASS_NAMES)
+    st.markdown(f"<div class='fs-h2'>Что находит модель</div><div class='fs-cnts fs-fruits'>{cells}</div>",
+                unsafe_allow_html=True)
+    if foods:
+        st.caption(nutrition.source_line(foods))
+
+
 def page_detect(db: HistoryDB) -> None:
     conf = float(st.session_state["set_conf"])  # по умолчанию — порог из config.yaml (подобран на своей проверочной части)
     helper = access()  # 👓: три задачи, озвучка и советы; без него — только счётчик калорий
@@ -557,6 +600,7 @@ def page_detect(db: HistoryDB) -> None:
                          "как переснять, если кадр неудачный." if helper else
                          "Найдём яблоки, бананы, груши и апельсины и посчитаем калории и БЖУ.")
             st.markdown(f"<div class='fs-title'>{title}</div><div class='fs-sub'>{about}</div>", unsafe_allow_html=True)
+            empty_state(helper, source)
         return
     data, photo_name = photo
     try:
@@ -783,7 +827,7 @@ SPEECH_RATES = {"Медленно": 0.8, "Обычно": 1.0, "Быстро": 1.
 
 
 def init_settings() -> None:
-    st.session_state.setdefault("set_autoplay", True)
+    st.session_state.setdefault("set_autoplay", False)  # озвучка по кнопке; автоозвучка — в «Настройках»
     st.session_state.setdefault("set_rate_name", "Обычно")
     st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
     st.session_state.setdefault("set_tiled", False)
@@ -856,10 +900,7 @@ def main() -> None:
         with glasses:
             on = access()
             stretched(st.button, "👓", key="access", on_click=_toggle_access, type="primary" if on else "secondary",
-                      help=("Режим для слабовидящих включён: озвучка, крупный контрастный интерфейс. Нажмите, чтобы "
-                            "перейти в обычный счётчик калорий." if on else
-                            "Обычный счётчик калорий. Нажмите, чтобы включить режим для слабовидящих: озвучка, "
-                            "крупный контрастный интерфейс."))
+                      help="Режим для слабовидящих: включён" if on else "Режим для слабовидящих: выключен")
         name.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
         page = card_radio("Раздел", ["Проверка", "История", "Настройки"], horizontal=True, key="page",

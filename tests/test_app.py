@@ -200,7 +200,7 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     state: dict = {}
     # Нет фото: подсказка, без ошибок.
     out = _run_fake(monkeypatch, state, {"source": "Файл"})
-    assert "Выберите фото" in out
+    assert "Выберите фото" in out and "Как это работает" in out and "ккал / 100 г" in out  # пустой экран не пустой
     out = _run_fake(monkeypatch, state, {"source": "Видео"})  # подсказка — про видео, а не про фото
     assert "Выберите видео" in out and "ролик" in out and "Выберите фото" not in out
     out = _run_fake(monkeypatch, state, {"source": "Камера"})
