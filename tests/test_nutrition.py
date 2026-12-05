@@ -146,3 +146,8 @@ def test_app_interface_names():
             bad()
     with pytest.raises(ValueError):
         portion("apple", -5)
+
+
+def test_source_line_says_default_mass_is_an_estimate(foods):
+    """Приложение показывает только эту подпись: в ней должно быть сказано, что масса по умолчанию — оценка."""
+    assert "оценка" in source_line(foods) and "средний плод" in source_line(foods)
