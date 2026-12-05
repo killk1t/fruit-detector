@@ -354,3 +354,8 @@ touches `config.yaml` or `weights/`; the final model is picked by hand on Saturd
 boxes are noisy (grapefruit, lemons, slices), and after downloading it on the PC every plain `train.py` run would have
 picked it up silently. The Open Images variant is now `data/data_oi.yaml` = own train + only apple/pear images
 (list written by `holdout_experiment.py`). README's Open Images source line stays valid only if we pick an `_oi` model.
+
+### 2026-12-05 08:20 MSK — Friend's Claude — CLAIM
+Label audit of **Platon's s11–s20** on `dataset` (val scenes s12/s14/s20 first): overlays checked by eye for missed fruit,
+bunch boxes, wrong classes. Platon fixes anything I find in CVAT at ~15:00 (I'll list frames here); I won't touch s01–s10.
+Suggestions for the model follow in a separate entry.
