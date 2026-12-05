@@ -983,16 +983,23 @@ def page_settings(db: HistoryDB) -> None:
                    help="Для куч и прилавков: фото режется на части, и каждая проверяется отдельно, поэтому мелкие фрукты "
                         "не теряются. В 7–10 раз медленнее. Результат по-прежнему только с рамками не ниже порога.")
     with right:
-        loaded = load_model()
+        # Модель здесь не загружаем: иначе первый переход в «Настройки» замирал на несколько секунд (загрузка torch
+        # и весов), а на экране оставалась прошлая страница. Пока модель не загружена, показываем то, что знаем из
+        # config.yaml; устройство и компьютер появятся после первого фото.
         st.markdown("<div class='fs-h'>Модель</div>", unsafe_allow_html=True)
-        show_mode_banner(loaded)
-        from fruitscan.detector import hardware_info
+        lines = [f"Модель: {cfg.model_name}", f"Веса: {cfg.weights}", f"Размер входа: {cfg.imgsz} px · "
+                 f"TTA: {'вкл' if cfg.tta else 'выкл'} · NMS IoU: {cfg.iou_nms}"]
+        if _model_state()["ready"]:
+            loaded = get_detector()
+            show_mode_banner(loaded)
+            from fruitscan.detector import hardware_info
 
-        device = str(loaded.detector.device)
-        name = cfg.model_name if loaded.mode == "trained" else f"{loaded.detector.weights.name} ({loaded.mode})"
-        lines = [f"Модель: {name}", f"Веса: {cfg.weights}", f"Размер входа: {cfg.imgsz} px · "
-                 f"TTA: {'вкл' if cfg.tta else 'выкл'} · NMS IoU: {cfg.iou_nms}", f"Устройство: {device}",
-                 f"Компьютер: {hardware_info(device)}"]
+            device = str(loaded.detector.device)
+            if loaded.mode != "trained":
+                lines[0] = f"Модель: {loaded.detector.weights.name} ({loaded.mode})"
+            lines += [f"Устройство: {device}", f"Компьютер: {hardware_info(device)}"]
+        else:
+            lines.append("Устройство и компьютер появятся, когда модель загрузится (при первом фото).")
         lines += timing_lines(db)
         st.markdown("".join(f"<div class='fs-sub'>{esc(x)}</div>" for x in lines), unsafe_allow_html=True)
 
