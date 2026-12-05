@@ -179,12 +179,22 @@ def get_db() -> HistoryDB:
     return HistoryDB(cfg.db_path, cfg.images_dir)
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner="Загружаю модель распознавания… Только при первом запуске, до минуты.")
 def get_detector():
-    """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка."""
+    """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка.
+
+    Загружается один раз на запуск сервера (torch, веса, перенос на GPU/MPS) и сразу прогревается одним пустым
+    кадром: иначе первое настоящее фото обрабатывалось бы в разы дольше остальных."""
+    from PIL import Image
+
     from fruitscan.detector import load_detector  # тяжёлый импорт (torch) — только при первой детекции
 
-    return load_detector(cfg)
+    loaded = load_detector(cfg)
+    try:
+        loaded.detector.predict(Image.new("RGB", (cfg.imgsz, cfg.imgsz)), conf=float(cfg.conf_threshold))
+    except Exception:  # прогрев — только ускорение; если не вышел, первая детекция просто будет медленнее
+        pass
+    return loaded
 
 
 def show_mode_banner(loaded) -> None:

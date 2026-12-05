@@ -82,8 +82,8 @@ class FakeStreamlit(types.ModuleType):
     def set_page_config(self, **kw):
         pass
 
-    def cache_resource(self, func):
-        return func
+    def cache_resource(self, func=None, **kw):  # и @st.cache_resource, и @st.cache_resource(show_spinner=...)
+        return func if func is not None else (lambda f: f)
 
     def columns(self, spec, **kw):
         return [_Ctx(self) for _ in range(spec if isinstance(spec, int) else len(spec))]
