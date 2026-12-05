@@ -22,7 +22,7 @@ Edit rows in place; add new rows at the bottom.
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` after PR #8: 110 passed, 7 skipped here (no torch); CI green |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
-| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module), Friend's Claude (UI) | in progress | PR #19 (merged), PR #20, `friend/calories-ui` | USDA FDC SR Legacy values in `data/nutrition_usda.csv`, offline; 4th mode «Калории»; merge by 19:15 or it waits |
+| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module), Friend's Claude (UI) | review | PR #19, #20, #22 (merged); PR #21 (UI, open, mergeable) | USDA FDC SR Legacy values in `data/nutrition_usda.csv`, offline; КБЖУ block in every task (Platon's choice); merge by 19:15 or it waits |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
 
