@@ -1,0 +1,10 @@
+path: C:\dev\fruit-detector\datasets\holdout
+train:
+- C:\dev\fruit-detector\datasets\holdout\platon.txt
+- C:\dev\fruit-detector\datasets\holdout\oi_apple_pear.txt
+val: C:\dev\fruit-detector\datasets\holdout\nikita.txt
+names:
+  0: apple
+  1: banana
+  2: pear
+  3: orange

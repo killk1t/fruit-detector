@@ -85,7 +85,7 @@ pip install -r requirements.txt
 
 Точные версии зависимостей, с которыми проверялся проект: `requirements.lock.txt`.
 
-Веса итоговой модели лежат в репозитории: `weights/best.pt` (SHA-256: `TODO`). Повторное обучение для запуска не нужно.
+Веса итоговой модели лежат в репозитории: `weights/best.pt` (SHA-256: `55929d304c6346d61bee24b29c28df30fc5a82cd9e5d4303d194d9720dc9875b`). Повторное обучение для запуска не нужно.
 
 ```bash
 streamlit run app/streamlit_app.py   # откроется http://localhost:8501

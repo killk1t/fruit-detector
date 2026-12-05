@@ -1,0 +1,94 @@
+{
+  "n_images": 74,
+  "n_empty_images": 13,
+  "n_objects_by_class": {
+    "apple": 52,
+    "banana": 56,
+    "pear": 52,
+    "orange": 41
+  },
+  "conf_threshold": 0.55,
+  "iou_threshold": 0.5,
+  "map": {
+    "mAP50": 0.8920643757258357,
+    "mAP50_95": 0.5762098235553685,
+    "AP50_by_class": {
+      "apple": 0.903490981689262,
+      "banana": 0.7689088030930875,
+      "pear": 0.946874056039331,
+      "orange": 0.9489836620816627
+    },
+    "AP50_95_by_class": {
+      "apple": 0.6460793662293028,
+      "banana": 0.4092786376825222,
+      "pear": 0.58563095520329,
+      "orange": 0.6638503351063594
+    }
+  },
+  "per_class": {
+    "apple": {
+      "tp": 48,
+      "fp": 8,
+      "fn": 4,
+      "precision": 0.8571428571428571,
+      "recall": 0.9230769230769231,
+      "f1": 0.8888888888888888
+    },
+    "banana": {
+      "tp": 35,
+      "fp": 7,
+      "fn": 21,
+      "precision": 0.8333333333333334,
+      "recall": 0.625,
+      "f1": 0.7142857142857143
+    },
+    "pear": {
+      "tp": 50,
+      "fp": 10,
+      "fn": 2,
+      "precision": 0.8333333333333334,
+      "recall": 0.9615384615384616,
+      "f1": 0.8928571428571429
+    },
+    "orange": {
+      "tp": 34,
+      "fp": 3,
+      "fn": 7,
+      "precision": 0.918918918918919,
+      "recall": 0.8292682926829268,
+      "f1": 0.8717948717948718
+    }
+  },
+  "macro_f1": 0.8419566544566545,
+  "counting": {
+    "mae": 0.20270270270270271,
+    "mae_by_class": {
+      "apple": 0.16216216216216217,
+      "banana": 0.35135135135135137,
+      "pear": 0.16216216216216217,
+      "orange": 0.13513513513513514
+    },
+    "mae_total": 0.7027027027027027
+  },
+  "extra": {
+    "веса (SHA-256)": "55929d304c6346d6",
+    "скорость, мс/изобр. (среднее/медиана)": "600.8 / 582.6",
+    "устройство": "Linux 6.18.44-fc-v1252, x86_64, CPU: x86_64, torch 2.15.0+cu132",
+    "imgsz / NMS IoU / TTA / end2end": "640 / 0.6 / True / None"
+  },
+  "meta": {
+    "weights": "/home/user/fruit-detector/weights/best.pt",
+    "weights_sha256": "55929d304c6346d61bee24b29c28df30fc5a82cd9e5d4303d194d9720dc9875b",
+    "imgsz": 640,
+    "iou_nms": 0.6,
+    "tta": true,
+    "end2end": null,
+    "device": "cpu",
+    "hardware": "Linux 6.18.44-fc-v1252, x86_64, CPU: x86_64, torch 2.15.0+cu132",
+    "speed_ms_per_image": {
+      "images": 74,
+      "mean_ms": 600.8,
+      "median_ms": 582.6
+    }
+  }
+}
