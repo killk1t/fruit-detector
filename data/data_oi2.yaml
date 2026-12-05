@@ -1,7 +1,7 @@
 # Own train split + Open Images V7 apple/pear photos: the 149 from data/data_oi.yaml (validation/test splits)
-# plus 277 from the Open Images train split (177 with pears, 100 apples only), listed in data/openimages_extra.csv
+# plus 297 from the Open Images train split (177 with pears, 100 apples only, 20 hand-checked whole oranges), listed in data/openimages_extra.csv
 # and downloaded by scripts/fetch_openimages_extra.py. Train only; val is our own val split, as in data/data.yaml.
-# Why: our photos show only a few physical pears/apples, so the model is unsure on fruit it has never seen.
+# Why: our photos show only a few physical oranges/pears, so the model is unsure on fruit it has never seen.
 path: datasets
 train:
   - own/train/images

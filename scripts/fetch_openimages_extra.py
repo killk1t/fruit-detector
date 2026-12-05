@@ -1,11 +1,12 @@
 """Download the extra Open Images V7 training photos listed in data/openimages_extra.csv (train only).
 
 Why: the model saw only a handful of different physical pears and apples in our own photos, so it is unsure on
-fruit it has never seen (Platon's tests, Sat 5 Dec). This list adds 277 photos from the Open Images *train* split:
-177 with pears and 100 with apples only. Picked by scripts in the project thread with the same filters as
-download_openimages.py (no group-of boxes, no depictions; only apple/pear in the photo); pears were checked on
-contact sheets. Oranges and bananas are left out on purpose: Open Images "Orange" is mostly grapefruit, lemons,
-slices and mandarins, and bananas are often boxed as a whole bunch, which our labelling rules do not allow.
+fruit it has never seen (Platon's tests, Sat 5 Dec). This list adds 297 photos from the Open Images *train* split:
+177 with pears, 100 with apples only and 20 with whole oranges. Same filters as download_openimages.py (no group-of
+boxes, no depictions, no bananas). Pears were checked on contact sheets. Oranges were checked one by one: of 188
+candidates (already without photos tagged lemon/grapefruit/mandarin/tangerine/clementine/pomelo/juice/drawing),
+only 20 show whole real oranges with every orange boxed; the rest are slices, mandarins, lemons, peel or half-labelled
+piles, which our labelling rules do not count. Bananas are left out: Open Images often boxes a whole bunch as one.
 
     python scripts/fetch_openimages_extra.py
 

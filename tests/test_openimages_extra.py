@@ -1,4 +1,4 @@
-"""The extra Open Images list (data/openimages_extra.csv) and data/data_oi2.yaml stay train-only and apple/pear-only."""
+"""The extra Open Images list (data/openimages_extra.csv) and data/data_oi2.yaml stay train-only and have no banana boxes."""
 
 import importlib.util
 from pathlib import Path
@@ -18,12 +18,12 @@ def _load_script():
 def test_extra_list_is_valid_yolo_apple_pear_only():
     items = _load_script().read_list(ROOT / "data" / "openimages_extra.csv")
     ids = [i for i, _ in items]
-    assert len(ids) == len(set(ids)) == 277
+    assert len(ids) == len(set(ids)) == 297
     for _, lines in items:
         assert lines, "every listed photo has at least one box"
         for ln in lines:
             cls, *xywh = ln.split()
-            assert cls in {"0", "2"}  # apple, pear: Open Images orange/banana boxes break our labelling rules
+            assert cls in {"0", "2", "3"}  # apple, pear, hand-checked whole oranges; no bananas (bunch boxes break our rules)
             x, y, w, h = map(float, xywh)
             assert 0 < w <= 1 and 0 < h <= 1
             assert 0 <= x - w / 2 + 1e-6 and x + w / 2 <= 1 + 1e-6
