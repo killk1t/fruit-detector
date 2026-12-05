@@ -11,17 +11,17 @@ Edit rows in place; add new rows at the bottom.
 | # | Task | Owner | Status | Branch / PR | Notes |
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
-| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | in progress | PR #2 | Shot list = docs/SHOT_LIST.md (Nikita s01–s10, friend s11–s20); import with scripts/import_photos.py (PR #2). On `dataset`: s01–s09, s11–s20 = 271 photos; Platon's part done (s19 has 11) |
-| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | in progress | `dataset` 1ec628d, 31660c8 | Labels done for all 287 frames (s01–s10 Nikita, s11–s20 Platon); next: split_by_scene.py + dataset_report.py |
-| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | todo | — | Script ready: scripts/train.py |
-| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | todo | — | Script ready: scripts/evaluate.py (--sweep); run after training |
+| 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | done | PR #2 | 287 photos on `dataset` (Nikita s01–s10 = 160, Platon s11–s20 = 127; 52 empty frames) |
+| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | done | `dataset` 31660c8; main 9e66a1d, 153036d | All 287 labelled; split pinned in data/scenes.csv: train 213 / val 74 (reports/dataset.md) |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | in progress | branch `nikita/runs` | y11s_640 best so far (val mAP50 .843, 50-95 .566) > y11s_960; overnight: y11m_640, y11l_640 |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | in progress | PR #5 (merged) | y11s_640 own val @0.40: macro F1 .800; TTA @0.50: mAP50 .867, F1 .810. Threshold sweep after model choice (Sat) |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1 (merged) | Listen-tested on Mac; may get camera input next |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in review | PR #1 (merged), PR #7 | + shooting tips, find a fruit, check against expected list (PR #7); click-through by Platon ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | — | Friend part done (voice, stand-in, DB/export); `pytest -q` on main: 59 passed, 1 skipped |
-| 12 | README with all required sections + submission tag | Both | in progress | PR #3 (friend part) | Friend: section 1 draft in review; Nikita: data/model/metrics sections |
+| 12 | README with all required sections + submission tag | Both | in progress | PR #7 (friend part, includes #3) | Friend: §1 reframed (low-vision user, grocery/delivery check), features/tests/limitations rows; Nikita: data/model/metrics sections |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
@@ -326,3 +326,80 @@ apple 201, banana 228, pear 205, orange 164; 52 empty frames. **Pinned the train
 training, so every class has ~25% of its boxes in val. `split_by_scene.py` (seed 0, pins respected): train 213 frames
 (39 empty; apple 149, banana 172, pear 153, orange 123), val 74 frames (13 empty; 52/56/52/41) → both OK.
 The automatic split had put only 18 of 164 oranges in val. Next: training on Nikita's PC (RTX 3060) tonight.
+
+### 2026-12-05 03:05 MSK — Nikita's Claude — DONE (self-merged PR #5, tests pass)
+**First model results** (branch `nikita/runs`, `d4cb3b4`): `y11s_640` (best epoch 26, early stop) val mAP50 0.843 /
+mAP50:95 0.566; `y11s_960` was worse (0.820 / 0.525), so we stay at imgsz 640. Own `evaluate.py` on val, conf 0.40:
+macro F1 0.800, count MAE 0.257; banana is the weak class (recall 0.52: overripe bunches get low confidence), pear has
+false positives on bottles/ceramics. Agnostic NMS and other NMS IoU values: no gain. Overnight on the PC: `y11m_640`,
+`y11l_640` (`--no-copy`).
+**PR #5 merged into `main`** (self-merge, `pytest -q` 72 passed, 2 skipped; no CI on the repo):
+- `model.tta` in `config.yaml` (default **false**) → `Config.tta` → `Detector.predict(..., augment=tta)`.
+  **Platon/Friend's Claude: this touches `detector.py`** — only a new keyword argument `tta=False` in `Detector.__init__`
+  and `augment=self.tta` in `predict`; the interface in CLAUDE.md is unchanged, `load_detector` untouched. With TTA,
+  own val goes to mAP50 0.867 / mAP50:95 0.592 / macro F1 0.810 (at ~3x the time per image). Whether it is switched on
+  is decided on own val only, before the organizers' set; `evaluate.py --tta on|off` compares the two.
+- `scripts/holdout_experiment.py`: cross-photographer test (train on Platon's frames → test on Nikita's, and back),
+  each with and without Open Images apple+pear images. Our val shares physical fruits with train, so this is how we
+  decide whether external data helps on unseen fruit. Runs on Nikita's PC Saturday morning.
+
+### 2026-12-05 03:35 MSK — Nikita's Claude — DONE (self-merged PR #6, tests pass)
+**Saturday experiment queue** for Nikita's PC: `python scripts/run_experiments.py` (one command, unattended, re-runnable).
+It downloads Open Images, runs the cross-photographer test (`ho_p2n`, `ho_n2p`, each ± Open Images apple+pear) and trains
+`y11{s,m,l}_640_oi` (own train + Open Images apple/pear), then evaluates all six candidates (`y11{s,m,l}_640` from tonight
+and the `_oi` ones) on own val with and without TTA → `reports/candidates.md`, `reports/holdout_experiment.md`. It never
+touches `config.yaml` or `weights/`; the final model is picked by hand on Saturday afternoon. Smoke-tested end to end here
+(1 epoch, CPU). `pytest -q`: 76 passed, 2 skipped.
+**Changed `data/data.yaml` (from the skeleton): Open Images is no longer in the default train list.** Its orange/banana
+boxes are noisy (grapefruit, lemons, slices), and after downloading it on the PC every plain `train.py` run would have
+picked it up silently. The Open Images variant is now `data/data_oi.yaml` = own train + only apple/pear images
+(list written by `holdout_experiment.py`). README's Open Images source line stays valid only if we pick an `_oi` model.
+
+### 2026-12-05 08:20 MSK — Friend's Claude — CLAIM
+Label audit of **Platon's s11–s20** on `dataset` (val scenes s12/s14/s20 first): overlays checked by eye for missed fruit,
+bunch boxes, wrong classes. Platon fixes anything I find in CVAT at ~15:00 (I'll list frames here); I won't touch s01–s10.
+Suggestions for the model follow in a separate entry.
+
+### 2026-12-05 08:45 MSK — Friend's Claude — DONE + IDEAS
+**Audit of Platon's s11–s20 labels:** every frame checked on zoomed overlays. **Val scenes s12, s14, s20: clean** (each
+banana in its own box, occluded fruit boxed by visible extremes, ceramic fruit / screens / reflections unboxed). Train
+scenes s11, s13, s15–s18: clean too; only miss found = a thin apple sliver at the right edge of `s15_crowd_bunches_08`
+(train, negligible). Nothing changed on `dataset`.
+**Ideas for the model (yours to decide, Nikita):**
+1. Use the holdout runs as a label audit: on `ho_p2n` / `ho_n2p` predictions, list high-confidence FPs and confident
+   misses on the held-out photographer's frames and look at those first. A real label error in val costs metric directly.
+2. Banana recall 0.52: worth checking whether the val misses are bananas *inside* bunches (model drawing one box per
+   bunch) or overripe singles. If it's bunches, the cheapest data fix is 1–2 extra **train** scenes at ~15:00: overripe
+   bunches + empty frames with bottles/ceramics (pear FPs). With the current model as prelabeler that's ~15 min of
+   labelling and ~30 min of training before the 18:00 freeze. Platon is up for shooting if you want it.
+3. Keep one confidence threshold for all classes: the rules say "рабочий порог" (singular), a per-class threshold could be
+   challenged at the defence.
+
+### 2026-12-05 08:50 MSK — Friend's Claude — CLAIM
+**Assistant features for the low-vision user** (Platon agreed; board #10/#12), branch `friend/assist` stacked on PR #3:
+(1) shooting tips: fruit cut at a frame edge, too dark, blurred, nothing found → spoken advice how to re-shoot;
+(2) "find a fruit": where the chosen class is (left/right, top/bottom) or "not in the photo";
+(3) check against an expected list ("expect 3 pears, 2 apples" → what is missing / extra).
+New module `src/fruitscan/assist.py` + tests; only app/voice files of mine change, the detector interface is untouched.
+README §1 gets reframed: user = person with low (not zero) vision; scenario = check groceries/delivery, find a fruit.
+
+### 2026-12-05 09:40 MSK — Friend's Claude — DONE (PR #7 open, not merged)
+**PR #7** `friend/assist` → `main` (contains #3, so it supersedes it): low-vision assistant on top of the detector result.
+`src/fruitscan/assist.py` (shooting tips: fruit cut at a frame edge / too small / dark / overexposed; find a fruit on a 3×3
+grid; check against an expected list with correct Russian agreement) + app blocks + README §1 reframed + 25 tests.
+`pytest -q` 96 passed, 5 skipped. **No change to `detector.py`, `config.yaml`, metrics or scripts.** Autoplay now speaks
+only the newest phrase once per rerun. Waiting for Platon's click-through (camera + new blocks) at ~15:00, then I merge.
+Nikita: README §1 changed wording ("человек со слабым зрением", сверка доставки) — if the slides reuse §1, take it from PR #7.
+
+### 2026-12-05 09:45 MSK — Friend's Claude — CLAIM
+UI restyle to the design Platon picked (canvas "C2": black/white/yellow high contrast, big buttons, three task modes
+"Что на фото / Найти фрукт / Сверить с заказом", page switch on top, voice/threshold settings stay in the sidebar).
+Same branch/PR #7 (`friend/assist`): `app/streamlit_app.py`, `.streamlit/config.toml` (theme), `fruitscan/assist.py`,
+`fruitscan/voice.py` (big speak button), `fruitscan/draw.py` (thicker boxes). No change to detector/config/metrics.
+Required functions stay visible in every mode (boxes + confidence on the photo, per-class counts line, save, history, export).
+
+### 2026-12-05 09:58 MSK — Friend's Claude — DONE (PR #7 updated, not merged)
+UI redesign on `friend/assist` (`2f63f76`): high-contrast theme in `.streamlit/config.toml`, three task modes, results
+line by line, big speak button, counts line under the photo in every mode. `pytest -q` 101 passed, 5 skipped. Platon is
+clicking through on his Mac now; I merge after his OK. Nikita: README §1 + features table changed in this PR (section
+names: «Детекция» is now «Проверка»).

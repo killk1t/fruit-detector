@@ -69,7 +69,7 @@ def to_boxes(names: dict[int, str], xyxy: list, confs: list, cls_ids: list) -> l
 
 class Detector:
     def __init__(self, weights: str | Path, imgsz: int = 640, iou_nms: float = 0.6, device: str = "auto",
-                 allow_download: bool = False):
+                 allow_download: bool = False, tta: bool = False):
         from ultralytics import YOLO  # импорт здесь, чтобы тесты без ultralytics не падали
 
         self.weights = Path(weights)
@@ -82,18 +82,19 @@ class Detector:
         self.names: dict[int, str] = self.model.names
         self.imgsz = imgsz
         self.iou_nms = iou_nms
+        self.tta = tta  # augment=True: Ultralytics also runs flipped / rescaled copies and merges the boxes
         self.device = pick_device(device)
 
     @classmethod
     def from_config(cls, cfg: Config) -> "Detector":
-        return cls(cfg.weights, imgsz=cfg.imgsz, iou_nms=cfg.iou_nms, device=cfg.device)
+        return cls(cfg.weights, imgsz=cfg.imgsz, iou_nms=cfg.iou_nms, device=cfg.device, tta=cfg.tta)
 
     def predict(self, image: Image.Image | str | Path, conf: float) -> list[Box]:
         # Всегда отдаём модели уже повёрнутую по EXIF картинку — так же, как её видели при разметке.
         image = image.convert("RGB") if isinstance(image, Image.Image) else open_image(image)
         result = self.model.predict(
             source=image, conf=conf, iou=self.iou_nms, imgsz=self.imgsz,
-            device=self.device, verbose=False,
+            device=self.device, augment=self.tta, verbose=False,
         )[0]
         return to_boxes(self.names, result.boxes.xyxy.tolist(), result.boxes.conf.tolist(), result.boxes.cls.tolist())
 

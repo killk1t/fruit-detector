@@ -4,7 +4,8 @@ path: datasets
 train:
   - own/train/images
   - kaggle_yolo/images     # стартовый Kaggle-набор (только train)
-  - openimages_yolo/images # груши и др. из Open Images V7 (только train), scripts/download_openimages.py
+  # Open Images сюда НЕ входит: его апельсины/бананы шумные (грейпфруты, лимоны, дольки). Вариант с яблоками и грушами
+  # из Open Images — data/data_oi.yaml (список пишет scripts/holdout_experiment.py)
   # отсутствующие папки scripts/train.py просто пропустит с предупреждением
 val: own/val/images         # своя проверочная часть: выбор лучшей эпохи и порога, веса на ней не обновляются
 names:
