@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-05 15:05 MSK by Nikita's Claude (final model on `main`; YOLO26 challenger running)._
+_Last updated: 2026-12-05 16:55 MSK by Nikita's Claude (model FROZEN: y11m_640_oi, TTA, conf 0.55; YOLO26 and label-fix retrain rejected)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -71,15 +71,20 @@ _Last updated: 2026-12-05 15:05 MSK by Nikita's Claude (final model on `main`; Y
   and trains `y11{s,m,l}_640_oi` (own train + Open Images apple/pear, `data/data_oi.yaml`), then evaluates every candidate on
   own val with/without TTA → `reports/candidates.md` + `reports/holdout_experiment.md`. `data/data.yaml` no longer pulls in
   Open Images (its orange/banana boxes are noisy).
-- **Final model (15:05, on `main`):** `weights/best.pt` = `y11m_640_oi` (YOLO11m, own train split + 149 Open Images
-  apple/pear photos, `data/data_oi.yaml`), `config.yaml`: conf 0.55 (swept on own val), `tta: true`, imgsz 640. Own val:
-  mAP50 0.892, mAP50:95 0.576, macro F1 0.842, count MAE 0.203 (`reports/own_val_metrics.md`). Chosen from 12 candidates
+- **Final model — FROZEN 16:40 (do not change weights, `config.yaml` model section or preprocessing):** `weights/best.pt` =
+  `y11m_640_oi` (YOLO11m, own train split + 149 Open Images apple/pear photos, `data/data_oi.yaml`, trained on `dataset`
+  labels `31660c8`), `config.yaml`: conf 0.55 (swept on own val), `tta: true`, imgsz 640. SHA-256 `7ef448ec…985c`: the
+  training checkpoint (`55929d30…`) with pickled albumentations objects removed (`scripts/strip_checkpoint.py`, tensors and
+  predictions identical, loads without albumentations). Own val after Nikita's banana label fixes (`dataset` `af832b1`, 9
+  frames, 1 in val): mAP50 0.891, mAP50:95 0.575, macro F1 0.840, count MAE 0.206 (`reports/own_val_metrics.md`; before the
+  fix 0.892 / 0.576 / 0.842 / 0.203). Rejected challengers: `y26l_640_oi` (best: NMS head + TTA, F1 0.802) and
+  `y11m_640_oi_fix` (retrain on fixed labels, F1 0.828 on corrected val; pre-set rule: adopt unless >0.01 worse). Chosen from 12 candidates
   (`reports/candidates.md`): tie on own val with `y11l_640`+TTA (no Open Images), broken by the cross-photographer test
   (`reports/holdout_experiment.md`: Open Images raised mAP50:95 in both directions). Training logs of every run in `runs/`
   (text only; images + all weights of the Saturday runs on branch `nikita/sat-runs`).
-- **Next (Sat, times in `docs/ROADMAP.md`):** YOLO26-large challenger `y26l_640_oi` training on the PC until ~16:15; it
-  replaces `weights/best.pt` only if it beats macro F1 0.842 **and** mAP50:95 0.576 on own val → **model frozen 17:30** →
-  README §4–§6 (Nikita's Claude) → `main` frozen 19:30 → tag + submit 20:00–20:30.
+- **Next (Sat, times in `docs/ROADMAP.md`):** README TODOs (Nikita's phone, §9 row, organizers' access) → `main` frozen
+  19:30 → tag `v1.0` + commit hash in README → submit 20:00–20:30. Sunday ~08:00: `predict_folder.py` on the organizers' set
+  with the frozen weights/threshold, nothing else changes.
 - **App (friend, PR #1 + PR #7 merged into `main`, checked on Platon's Mac):** UI for a low-vision user: dark high-contrast theme, three tasks «Что на фото / Найти фрукт / Сверить с заказом», big «Озвучить», shooting tips (`fruitscan/assist.py`); `tests/test_app.py` runs the whole app headless. `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that

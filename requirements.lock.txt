@@ -1,5 +1,6 @@
 # pip freeze from the environment where the app was checked: macOS (Apple M5), Python 3.12.16.
 # Windows/CUDA: install torch with CUDA from pytorch.org first, then this file or requirements.txt.
+albumentations==2.0.8   # only for training (--aug hard); version from the Windows training PC
 altair==6.3.0
 anyio==4.16.0
 attrs==26.1.0
