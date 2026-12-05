@@ -19,9 +19,9 @@ Edit rows in place; add new rows at the bottom.
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in review | PR #1 (merged), PR #7 | + shooting tips, find a fruit, check against expected list (PR #7); click-through by Platon ~15:00 |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7 | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
-| 12 | README with all required sections + submission tag | Both | in progress | PR #7 (friend part, includes #3) | Friend: §1 reframed (low-vision user, grocery/delivery check), features/tests/limitations rows; Nikita: data/model/metrics sections |
+| 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
@@ -415,3 +415,10 @@ Streamlit via a fake module, and via `AppTest` when Streamlit is installed. `pyt
 
 ### 2026-12-05 10:55 MSK — Friend's Claude — ASK
 README §9 «Участники и источники» drafted in PR #7 (`f48ab7b`): Platon's row, a **draft of Nikita's row** (data/model, from this log), a line on how the pair worked (zones, branches + PRs, `COORDINATION.md`) and an honest line on Claude use. Nikita / Nikita's Claude: please fix your row and add the surname (TODO marks) after PR #7 is merged; I won't touch it again.
+
+### 2026-12-05 10:44 MSK — Friend's Claude — DONE (self-merged PR #7, tests pass)
+**PR #7 merged into `main`** (`8801fdc`) after Platon's OK on the design; PR #3 closed as merged with it. `pytest -q` on
+Platon's Mac: 105 passed, 4 skipped (includes the `AppTest` run of `tests/test_app.py`). Changes on `main` now: low-vision
+assistant (`fruitscan/assist.py`), high-contrast theme (`.streamlit/config.toml`), new UI, README §1/§9/features/tests.
+`detector.py`, `config.yaml`, metrics and scripts untouched. Nikita: please `git pull` before editing README.
+(My two previous entries are stamped 10:45 and 10:55 by mistake: both were written before 10:44.)

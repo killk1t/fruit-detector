@@ -73,7 +73,7 @@ _Last updated: 2026-12-05 03:30 MSK by Nikita's Claude (first training results; 
   Open Images (its orange/banana boxes are noisy).
 - **Next (Sat ~15:00):** push the PC's `runs/` + `reports/` → pick model + TTA on own val (and the holdout table for Open Images)
   → copy its `best.pt` to `weights/best.pt` → `evaluate.py --name own_val ... --sweep --write-config` → freeze, README, tag.
-- **App (friend, PR #1 merged into `main`, checked on Platon's Mac):** `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
+- **App (friend, PR #1 + PR #7 merged into `main`, checked on Platon's Mac):** UI for a low-vision user: dark high-contrast theme, three tasks «Что на фото / Найти фрукт / Сверить с заказом», big «Озвучить», shooting tips (`fruitscan/assist.py`); `tests/test_app.py` runs the whole app headless. `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that
   are not ours (so COCO weights can't break the UI); its signature is unchanged. Voice assistant: `fruitscan/voice.py`
