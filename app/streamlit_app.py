@@ -653,7 +653,7 @@ def page_detect(db: HistoryDB) -> None:
         photo = pick_photo()
     if photo is None:
         with right:
-            source = st.session_state.get("source", "Камера")
+            source = st.session_state.get("source", "Файл")
             if source == "Видео":
                 title = "Выберите видео"
                 about = ("Помощник просмотрит ролик, посчитает каждый фрукт один раз и скажет результат вслух. "
@@ -900,6 +900,12 @@ def init_settings() -> None:
     st.session_state.setdefault("set_rate_name", "Обычно")
     st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
     st.session_state.setdefault("set_tiled", False)
+    st.session_state.setdefault("source", "Файл")  # по умолчанию — загрузка файла, а не камера
+    # Выбор источника и задачи не сбрасывается при переходе в «Историю» / «Настройки» и обратно: Streamlit стирает
+    # состояние виджетов, которых нет на странице, а повторное присваивание делает его обычным значением сессии.
+    for key in ("source", "mode", "find_class"):
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
     st.session_state.setdefault("set_access", False)  # 👓 — режим для слабовидящих; по умолчанию светлая тема
 
 

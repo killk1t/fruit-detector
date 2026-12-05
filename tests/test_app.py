@@ -280,6 +280,16 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert "Последнее фото" not in out and "По истории (2 фото): в среднем 180 мс, от 120 до 240 мс" in out
 
 
+def test_file_is_default_source_and_choice_survives_other_pages(app_env, monkeypatch):
+    state: dict = {}
+    out = _run_fake(monkeypatch, state, {})
+    assert state["source"] == "Файл" and "Выберите фото" in out  # не камера
+    _run_fake(monkeypatch, state, {"source": "Видео"})
+    _run_fake(monkeypatch, state, {"page": "Настройки"})
+    out = _run_fake(monkeypatch, state, {"page": "Проверка"})
+    assert state["source"] == "Видео" and "Выберите видео" in out
+
+
 def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
     state: dict = {"set_access": True}
     out = _run_fake(monkeypatch, state, {"source": "Камера"}, photo=_jpeg())
