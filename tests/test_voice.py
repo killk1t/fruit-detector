@@ -59,3 +59,11 @@ def test_speech_html_is_safe_and_has_controls():
     assert html.count("</script>") == 1  # единственный закрывающий тег — наш
     assert "Озвучить результат" in html and 'id="stop"' in html
     assert "if (true)" in html
+
+
+def test_compact_speech_button_with_own_label_is_escaped():
+    from fruitscan.voice import speech_html
+
+    page = speech_html("Примерно 100 килокалорий.", big=True, compact=True, label="🔊 Озвучить <КБЖУ>")
+    assert "min-height: 60px" in page and "&lt;КБЖУ&gt;" in page and 'aria-label="🔊 Озвучить &lt;КБЖУ&gt;"' in page
+    assert "min-height: 96px" in speech_html("x", big=True)  # обычная крупная кнопка не изменилась

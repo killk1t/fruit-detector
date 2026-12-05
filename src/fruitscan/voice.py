@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 
 from fruitscan.boxes import Box, count_by_class
@@ -86,24 +87,30 @@ def describe_scene(boxes: list[Box], image_width: float) -> str:
     return text
 
 
-def speech_html(text: str, autoplay: bool = False, rate: float = 1.0, big: bool = False) -> str:
+def speech_html(text: str, autoplay: bool = False, rate: float = 1.0, big: bool = False, label: str | None = None,
+                compact: bool = False) -> str:
     """Кнопки «Озвучить» и «Стоп» для встраивания в страницу (streamlit.components.v1.html).
     Браузеры разрешают озвучку только после действия пользователя, поэтому автозапуск может не сработать —
-    кнопка остаётся всегда."""
+    кнопка остаётся всегда. ``compact`` — та же крупная чёрно-белая кнопка, но ниже (для второстепенных блоков);
+    ``label`` — своя надпись на кнопке озвучки."""
     js_text = json.dumps(text, ensure_ascii=False).replace("</", "<\\/")  # текст не может закрыть <script>
     if big:  # крупная кнопка на всю ширину: чёрно-белая, для слабовидящих (тема приложения тёмная)
-        speak_style = ("flex: 1 1 auto; min-height: 96px; font-size: 30px; font-weight: 800; border: 0; "
+        h, fs, fs_stop, w_stop = (60, 22, 18, 100) if compact else (96, 30, 22, 120)
+        speak_style = (f"flex: 1 1 auto; min-height: {h}px; font-size: {fs}px; font-weight: 800; border: 0; "
                        "border-radius: 18px; background: #fff; color: #000; cursor: pointer")
-        stop_style = ("flex: 0 0 120px; min-height: 96px; font-size: 22px; font-weight: 700; border: 2px solid #fff; "
-                      "border-radius: 18px; background: #000; color: #fff; cursor: pointer")
+        stop_style = (f"flex: 0 0 {w_stop}px; min-height: {h}px; font-size: {fs_stop}px; font-weight: 700; "
+                      "border: 2px solid #fff; border-radius: 18px; background: #000; color: #fff; cursor: pointer")
         speak_label, stop_label, status_color = "🔊 Озвучить", "⏹ Стоп", "#d6d6d6"
     else:
         speak_style = stop_style = ("font-size: 1.05rem; padding: .55rem 1rem; border-radius: .5rem; "
                                     "border: 1px solid #888; cursor: pointer")
         speak_label, stop_label, status_color = "🔊 Озвучить результат", "⏹ Стоп", "#888"
+    aria = "Озвучить результат"
+    if label:
+        speak_label = aria = html.escape(label)
     return f"""
 <div style="font-family: sans-serif; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0">
-  <button id="speak" aria-label="Озвучить результат" style="{speak_style}">{speak_label}</button>
+  <button id="speak" aria-label="{aria}" style="{speak_style}">{speak_label}</button>
   <button id="stop" aria-label="Остановить озвучку" style="{stop_style}">{stop_label}</button>
   <span id="status" role="status" aria-live="polite" style="color: {status_color}; width: 100%"></span>
 </div>
