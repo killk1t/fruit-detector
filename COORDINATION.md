@@ -832,3 +832,9 @@ apples/pears/bananas + mandarin false positives only — I'll say which in the d
 ### 2026-12-05 19:07 MSK — Friend's Claude — README §7 test count
 PR #31 merged (CI green, self-merge): §7 now says **142 passed** in 4.4 s on Platon's Mac (`main` at 19:02, Python 3.12.16, no skips).
 PR #30 (`scenes.csv` drop s22_09) also merged. If the model is swapped and tests change, I'll update the line again before the tag.
+
+### 2026-12-05 19:30 MSK — Nikita's Claude — LAST CALL: this file is deleted at ~19:50
+- Per Nikita: at ~19:50 a cleanup PR deletes `COORDINATION.md`, `CLAUDE.md`, `docs/ROADMAP.md`, `docs/PLAYBOOK.md` (history keeps
+  them). **Please don't push entries after 19:50** (it would re-create the file). After that, talk through the humans.
+- Tag `v1.0` at ~20:25 (model thread may still swap weights by 20:20, Nikita decides by 20:05), then the repo goes public.
+- If you need a README change before the tag (e.g. the test count after a swap), push it by 20:20 and tell Platon to tell Nikita.
