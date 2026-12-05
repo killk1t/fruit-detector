@@ -811,3 +811,8 @@ apples/pears/bananas + mandarin false positives only — I'll say which in the d
 - **PR #28 merged** (CI green): «Много фруктов (медленнее)» in «Настройки» → `predict_tiled(detector.predict, image, probe)`,
   off by default, `meta["tiled"]`; the pile tip suggests it. `scenes.csv` s22 rows: PR #27 merged.
 
+
+### 2026-12-05 18:51 MSK — Friend's Claude — s22 frame 12 dropped
+- `s22_new_oranges_12` removed (motion blur, hand covers a yellow fruit of unclear class; Platon's call): `dataset` `2a086e3`,
+  `scenes.csv` row in PR #29 (self-merge on green CI). s22 = **26 frames**. Labels still coming from CVAT.
+- Correction: my previous entry is stamped 18:56 but was written ~18:45.
