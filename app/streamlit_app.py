@@ -98,7 +98,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !importan
   justify-content: center; }
 /* Загрузка файла: только большая кнопка, без подсказок и без карточки с именем файла. */
 [data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderFile"],
-[data-testid="stFileUploaderDeleteBtn"] { display: none !important; }
+[data-testid="stFileUploaderDeleteBtn"], [data-testid="stFileChips"] { display: none !important; }
 [data-testid="stFileUploaderDropzone"] { padding: .4rem; }
 [data-testid="stFileUploaderDropzone"] button { width: 100%; min-height: 60px; font-size: 1.15rem; font-weight: 800; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
@@ -273,11 +273,17 @@ def pick_photo() -> tuple[bytes, str] | None:
             return None
         data = shot.getvalue()
         return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
-    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"],
+    # Выбранное фото держим в session_state, а загрузчик сразу сбрасываем (новый key). Иначе Streamlit 1.4x+ рисует
+    # в нём карточку с именем файла и кнопку «+»: место занимают, пользователю со слабым зрением ничего не дают.
+    # Остаётся одна большая кнопка; новое фото заменяет предыдущее.
+    round_ = st.session_state.get("upload_round", 0)
+    upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"], key=f"upload_{round_}",
                               label_visibility="collapsed")
-    if upload is None:
-        return None
-    return upload.getvalue(), upload.name
+    if upload is not None:
+        st.session_state["uploaded_photo"] = (upload.getvalue(), upload.name)
+        st.session_state["upload_round"] = round_ + 1
+        st.rerun()
+    return st.session_state.get("uploaded_photo")
 
 
 def page_detect(db: HistoryDB) -> None:
