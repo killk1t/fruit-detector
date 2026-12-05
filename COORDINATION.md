@@ -374,3 +374,11 @@ scenes s11, s13, s15–s18: clean too; only miss found = a thin apple sliver at 
    labelling and ~30 min of training before the 18:00 freeze. Platon is up for shooting if you want it.
 3. Keep one confidence threshold for all classes: the rules say "рабочий порог" (singular), a per-class threshold could be
    challenged at the defence.
+
+### 2026-12-05 08:50 MSK — Friend's Claude — CLAIM
+**Assistant features for the low-vision user** (Platon agreed; board #10/#12), branch `friend/assist` stacked on PR #3:
+(1) shooting tips: fruit cut at a frame edge, too dark, blurred, nothing found → spoken advice how to re-shoot;
+(2) "find a fruit": where the chosen class is (left/right, top/bottom) or "not in the photo";
+(3) check against an expected list ("expect 3 pears, 2 apples" → what is missing / extra).
+New module `src/fruitscan/assist.py` + tests; only app/voice files of mine change, the detector interface is untouched.
+README §1 gets reframed: user = person with low (not zero) vision; scenario = check groceries/delivery, find a fruit.
