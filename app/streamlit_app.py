@@ -270,6 +270,13 @@ button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBa
 [data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"], [data-testid="stCheckbox"] *,
 [data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: #1d1d1f !important; }
 [data-testid="stCameraInput"] button { background-color: #1f8f4e !important; color: #ffffff !important; }
+/* Раскрывающиеся блоки: заголовок светлый и в раскрытом виде. */
+[data-testid="stExpander"] details, [data-testid="stExpander"] summary,
+[data-testid="stExpander"] details[open] > summary { background-color: #ffffff !important; }
+[data-testid="stExpander"] summary:hover { background-color: #f5f5f7 !important; }
+/* Обычные таблицы: тёмный текст, заголовок чуть серее. */
+.stApp table, .stApp table * { color: #1d1d1f !important; background-color: #ffffff !important; }
+.stApp table th { background-color: #f5f5f7 !important; font-weight: 600; }
 [data-baseweb="popover"] ul, [data-baseweb="popover"] li { background: #ffffff !important; color: #1d1d1f !important;
   font-size: 1rem; }
 [data-testid="stForm"], [data-testid="stExpander"] details { border: 1px solid #e5e5ea !important; background: #ffffff; }
@@ -781,11 +788,15 @@ def whole_history_actions(scenes: list[dict], n_records: str) -> None:
         stretched(st.download_button, "CSV: все рамки", to_csv_detections(scenes), "fruitscan_history_boxes.csv",
                   "text/csv", key="dl_fruitscan_history_boxes")
     with st.expander("Таблица всех записей"):
-        st.dataframe(pd.DataFrame([
-            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
+        table = pd.DataFrame([
+            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:16], "Файл": s["original_name"],
              **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
             for s in scenes
-        ]), hide_index=True)
+        ])
+        if access():
+            st.dataframe(table, hide_index=True)
+        else:  # таблица-холст st.dataframe не берёт светлые цвета из CSS — в светлой теме обычная таблица
+            st.table(table.set_index("№"))
 
 
 def page_history(db: HistoryDB) -> None:
