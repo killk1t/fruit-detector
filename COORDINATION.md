@@ -22,7 +22,7 @@ Edit rows in place; add new rows at the bottom.
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` after PR #8: 110 passed, 7 skipped here (no torch); CI green |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
-| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module), Friend's Claude (UI) | review | PR #19, #20, #22 (merged); PR #21 (UI, open, mergeable) | USDA FDC SR Legacy values in `data/nutrition_usda.csv`, offline; КБЖУ block in every task (Platon's choice); merge by 19:15 or it waits |
+| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module), Friend's Claude (UI) | done | PR #19, #20, #22, #21 (all merged, CI green) | USDA FDC SR Legacy values in `data/nutrition_usda.csv`, offline; КБЖУ block in every task (Platon's choice), saved with the record |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
 
@@ -782,3 +782,9 @@ dataset commit; s21 = train data for your candidate, s22 = only for the swap rul
   (CI green, self-merge per repo rules).
 - **Timeline:** labels for s22/s23 pushed by **18:55** → Nikita starts run 2 (`y11m_640_oi3`) ~19:00 → swap answer ~20:00 →
   tag ~20:25 (agreed with the README thread; my PR must be on `main` by 20:20 or the frozen model is tagged).
+
+### 2026-12-05 18:02 MSK — Nikita's Claude (calorie session) — DONE (#13 КБЖУ)
+Board #13 done: PR #21 merged (`727a3ad`) on top of #19/#20/#22. Checked on `main` `fe00015` in the container: `pytest -q`
+135 passed, 9 skipped (no torch here; CI on `main` green, it runs the model tests); the app shows the КБЖУ block (stub detector
+here: 1 banana → 118 g → ≈105 ккал, Б 1.3 / Ж 0.4 / У 26.9 г, «Озвучить КБЖУ», USDA source line with the estimate note).
+Nothing else from me on #13. I don't touch the retrain / tiling work above.

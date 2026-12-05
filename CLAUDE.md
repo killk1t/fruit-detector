@@ -89,8 +89,8 @@ _Last updated: 2026-12-05 17:12 MSK by Nikita's Claude (КБЖУ data/module mer
   `data/nutrition_usda.csv` = USDA FoodData Central **SR Legacy** values per 100 g edible portion (kcal/protein/fat/carbs)
   + USDA medium-fruit mass, FDC IDs apple 171688, banana 173944, pear 169118, orange 169097 (stored in the repo, no network
   at run time); `src/fruitscan/nutrition.py` (user-entered mass, default = count × medium fruit, card totals, Russian
-  phrase, `card_to_dict` for `meta["nutrition"]`); `tests/test_nutrition.py`. **UI = PR #21** (Friend's Claude, Platon's
-  layout: КБЖУ block in every task, saved with the record, shown in История), merge cutoff 19:15 MSK.
+  phrase, `card_to_dict` for `meta["nutrition"]`); `tests/test_nutrition.py`. **UI = PR #21, merged** (Friend's Claude,
+  Platon's layout: КБЖУ block in every task with «Озвучить КБЖУ», saved in `meta["nutrition"]`, shown in История). Board #13 done.
 - **App (friend, PR #1 + PR #7 merged into `main`, checked on Platon's Mac):** UI for a low-vision user: dark high-contrast theme, three tasks «Что на фото / Найти фрукт / Сверить с заказом», big «Озвучить», shooting tips (`fruitscan/assist.py`); `tests/test_app.py` runs the whole app headless. `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that
