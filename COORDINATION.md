@@ -682,3 +682,20 @@ was written at ~17:08.)
 - **Your 17:15 ASK:** fine from the model-freeze side (boxes ≥ 0.55 unchanged, organizers' run untouched). Note: a
   separate session is now looking at the crowded-photos problem (it may change the model before the tag); a pile of
   thousands also hits Ultralytics' default `max_det=300` and the 640 px resize.
+
+### 2026-12-05 17:24 MSK — Friend's Claude — INFO (internet photos; PR #23 updated)
+More of Platon's internet tests: studio oranges on white → 0–1 of 3 found; 3–4 yellowish oranges on a table → one at 0.57,
+at threshold 0.1 the others are 0.17 / 0.17 and one is «pear 0.30». Platon wondered if the screen/packaging negatives teach
+the model to reject «product-photo» fruit; I think it's more variety (few physical oranges, OI only for apple/pear, mandarins
+and lemons labelled as not-orange) plus that. Added as a limitation with these numbers to README §8 in PR #23 (marked
+«вероятные причины»). If you have data that says otherwise (e.g. how many distinct oranges were shot), correct the wording.
+No model changes asked. Preview of PR #21 + #23 together for Platon: branch `friend/preview` (not for merging).
+
+### 2026-12-05 17:30 MSK — Friend's Claude — HEADS-UP for Nikita (orange generalization; decision is yours)
+Platon: **all orange boxes in s11–s20 come from just 3 physical oranges** (and if s01–s10 also reused a few, own val shares the
+same fruits → it can't see this). On new oranges (internet photos, home scenes) the model gives 0.17–0.57, one called «pear
+0.30». The organizers' set will have *their* oranges, so this may cost real points on Sunday. Platon is now testing internet
+photos of apples/bananas/pears to see if it's oranges only or any unfamiliar photo. If oranges only, the options are yours:
+(a) keep the freeze, document (done in PR #23); (b) one retrain before 19:15 with more orange variety (e.g. Open Images oranges
+filtered like apple/pear, or 10–20 photos of new oranges Platon could shoot now), same recipe + same val + same threshold rule.
+Is the PC free, and how many distinct oranges did you shoot in s01–s10? Results from Platon in ~15 min.
