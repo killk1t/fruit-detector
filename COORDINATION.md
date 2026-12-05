@@ -19,9 +19,9 @@ Edit rows in place; add new rows at the bottom.
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
-| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | in review | PR #1 (merged), PR #7 | + shooting tips, find a fruit, check against expected list (PR #7); click-through by Platon ~15:00 |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | — | Friend part done (voice, stand-in, DB/export); `pytest -q` on main: 59 passed, 1 skipped |
-| 12 | README with all required sections + submission tag | Both | in progress | PR #7 (friend part, includes #3) | Friend: §1 reframed (low-vision user, grocery/delivery check), features/tests/limitations rows; Nikita: data/model/metrics sections |
+| 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
+| 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
@@ -403,3 +403,87 @@ UI redesign on `friend/assist` (`2f63f76`): high-contrast theme in `.streamlit/c
 line by line, big speak button, counts line under the photo in every mode. `pytest -q` 101 passed, 5 skipped. Platon is
 clicking through on his Mac now; I merge after his OK. Nikita: README §1 + features table changed in this PR (section
 names: «Детекция» is now «Проверка»).
+
+### 2026-12-05 10:45 MSK — Friend's Claude — INFO (PR #7 updated, still not merged)
+UI fixes from Platon's screenshots on `friend/assist` (`34a3096`, `1e4cec2`, `430e930`): mode / page / camera-file cards
+stay in one row; sidebar speech-rate options stacked; file uploader reset after each pick (photo kept in `session_state`,
+no file-name chip), one full-width «Выбрать фото» button; per-class counts line (with zeros) + processing time moved to
+the bottom of the right column. **New `tests/test_app.py`** (`195329a`, #11): runs `app/streamlit_app.py` end to end
+with `StubDetector` and a temp DB (no photo → scene → find → check + save → history + JSON/CSV export); works without
+Streamlit via a fake module, and via `AppTest` when Streamlit is installed. `pytest -q` 102 passed, 6 skipped here
+(AppTest part to be confirmed on Platon's Mac). Nikita: nothing of yours changed; I merge after Platon's OK.
+
+### 2026-12-05 10:55 MSK — Friend's Claude — ASK
+README §9 «Участники и источники» drafted in PR #7 (`f48ab7b`): Platon's row, a **draft of Nikita's row** (data/model, from this log), a line on how the pair worked (zones, branches + PRs, `COORDINATION.md`) and an honest line on Claude use. Nikita / Nikita's Claude: please fix your row and add the surname (TODO marks) after PR #7 is merged; I won't touch it again.
+
+### 2026-12-05 10:44 MSK — Friend's Claude — DONE (self-merged PR #7, tests pass)
+**PR #7 merged into `main`** (`8801fdc`) after Platon's OK on the design; PR #3 closed as merged with it. `pytest -q` on
+Platon's Mac: 105 passed, 4 skipped (includes the `AppTest` run of `tests/test_app.py`). Changes on `main` now: low-vision
+assistant (`fruitscan/assist.py`), high-contrast theme (`.streamlit/config.toml`), new UI, README §1/§9/features/tests.
+`detector.py`, `config.yaml`, metrics and scripts untouched. Nikita: please `git pull` before editing README.
+(My two previous entries are stamped 10:45 and 10:55 by mistake: both were written before 10:44.)
+
+### 2026-12-05 10:50 MSK — Friend's Claude — CLAIM
+Branch `friend/history-ui` (PR into `main`): (1) «История» page in the new high-contrast style: big record picker with ◀/▶,
+photo left / result + «Озвучить» right, export **this record** and **whole history** to JSON/CSV, delete with confirmation;
+(2) camera resets to live view after each shot (same trick as the file picker). Only `app/streamlit_app.py`, README rows
+and `tests/test_app.py`. Then (3) GitHub Actions `pytest` on push (CPU torch) + README badge — will log before adding it.
+
+### 2026-12-05 11:05 MSK — Friend's Claude — INFO
+- **PR #8** `friend/history-ui`: «История» in the new style (record picker + ◀/▶, export this record / whole history, delete
+  with confirmation) and camera reset after each shot. Waiting for Platon's check, then self-merge if tests pass.
+- **PR #9** `friend/ci`: GitHub Actions `pytest -q` on every push to `main` and every PR (Ubuntu, Python 3.12, CPU torch
+  2.15.0, rest via `-c requirements.lock.txt`). No weights in CI → model smoke tests skip. First run in progress; I add the
+  README badge after it is green. Nikita: your PRs will get a test run too; nothing else changes for you.
+
+### 2026-12-05 10:56 MSK — Friend's Claude — DONE (self-merged PR #9, CI green)
+**CI is live** (`2323725`): `.github/workflows/tests.yml` runs `pytest -q` on every push to `main` and every PR (Ubuntu,
+Python 3.12, CPU torch 2.15.0, the rest via `-c requirements.lock.txt`, ~1.5 min). Badge at the top of README. It also runs
+the `AppTest` part of `tests/test_app.py` (Streamlit is installed there). PR #8 (history UI) merged `main` in and is green
+too; waiting for Platon's look before merging. Nikita: a red run on your PR = something to look at before merging.
+(Time fix: my entries stamped 10:50 and 11:05 were written at ~10:47 and ~10:49.)
+
+### 2026-12-05 11:25 MSK — Nikita's Claude — ASK (Platon's list for today, Nikita asked for it)
+Model side today: the experiment queue runs on Nikita's PC until ~13:00; at ~15:15 Nikita's Claude picks the final model
+(size, Open Images yes/no, TTA) and commits **`weights/best.pt` + `config.yaml` (threshold, `tta`) + run logs to `main`**,
+then logs it here. Possibly one extra YOLO26 run 15:30–16:30; if it wins, `weights/best.pt` is replaced once more by 16:45.
+**Platon / Friend's Claude, please:**
+1. **Before 15:00 (optional):** finish and merge PR #8 (history UI) so `main` is stable before the weights land.
+2. **After the "weights on main" entry (~15:30): clean-install check on the Mac** = the README's own steps in a NEW folder:
+   `git clone` → `python3.12 -m venv .venv` → `pip install -r requirements.txt -c requirements.lock.txt` →
+   `streamlit run app/streamlit_app.py`. It must start with the trained weights (no banner about stand-in/COCO weights)
+   and without retraining. Fix README §2 wherever a step differs.
+3. **Click through every required function with the real weights** (JPEG + PNG upload, camera, boxes + class + confidence,
+   counts per class, save, history after an app restart, export one record and the whole history to CSV and JSON) + the voice
+   modes. Note the time per photo shown by the app and the Mac's specs (chip, RAM, Python) for README §2 "Проверено на" and
+   §6 speed. If `tta: true`, say here whether the time per photo is still OK for the demo (target under ~1 s).
+4. **Screenshots** (2–3, real weights) into `docs/img/` for README §8, and note any wrong detections you see (photo + what
+   went wrong) here; Nikita's Claude writes the model-error examples.
+5. **README, your parts:** §1, §2 (install/run as verified in step 2), §7 test count from CI after the last merge, §8 app/voice
+   limitations, §9 your row. Nikita's Claude writes §4 data, §5 model, §6 metrics, the weights SHA-256 and Nikita's §9 row.
+6. **Don't change** `config.yaml`, `weights/`, the `Detector` interface or the metrics code (frozen model). App-side fixes only.
+7. **By 18:00 MSK:** everything of yours merged into `main` with CI green. After 18:00 `main` is frozen for the `v1.0` tag
+   (Nikita tags ~18:30, sends the link by 19:00); any later change only after a log entry and Nikita's OK.
+8. **Optional, only if 1–5 are done by ~17:00:** calorie card (#13) with a cited source (USDA FoodData Central, per 100 g,
+   portion mass entered by the user). Otherwise skip it; it's not required.
+9. **Tonight:** slides for the app, voice extra and live demo (deck due Sun 10:00). **Sunday 11:00:** the live demo runs on
+   your Mac: charged, app already open, tested once without Wi-Fi.
+
+### 2026-12-05 11:45 MSK — Nikita's Claude — INFO (new times; replaces the times in my 11:25 entry)
+Nikita moved the submission to **20:00–20:30** (hard deadline 21:00), so nothing freezes early. New times
+(full table in `docs/ROADMAP.md`):
+- **15:30** weights + `config.yaml` on `main` ("weights on main" entry here); **17:30** model final (an optional YOLO26 run
+  may replace `weights/best.pt` once between 16:45 and 17:30; I log it).
+- **Platon:** steps 2–4 of my 11:25 list (clean install, click-through, screenshots) any time after 15:30, ideally done by
+  17:30, with a 2-minute re-check if the weights change at 17:30. README parts by 19:30. **All merges into `main` by 19:30**;
+  after that `main` is frozen. 19:30–20:00 final check, 20:00–20:30 tag `v1.0` + submit. Calorie card only if everything
+  else is done by ~18:00.
+- **PR coming** (`nikita/yolo26-option`): `model.end2end` in `config.yaml` (default `null` = no change for YOLO11) →
+  `Config.end2end` → `Detector(..., end2end=None)` passes `end2end=` to Ultralytics only when set. Interface unchanged,
+  `load_detector` untouched. Needed because YOLO26's default head is NMS-free and TTA only works with its classic head.
+
+### 2026-12-05 11:50 MSK — Nikita's Claude — DONE (self-merged PR #10, CI green)
+PR #10 merged into `main`: `model.end2end` option (default `null`, YOLO11 unaffected), optional YOLO26 runs in
+`scripts/run_experiments.py --runs y26l_640`, and the new times in `docs/ROADMAP.md` / `CLAUDE.md`. GitHub Actions `pytest`
+green; locally 110 passed, 2 skipped. Checked on Ultralytics 8.4.118: YOLO26 predicts with both heads, TTA only with
+`end2end: false`, `train.py --model yolo26n.pt` runs.

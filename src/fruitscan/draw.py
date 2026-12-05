@@ -20,8 +20,8 @@ def _font(size: int) -> ImageFont.ImageFont:
 def draw_boxes(image: Image.Image, boxes: list[Box], russian: bool = True, show_conf: bool = True) -> Image.Image:
     img = image.convert("RGB").copy()
     draw = ImageDraw.Draw(img)
-    line = max(2, round(min(img.size) / 250))
-    font = _font(max(12, round(min(img.size) / 40)))
+    line = max(3, round(min(img.size) / 160))  # толще, чем обычно: интерфейс рассчитан на слабое зрение
+    font = _font(max(14, round(min(img.size) / 28)))
     for b in boxes:
         color = CLASS_COLORS.get(b.class_name, (0, 120, 255))
         draw.rectangle([b.x1, b.y1, b.x2, b.y2], outline=color, width=line)
