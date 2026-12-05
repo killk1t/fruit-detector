@@ -565,4 +565,4 @@ stamped 15:25 but was written at ~15:16.)
   `albumentations==2.0.8` (the PC's training version) pinned in `requirements.lock.txt`. **Platon: please `git pull` before screenshots/demo**
   (same predictions, only the file hash changed).
 - PR #15 `nikita/label-fixes` (README §4–§7 numbers, YOLO26 + retrain rows, reports; text logs of `y26l_640_oi` and
-  `y11m_640_oi_fix` copied from `nikita/sat-runs` `be2d36e`, where their images and weights stay). Self-merge when CI is green.
+  `y11m_640_oi_fix` copied from `nikita/sat-runs` `be2d36e`, where their images and weights stay). **Self-merged 16:50 MSK, CI green** (`e197183`).
