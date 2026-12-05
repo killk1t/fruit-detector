@@ -1,0 +1,11 @@
+path: C:\dev\fruit-detector\datasets
+train:
+- C:\dev\fruit-detector\datasets\own\train\images
+- C:\dev\fruit-detector\datasets\holdout\oi_apple_pear.txt
+- C:\dev\fruit-detector\datasets\openimages_extra\images
+val: C:\dev\fruit-detector\datasets\own\val\images
+names:
+  0: apple
+  1: banana
+  2: pear
+  3: orange

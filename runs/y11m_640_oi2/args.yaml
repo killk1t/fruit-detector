@@ -1,0 +1,131 @@
+task: detect
+mode: train
+model: yolo11m.pt
+data: C:\dev\fruit-detector\runs\y11m_640_oi2_data.yaml
+epochs: 100
+time: null
+patience: 30
+batch: 16
+imgsz: 640
+save: true
+save_period: -1
+cache: false
+device: '0'
+workers: 4
+project: C:\dev\fruit-detector\runs
+name: y11m_640_oi2
+exist_ok: false
+pretrained: true
+cls_remap: true
+optimizer: auto
+verbose: true
+seed: 0
+deterministic: true
+single_cls: false
+rect: false
+cos_lr: false
+close_mosaic: 10
+resume: false
+amp: true
+fraction: 1.0
+profile: false
+freeze: null
+multi_scale: 0.0
+compile: false
+channels_last: false
+overlap_mask: true
+mask_ratio: 4
+dropout: 0.0
+val: true
+split: val
+save_json: false
+conf: null
+iou: 0.7
+max_det: 300
+quantize: null
+dnn: false
+plots: true
+end2end: null
+source: null
+vid_stride: 1
+stream_buffer: false
+visualize: false
+augment: false
+agnostic_nms: false
+classes: null
+retina_masks: false
+embed: null
+show: false
+save_frames: false
+save_txt: false
+save_conf: false
+save_crop: false
+show_labels: true
+show_conf: true
+show_boxes: true
+line_width: null
+format: torchscript
+keras: false
+optimize: false
+dynamic: false
+simplify: true
+opset: null
+workspace: null
+nms: false
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+distill_model: null
+dis: 6.0
+box: 7.5
+cls: 0.5
+cls_pw: 0.0
+dfl: 1.5
+pose: 12.0
+kobj: 1.0
+rle: 1.0
+angle: 1.0
+dlog: 1.0
+dgrad: 0.5
+dlam: 1.0
+nbs: 64
+hsv_h: 0.015
+hsv_s: 0.8
+hsv_v: 0.6
+degrees: 10.0
+translate: 0.15
+scale: 0.6
+shear: 0.0
+perspective: 0.0005
+flipud: 0.0
+fliplr: 0.5
+bgr: 0.0
+mosaic: 1.0
+mixup: 0.1
+cutmix: 0.0
+copy_paste: 0.0
+copy_paste_mode: flip
+auto_augment: randaugment
+erasing: 0.4
+cfg: null
+tracker: tracktrack.yaml
+augmentations:
+- RandomBrightnessContrast(p=0.4, brightness_by_max=True, brightness_limit=(-0.45,
+  0.25), contrast_limit=(-0.3, 0.3), ensure_safe_range=False)
+- RandomGamma(p=0.3, gamma_limit=(60.0, 160.0))
+- RandomShadow(p=0.2, num_shadows_limit=(1, 2), shadow_dimension=5, shadow_intensity_range=(0.3,
+  0.7), shadow_roi=(0.0, 0.0, 1.0, 1.0))
+- MotionBlur(p=0.15, allow_shifted=True, angle_range=(0.0, 360.0), blur_limit=(3,
+  9), direction_range=(-1.0, 1.0))
+- GaussianBlur(p=0.1, blur_limit=(3, 7), sigma_limit=(0.5, 3.0))
+- GaussNoise(p=0.2, mean_range=(0.0, 0.0), noise_scale_factor=1.0, per_channel=True,
+  std_range=(0.02, 0.08))
+- ISONoise(p=0.1, color_shift=(0.01, 0.05), intensity=(0.1, 0.5))
+- ImageCompression(p=0.2, compression_type='jpeg', quality_range=(40, 90))
+- CLAHE(p=0.05, clip_limit=(1.0, 4.0), tile_grid_size=(8, 8))
+- ToGray(p=0.02, method='weighted_average', num_output_channels=3)
+save_dir: C:\dev\fruit-detector\runs\y11m_640_oi2
