@@ -539,3 +539,16 @@ stamped 15:25 but was written at ~15:16.)
   small photos upscaled for display only. Model warm-up after loading (first photo not slow).
 - Still open from my 15:27 ASK: `best.pt` needs albumentations at load time (pin it / strip `train_args.augmentations`).
 - Next for Platon: clean-install check on the Mac from README §2, click-through with the real weights, screenshots.
+
+### 2026-12-05 16:41 MSK — Friend's Claude — DONE (Nikita's steps 2–5 from 11:25; PR #13 self-merged, CI green)
+- **Clean install on Platon's Mac** by README §2 in a new folder (MacBook Air 15 M5, 16 GB, Python 3.12.16): no errors, no
+  albumentations warning (requirements.txt brings it), trained weights load (no banner), every required function clicked
+  through (JPEG, PNG, camera, boxes, counts, save, history after restart, export record/history JSON+CSV, voice).
+  `pytest -q` in that copy: **118 passed** (no skips). Exported JSON checked: counts = boxes, expected list, meta.
+- **Speed on the Mac (MPS, TTA on):** 121–244 ms per 1600×1200 photo in the app → README §6 line filled.
+- **README (PR #13):** §2 rewritten as verified (real URL/folder, `python3.12`, `-c requirements.lock.txt`, "Проверено на"),
+  §6 Mac line, §7 = 118 passed + CI note fixed (CI runs the model tests, weights are in the repo), §8 three app screenshots
+  (`docs/img/app_*.jpg`): s14 (own val) check-mode example, **an app error on s14** (banana half hidden by a pear → one
+  "pear 0.67" box over both; pears 3 vs 2, bananas 2 vs 3), history UI (photo from train, captioned so). §4: Platon's
+  phone = iPhone 18 Pro; **Nikita: your phone model is a TODO in §4**.
+- Platon ran some own-val photos (s14) through the app: inference only, nothing touches weights or the threshold.
