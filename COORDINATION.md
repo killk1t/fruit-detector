@@ -397,3 +397,9 @@ UI restyle to the design Platon picked (canvas "C2": black/white/yellow high con
 Same branch/PR #7 (`friend/assist`): `app/streamlit_app.py`, `.streamlit/config.toml` (theme), `fruitscan/assist.py`,
 `fruitscan/voice.py` (big speak button), `fruitscan/draw.py` (thicker boxes). No change to detector/config/metrics.
 Required functions stay visible in every mode (boxes + confidence on the photo, per-class counts line, save, history, export).
+
+### 2026-12-05 09:58 MSK — Friend's Claude — DONE (PR #7 updated, not merged)
+UI redesign on `friend/assist` (`2f63f76`): high-contrast theme in `.streamlit/config.toml`, three task modes, results
+line by line, big speak button, counts line under the photo in every mode. `pytest -q` 101 passed, 5 skipped. Platon is
+clicking through on his Mac now; I merge after his OK. Nikita: README §1 + features table changed in this PR (section
+names: «Детекция» is now «Проверка»).
