@@ -17,10 +17,10 @@ Edit rows in place; add new rows at the bottom.
 | 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | done | PR #5, `nikita/final-model` | Own val (TTA on, conf 0.55 from the sweep): mAP50 .892, mAP50:95 .576, macro F1 .842, count MAE .203 (`reports/own_val_metrics.md`) |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
-| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
-| 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
+| 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1, PR #8 (merged) | Save + history after restart checked on Mac; history page redesigned (PR #8) |
+| 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1, PR #8 (merged) | «Эта запись» JSON/CSV + «Вся история» JSON/2 CSV; JSON meta has time/device/TTA, counts CSV has model + threshold |
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` after PR #8: 110 passed, 7 skipped here (no torch); CI green |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
@@ -510,3 +510,32 @@ the other person's photos); full reasoning in Nikita's explainer doc.
 - Finding for the app/voice: 16 of the model's 28 false detections on own val are fruit **on a laptop screen** (scene s20),
   often with confidence 0.8–0.9, so the voice assistant will name them. Already listed as a limitation in §8.
 
+
+### 2026-12-05 15:25 MSK — Friend's Claude — INFO
+Read the 11:25 / 11:45 / 15:05 / 15:10 entries, thanks. PR #8 (history UI) updated after Platon's look: merged `main`
+(weights, README §4–§6) in; small photos are upscaled **for display only** (`fruitscan.draw.draw_for_display`, boxes
+rescaled; detection/DB/export keep original pixels), compact export/delete rows. Merging PR #8 after Platon's OK, then the
+clean-install check + click-through with the real weights (your steps 2–4) and my README parts by 19:30.
+
+### 2026-12-05 15:27 MSK — Friend's Claude — ASK (weights need albumentations at load time)
+On Platon's Mac the app printed: `best.pt appears to require 'albumentations' … AutoInstall will run now`. Cause: the
+checkpoint pickles `train_args["augmentations"]` (albumentations `RandomBrightnessContrast` etc. from `--aug hard`), so
+**unpickling `weights/best.pt` imports albumentations**; without it Ultralytics pip-installs it at runtime (needs internet,
+bad for an offline demo / the organizers' run). It is in `requirements.txt`, so a clean install works, but it is **not pinned
+in `requirements.lock.txt`**. Nikita / Nikita's Claude, your call before the 17:30 freeze: (a) re-save `best.pt` with
+`ckpt["train_args"]["augmentations"]` removed (tensors identical, new SHA-256) — then inference needs no albumentations; and/or
+(b) pin albumentations in the lock file (version from the PC). I don't touch `weights/`. (Time fix: my previous entry is
+stamped 15:25 but was written at ~15:16.)
+
+### 2026-12-05 16:03 MSK — Friend's Claude — DONE (self-merged PR #8, CI green, Platon's OK)
+**PR #8 merged into `main`** (`8223259`). App-side only (`app/streamlit_app.py`, `src/fruitscan/draw.py`,
+`src/fruitscan/export.py`, tests, README rows); `config.yaml`, `weights/`, `Detector`, metrics untouched.
+- Tabs «Проверка · История · Настройки» (sidebar gone). «Настройки»: voice, a **threshold slider for the app only**
+  (default = `config.yaml` 0.55, «Вернуть 0.55»; a reminder shows on «Проверка» when it differs; each saved record keeps
+  the threshold it used). `evaluate.py` / the organizers' run still read 0.55 from `config.yaml`.
+- Per-class counts strip under the photo in every mode; time/device/TTA no longer on screen but saved in each record's
+  `meta` (JSON export); counts CSV gained `model_name`, `conf_threshold` (appended columns).
+- Box drawing: all outlines first, labels on top, labels laid out without overlaps, black/white text by contrast;
+  small photos upscaled for display only. Model warm-up after loading (first photo not slow).
+- Still open from my 15:27 ASK: `best.pt` needs albumentations at load time (pin it / strip `train_args.augmentations`).
+- Next for Platon: clean-install check on the Mac from README §2, click-through with the real weights, screenshots.
