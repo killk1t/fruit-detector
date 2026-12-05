@@ -204,11 +204,13 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert state["photo_round"] == 1 and state["photo"][1] == "test.jpg"
     assert "На фото" in out and "<image>" in out and "<speech>" in out
     assert "Обработка" not in out and "<dataframe>" not in out  # справочное — в «Настройках» и в JSON
+    assert "fs-cnts" in out and all(w in out for w in ("Яблоки", "Бананы", "Груши", "Апельсины", "Всего"))
     assert "ДЕМО-ЗАГЛУШКА" in out
 
     # Фото остаётся после сброса загрузчика; «Найти фрукт» → про груши.
     out = _run_fake(monkeypatch, state, {"mode": "find", "find_class": "pear"})
     assert "груш" in out.lower()
+    assert "fs-cnts" in out  # остальные виды видны и в «Найти фрукт»
 
     # «Сверить с заказом» с ожиданием двух груш → строки сверки и итог; сохраняем в историю.
     out = _run_fake(monkeypatch, state, {"mode": "check", "exp_pear": 2, "Сохранить в историю": True})

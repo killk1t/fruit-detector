@@ -139,6 +139,15 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
 .fs-summary div { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
 .fs-h2 { font-size: 1.3rem; font-weight: 800; margin: .6rem 0 .3rem; }
+/* Полоса «сколько каждого вида» под фото: все четыре вида и всего; нули приглушены. */
+.fs-cnts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: .6rem 0 .4rem; }
+.fs-cnt { border: 2px solid #5c5c5c; border-radius: 12px; padding: .35rem .7rem; display: flex; align-items: baseline;
+  justify-content: space-between; gap: .4rem; min-width: 0; }
+.fs-cnt span { font-size: .95rem; font-weight: 700; color: #d6d6d6; overflow: hidden; text-overflow: ellipsis; }
+.fs-cnt b { font-size: 1.5rem; font-weight: 800; }
+.fs-cnt.zero { opacity: .5; }
+.fs-cnt.total { border-color: #fff; }
+@media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
 /* Выбор записи в истории — крупная плашка, как кнопки. */
 [data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 64px; font-size: 1.25rem; font-weight: 800;
@@ -235,6 +244,16 @@ def speak_button(text: str, slot: str, key: str) -> None:
 
 
 # ---------------- Блоки результата ----------------
+def counts_strip(counts: dict) -> None:
+    """Сколько каждого вида — под фото во всех задачах, включая нули (обязательная функция ТЗ: количество объектов
+    каждого класса). В «Найти фрукт» так видно и остальные фрукты на фото."""
+    cells = "".join(f"<div class='fs-cnt{' zero' if counts[c] == 0 else ''}'><span>{esc(PLURAL_SHORT[c])}</span>"
+                    f"<b>{counts[c]}</b></div>" for c in CLASS_NAMES)
+    cells += f"<div class='fs-cnt total'><span>Всего</span><b>{sum(counts.values())}</b></div>"
+    st.markdown(f"<div class='fs-cnts' role='group' aria-label='Количество по видам'>{cells}</div>",
+                unsafe_allow_html=True)
+
+
 def tips_block(tips: list[str]) -> None:
     for tip in tips:
         st.markdown(f"<div class='fs-tip' role='note'>💡 {esc(tip)}</div>", unsafe_allow_html=True)
@@ -368,6 +387,7 @@ def page_detect(db: HistoryDB) -> None:
         if abs(conf - float(cfg.conf_threshold)) > 1e-9:  # чтобы не забыть, что порог меняли
             st.caption(f"Порог уверенности изменён в «Настройках»: {conf:.2f} (обычно {cfg.conf_threshold:.2f}).")
         st.image(draw_for_display(image, shown))
+        counts_strip(counts)
         tips_block(tips)
 
     with right:
@@ -383,7 +403,7 @@ def page_detect(db: HistoryDB) -> None:
 
         with st.form("save_form", clear_on_submit=True):
             note = st.text_input("Заметка к сцене (необязательно)")
-            if st.form_submit_button("Сохранить в историю", type="primary"):
+            if stretched(st.form_submit_button, "Сохранить в историю", type="primary"):
                 model_name = cfg.model_name if loaded.mode == "trained" else f"{detector.weights.name} ({loaded.mode})"
                 scene_id = db.save_scene(
                     data, boxes, original_name=photo_name, model_name=model_name,
@@ -499,6 +519,7 @@ def page_history(db: HistoryDB) -> None:
     with left:
         if path.exists():
             st.image(draw_for_display(open_image(path), scene["boxes"]))
+            counts_strip(scene["counts"])
         else:
             st.error(f"Файл изображения не найден: {path}")
         when = scene["created_at"]
