@@ -69,7 +69,7 @@ def to_boxes(names: dict[int, str], xyxy: list, confs: list, cls_ids: list) -> l
 
 class Detector:
     def __init__(self, weights: str | Path, imgsz: int = 640, iou_nms: float = 0.6, device: str = "auto",
-                 allow_download: bool = False, tta: bool = False):
+                 allow_download: bool = False, tta: bool = False, end2end: bool | None = None):
         from ultralytics import YOLO  # импорт здесь, чтобы тесты без ultralytics не падали
 
         self.weights = Path(weights)
@@ -83,11 +83,14 @@ class Detector:
         self.imgsz = imgsz
         self.iou_nms = iou_nms
         self.tta = tta  # augment=True: Ultralytics also runs flipped / rescaled copies and merges the boxes
+        # YOLO26 has two heads: NMS-free (default) and the classic one with NMS. TTA works only with the classic one.
+        self.end2end = end2end  # None = the model's default; ignored by YOLO11
         self.device = pick_device(device)
 
     @classmethod
     def from_config(cls, cfg: Config) -> "Detector":
-        return cls(cfg.weights, imgsz=cfg.imgsz, iou_nms=cfg.iou_nms, device=cfg.device, tta=cfg.tta)
+        return cls(cfg.weights, imgsz=cfg.imgsz, iou_nms=cfg.iou_nms, device=cfg.device, tta=cfg.tta,
+                   end2end=cfg.end2end)
 
     def predict(self, image: Image.Image | str | Path, conf: float) -> list[Box]:
         # Всегда отдаём модели уже повёрнутую по EXIF картинку — так же, как её видели при разметке.
@@ -95,6 +98,7 @@ class Detector:
         result = self.model.predict(
             source=image, conf=conf, iou=self.iou_nms, imgsz=self.imgsz,
             device=self.device, augment=self.tta, verbose=False,
+            **({} if self.end2end is None else {"end2end": self.end2end}),
         )[0]
         return to_boxes(self.names, result.boxes.xyxy.tolist(), result.boxes.conf.tolist(), result.boxes.cls.tolist())
 

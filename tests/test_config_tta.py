@@ -55,9 +55,43 @@ def test_detector_forwards_tta_as_augment():
 
     det = Detector.__new__(Detector)  # skip __init__: no weights file needed
     det.model, det.names = FakeModel(), {0: "apple"}
-    det.imgsz, det.iou_nms, det.device = 640, 0.6, "cpu"
+    det.imgsz, det.iou_nms, det.device, det.end2end = 640, 0.6, "cpu", None
     for flag in (False, True):
         det.tta = flag
         boxes = det.predict(Image.new("RGB", (8, 8)), conf=0.4)
         assert calls["augment"] is flag
         assert [b.class_name for b in boxes] == ["apple"]
+
+
+def test_end2end_defaults_to_none_and_reads_bool(tmp_path):
+    assert Config.load(_write(tmp_path, "")).end2end is None
+    assert Config.load(_write(tmp_path, "  end2end: false\n")).end2end is False
+    assert Config.load(_write(tmp_path, "  end2end: null\n")).end2end is None
+
+
+def test_detector_passes_end2end_only_when_set():
+    pytest.importorskip("ultralytics")
+    from fruitscan.detector import Detector
+
+    calls = {}
+
+    class FakeBoxes:
+        xyxy = types.SimpleNamespace(tolist=lambda: [])
+        conf = types.SimpleNamespace(tolist=lambda: [])
+        cls = types.SimpleNamespace(tolist=lambda: [])
+
+    class FakeModel:
+        def predict(self, **kw):
+            calls.clear()
+            calls.update(kw)
+            return [types.SimpleNamespace(boxes=FakeBoxes())]
+
+    det = Detector.__new__(Detector)
+    det.model, det.names = FakeModel(), {0: "apple"}
+    det.imgsz, det.iou_nms, det.device, det.tta = 640, 0.6, "cpu", False
+    det.end2end = None
+    det.predict(Image.new("RGB", (8, 8)), conf=0.4)
+    assert "end2end" not in calls  # YOLO11 and the YOLO26 default: Ultralytics decides
+    det.end2end = False
+    det.predict(Image.new("RGB", (8, 8)), conf=0.4)
+    assert calls["end2end"] is False

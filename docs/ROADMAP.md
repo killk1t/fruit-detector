@@ -43,13 +43,21 @@ session. That needs the Claude desktop app installed and signed in on the PC, an
 
 ## Saturday 5 Dec: afternoon (humans back ~15:00)
 
+Revised at 11:35 (Nikita): submit between **20:00 and 20:30**, so `main` stays open until 19:30. Hard deadline 21:00.
+
 | MSK | Who | What | Done when |
 |---|---|---|---|
-| 15:00–16:30 | N, P | Run the app on real weights on both computers: upload, camera, boxes, counts, voice, save, restart, history, export. Take screenshots for `docs/img/` and 3–5 examples of model mistakes. Note speed + hardware. | everything clicked once on each machine |
-| 16:30–18:00 | N, P, C | README: fill every TODO, metrics tables, data stats, who did what; `pip freeze > requirements.lock.txt` on Windows too; `pytest -q` green on both machines | no TODO left, tests green |
-| 18:00–19:00 | N | Final commit, `git tag v1.0 && git push --tags`, commit hash into README, check the repo is accessible to the organizers | **submit the link by 19:00** (2 h buffer) |
+| 15:00–15:30 | N | Photo of the two tables printed by `scripts/run_experiments.py`; push the run logs and reports from the PC | tables in the chat, logs on GitHub |
+| 15:30 | C | Pick size, Open Images yes/no and TTA on own val + the cross-photographer table; commit `weights/best.pt`, `config.yaml`, run logs to `main` | "weights on main" in `COORDINATION.md` |
+| 15:30–16:45 | PC | Optional YOLO26 run, unattended: `python scripts/run_experiments.py --runs y26l_640` (or `y26l_640_oi`) | its tables printed |
+| 15:45–17:30 | N, P | App on real weights: clean install from the README on the Mac, click through every required function, screenshots for `docs/img/`, 3–5 model mistakes, speed + hardware | everything clicked once on each machine |
+| 17:00–17:30 | C | YOLO26 verdict; if it wins clearly, replace `weights/best.pt` and re-sweep the threshold. **Model frozen at 17:30** | final `config.yaml` on `main` |
+| 17:30–19:30 | N, P, C | README: fill every TODO, metrics tables, data stats, who did what; tests green on GitHub Actions | no TODO left, CI green |
+| 19:30 | N, P | Last merges into `main`; after this **`main` is frozen** | no open PRs |
+| 19:30–20:00 | N, C | Final check: fresh clone starts the app with the weights, CI green, README links work, repo accessible to the organizers | checklist done |
+| 20:00–20:30 | N | `git tag v1.0 && git push --tags`, commit hash into README, **submit the link** | link sent |
 | **21:00** | | **Hard deadline: repo link in the organizers' form** | |
-| 19:00–22:00 | N, P, C | Slides (5 minutes): problem and user, demo, data, model, own-val metrics, limitations, who did what. Leave a slot for organizers' metrics. One rehearsal. | deck ready except organizers' numbers |
+| 20:30–23:00 | N, P, C | Slides (5 minutes): problem and user, demo, data, model, own-val metrics, limitations, who did what. Leave a slot for organizers' metrics. One rehearsal. | deck ready except organizers' numbers |
 
 ## Sunday 6 Dec
 

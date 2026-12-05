@@ -44,4 +44,18 @@ def test_candidates_table(tmp_path):
     (tmp_path / "cand_y11s_640_tta_metrics.json").write_text(json.dumps(rep), encoding="utf-8")
     table = rx.candidates_table(tmp_path, ["y11s_640", "y11m_640"])
     rows = table.splitlines()[2:]
-    assert rows == ["| y11s_640 | on | 0.45 | 0.800 | 0.550 | 0.790 | 0.250 | 0.50 | 0.70 | 12.3 |"]
+    assert rows == ["| y11s_640 | - | on | 0.45 | 0.800 | 0.550 | 0.790 | 0.250 | 0.50 | 0.70 | 12.3 |"]
+
+
+def test_yolo26_runs_are_optional_and_evaluated_three_ways():
+    optional = {r.name for r in rx.TRAIN_QUEUE if r.optional}
+    assert optional and all(n.startswith("y26") for n in optional)
+    y26 = next(r for r in rx.TRAIN_QUEUE if r.name == "y26l_640")
+    cmd = rx.train_cmd(y26, 150)
+    assert cmd[cmd.index("--epochs") + 1] == "200" and cmd[cmd.index("--patience") + 1] == "50"
+    assert rx.eval_modes("y26l_640") == [(False, None), (False, False), (True, False)]
+    assert rx.eval_modes("y11l_640") == [(False, None), (True, None)]
+    assert rx.eval_name("y26l_640", True, False) == "cand_y26l_640_nms_tta"
+    nms = rx.eval_cmd("y26l_640", False, False)
+    assert nms[nms.index("--end2end") + 1] == "off"
+    assert "--end2end" not in rx.eval_cmd("y11l_640", True)

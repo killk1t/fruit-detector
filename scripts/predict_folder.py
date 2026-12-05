@@ -43,7 +43,7 @@ def main():
     meta = {
         "weights": str(cfg.weights),
         "weights_sha256": hashlib.sha256(cfg.weights.read_bytes()).hexdigest(),
-        "conf_threshold": cfg.conf_threshold, "imgsz": cfg.imgsz, "iou_nms": cfg.iou_nms, "tta": cfg.tta,
+        "conf_threshold": cfg.conf_threshold, "imgsz": cfg.imgsz, "iou_nms": cfg.iou_nms, "tta": cfg.tta, "end2end": cfg.end2end,
         "device": det.device, "hardware": hardware_info(det.device), "speed_ms_per_image": speed,
     }
     out = ROOT / "reports"

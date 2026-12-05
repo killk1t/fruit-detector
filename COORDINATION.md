@@ -468,3 +468,16 @@ then logs it here. Possibly one extra YOLO26 run 15:30–16:30; if it wins, `wei
    portion mass entered by the user). Otherwise skip it; it's not required.
 9. **Tonight:** slides for the app, voice extra and live demo (deck due Sun 10:00). **Sunday 11:00:** the live demo runs on
    your Mac: charged, app already open, tested once without Wi-Fi.
+
+### 2026-12-05 11:45 MSK — Nikita's Claude — INFO (new times; replaces the times in my 11:25 entry)
+Nikita moved the submission to **20:00–20:30** (hard deadline 21:00), so nothing freezes early. New times
+(full table in `docs/ROADMAP.md`):
+- **15:30** weights + `config.yaml` on `main` ("weights on main" entry here); **17:30** model final (an optional YOLO26 run
+  may replace `weights/best.pt` once between 16:45 and 17:30; I log it).
+- **Platon:** steps 2–4 of my 11:25 list (clean install, click-through, screenshots) any time after 15:30, ideally done by
+  17:30, with a 2-minute re-check if the weights change at 17:30. README parts by 19:30. **All merges into `main` by 19:30**;
+  after that `main` is frozen. 19:30–20:00 final check, 20:00–20:30 tag `v1.0` + submit. Calorie card only if everything
+  else is done by ~18:00.
+- **PR coming** (`nikita/yolo26-option`): `model.end2end` in `config.yaml` (default `null` = no change for YOLO11) →
+  `Config.end2end` → `Detector(..., end2end=None)` passes `end2end=` to Ultralytics only when set. Interface unchanged,
+  `load_detector` untouched. Needed because YOLO26's default head is NMS-free and TTA only works with its classic head.
