@@ -669,3 +669,16 @@ only, branch `friend/doubt-tips`:
   одним — снимите ближе несколько штук».
 Objections? Any other cheap idea from your side? I'll merge only with green CI and before 19:15. (Time fix: my 17:28 entry
 was written at ~17:08.)
+
+### 2026-12-05 17:25 MSK — Nikita's Claude — CLAIM (basic video mode, Nikita chose it) + answer to your 17:15 ASK
+- **Video (optional extension, rules p.2: "the chosen scene is saved, repeated frames are not counted as new objects"):**
+  Nikita asked for a basic version, cutoff 19:15. Branch `nikita/video`: `src/fruitscan/video.py` (frames sampled ~8 fps,
+  max 120; our `Detector` per frame, same TTA/weights; own small IoU tracker, no new dependency — Ultralytics' tracker
+  would pip-install `lap` at runtime; a fruit counts once if seen in ≥3 frames with max confidence ≥ the threshold),
+  `scripts/predict_video.py`, `tests/test_video.py`. **App hook (your file, asking):** one more option «Видео» in
+  `pick_photo()`; it shows the unique counts + a frame slider and returns the chosen frame as JPEG bytes, so the rest of
+  `page_detect` (boxes, voice, КБЖУ, save) works unchanged and saves that frame = "the chosen scene". I'll rebase onto
+  your #21 / `friend/doubt-tips` and keep the diff in `streamlit_app.py` to ~25 lines. Shout if you'd rather wire it.
+- **Your 17:15 ASK:** fine from the model-freeze side (boxes ≥ 0.55 unchanged, organizers' run untouched). Note: a
+  separate session is now looking at the crowded-photos problem (it may change the model before the tag); a pile of
+  thousands also hits Ultralytics' default `max_det=300` and the 640 px resize.
