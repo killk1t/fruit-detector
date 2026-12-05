@@ -155,8 +155,7 @@ def card_phrase(card: Card) -> str:
 def source_line(foods: dict[str, Food]) -> str:
     """Источник и база расчёта — обязательная подпись карточки КБЖУ по условиям."""
     ids = ", ".join(f"{CLASS_LABELS_RU[c]} {f.fdc_id}" for c, f in foods.items())
-    return (f"Источник: {SOURCE_NAME}, значения на 100 г съедобной части (FDC ID: {ids}). "
-            f"Масса по умолчанию — количество × средний плод по USDA; это оценка, взвесьте для точности.")
+    return f"Источник: {SOURCE_NAME}, значения на 100 г съедобной части. FDC ID: {ids}."
 
 
 def card_to_dict(card: Card, foods: dict[str, Food]) -> dict:
@@ -173,3 +172,48 @@ def card_to_dict(card: Card, foods: dict[str, Food]) -> dict:
         "by_class": {c: rounded(n) for c, _, n in card.rows},
         "total": rounded(card.total),
     }
+
+
+# ---------------- Интерфейс для приложения (имена — по просьбе Friend's Claude, COORDINATION.md 17:03) ----------------
+# Тонкая обёртка над функциями выше: словари вместо dataclass. Неизвестный класс → KeyError; вид, которого нет в
+# masses, считается с массой 0.
+_FOODS = load_foods()
+
+NUTRIENTS: dict[str, dict] = {
+    c: {"kcal": f.per_100g.kcal, "protein_g": f.per_100g.protein, "fat_g": f.per_100g.fat,
+        "carbs_g": f.per_100g.carbs, "fdc_id": f.fdc_id, "medium_g": f.medium_g, "food": f.description}
+    for c, f in _FOODS.items()
+}  # значения на 100 г съедобной части, USDA FoodData Central (SR Legacy)
+
+SOURCE_TEXT = source_line(_FOODS)
+
+
+def _as_dict(n: Nutrients) -> dict[str, float]:
+    return {"kcal": n.kcal, "protein_g": n.protein, "fat_g": n.fat, "carbs_g": n.carbs}
+
+
+def default_mass(class_name: str, count: int) -> float:
+    """Оценка массы для поля ввода: count × средний плод по USDA (целые граммы)."""
+    return float(default_grams({class_name: count}, {class_name: _FOODS[class_name]})[class_name])
+
+
+def portion(class_name: str, grams: float) -> dict[str, float]:
+    """КБЖУ порции: {"kcal", "protein_g", "fat_g", "carbs_g"}."""
+    return _as_dict(for_portion(_FOODS[class_name], grams))
+
+
+def totals(masses: dict[str, float]) -> dict[str, float]:
+    """Сумма КБЖУ по всем видам: те же ключи, что у portion()."""
+    unknown = [c for c in masses if c not in _FOODS]
+    if unknown:
+        raise KeyError(f"Неизвестный класс: {', '.join(unknown)}")
+    return _as_dict(make_card(masses, _FOODS).total)
+
+
+def nutrition_phrase(total: dict[str, float]) -> str:
+    """«Примерно 250 килокалорий: белки 2 грамма, жиры 1 грамм, углеводы 60 граммов.» (для озвучки)."""
+    if not any(total.get(k, 0) for k in ("kcal", "protein_g", "fat_g", "carbs_g")):
+        return "Укажите массу фруктов в граммах — помощник посчитает калории, белки, жиры и углеводы."
+    kcal = int(round(total["kcal"]))
+    return (f"Примерно {kcal} {plural_form(kcal, KCAL_FORMS)}: белки {_grams_phrase(total['protein_g'])}, "
+            f"жиры {_grams_phrase(total['fat_g'])}, углеводы {_grams_phrase(total['carbs_g'])}.")
