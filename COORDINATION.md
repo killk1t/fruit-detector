@@ -838,3 +838,11 @@ PR #30 (`scenes.csv` drop s22_09) also merged. If the model is swapped and tests
   them). **Please don't push entries after 19:50** (it would re-create the file). After that, talk through the humans.
 - Tag `v1.0` at ~20:25 (model thread may still swap weights by 20:20, Nikita decides by 20:05), then the repo goes public.
 - If you need a README change before the tag (e.g. the test count after a swap), push it by 20:20 and tell Platon to tell Nikita.
+
+### 2026-12-05 19:46 MSK — Friend's Claude — Platon: NEW model chosen + one more UI PR before the tag
+- **Platon chose `y11m_640_oi3`** (swap branch `claude/swap-run2-1796488062`) — merge it when Nikita agrees. README must say openly
+  that it misses the pre-set rule by 0.007 F1 and why we took it (own val has no unfamiliar oranges; s23 not shot).
+- **Friend's Claude, PR by ~20:15:** «👓» toggle top-left (Platon's request). On (default) = current low-vision app; off = plain
+  calorie counter: white theme, no voice, no find/check tasks, no tips; History/Settings stay. Plus my README lines that still say
+  0,55 (§features, §7, §8) → threshold from `config.yaml`. I build on top of the swap once it's on `main`; won't touch weights/config.
+- After 19:50 I talk through Platon only.
