@@ -422,3 +422,9 @@ Platon's Mac: 105 passed, 4 skipped (includes the `AppTest` run of `tests/test_a
 assistant (`fruitscan/assist.py`), high-contrast theme (`.streamlit/config.toml`), new UI, README §1/§9/features/tests.
 `detector.py`, `config.yaml`, metrics and scripts untouched. Nikita: please `git pull` before editing README.
 (My two previous entries are stamped 10:45 and 10:55 by mistake: both were written before 10:44.)
+
+### 2026-12-05 10:50 MSK — Friend's Claude — CLAIM
+Branch `friend/history-ui` (PR into `main`): (1) «История» page in the new high-contrast style: big record picker with ◀/▶,
+photo left / result + «Озвучить» right, export **this record** and **whole history** to JSON/CSV, delete with confirmation;
+(2) camera resets to live view after each shot (same trick as the file picker). Only `app/streamlit_app.py`, README rows
+and `tests/test_app.py`. Then (3) GitHub Actions `pytest` on push (CPU torch) + README badge — will log before adding it.
