@@ -146,8 +146,8 @@ class FakeStreamlit(types.ModuleType):
     def text_input(self, label, key=None, **kw):
         return self._value(label, key, "")
 
-    def form_submit_button(self, label, **kw):
-        return bool(self.choices.get(label, False))
+    def form_submit_button(self, label, disabled=False, **kw):
+        return not disabled and bool(self.choices.get(label, False))
 
     button = form_submit_button
 
@@ -214,8 +214,8 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert "<download dl_fruitscan_2_json>" in out and "<download dl_fruitscan_2_boxes>" in out
     assert all(f"<download dl_fruitscan_history_{k}>" in out for k in ("json", "counts", "boxes"))
 
-    # Удаление в два шага: «Удалить запись» → подтверждение → «Да, удалить».
-    out = _run_fake(monkeypatch, state, {"🗑 Удалить запись": True})
+    # Удаление в два шага: «Удалить» → подтверждение → «Да, удалить».
+    out = _run_fake(monkeypatch, state, {"🗑 Удалить": True})
     assert "Удалить запись №2?" in out and len(HistoryDB(app_env.db_path, app_env.images_dir).list_scenes()) == 2
     out = _run_fake(monkeypatch, state, {"Да, удалить": True})
     assert "История · 1 запись" in out and state["hist_id"] == 1

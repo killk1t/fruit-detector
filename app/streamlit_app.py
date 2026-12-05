@@ -45,7 +45,7 @@ from fruitscan.boxes import count_by_class  # noqa: E402
 from fruitscan.classes import CLASS_LABELS_RU, CLASS_NAMES  # noqa: E402
 from fruitscan.config import Config  # noqa: E402
 from fruitscan.db import HistoryDB  # noqa: E402
-from fruitscan.draw import draw_boxes  # noqa: E402
+from fruitscan.draw import draw_for_display  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
 from fruitscan.voice import LOW_CONFIDENCE, NOUNS, describe_scene, plural_form, speech_html  # noqa: E402
@@ -68,6 +68,11 @@ html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
   width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 800; border-radius: 14px; border: 2px solid #fff; }
+/* Кнопки — на всю ширину своей колонки (обёртки у Streamlit по умолчанию шириной «по содержимому»). */
+[data-testid="stElementContainer"]:has(.stButton), [data-testid="stElementContainer"]:has(.stDownloadButton),
+.stButton, .stDownloadButton { width: 100% !important; max-width: 100% !important; }
+/* Вертикальное фото не должно уходить за экран: высота не больше 75% окна, пропорции сохраняются. */
+[data-testid="stImage"] img { max-height: 75vh; object-fit: contain; }
 button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"],
 [data-testid="stBaseButton-primaryFormSubmit"] { color: #000 !important; border-color: #FFD60A !important; }
 button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !important; outline-offset: 2px; }
@@ -138,7 +143,7 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-summary.bad { background: #ff8a80; }
 .fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
 .fs-summary div { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
-.fs-h2 { font-size: 1.3rem; font-weight: 800; margin: 1rem 0 .3rem; }
+.fs-h2 { font-size: 1.3rem; font-weight: 800; margin: .6rem 0 .3rem; }
 .fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
 /* Выбор записи в истории — крупная плашка, как кнопки. */
 [data-testid="stSelectbox"] [data-baseweb="select"] > div { min-height: 64px; font-size: 1.25rem; font-weight: 800;
@@ -150,6 +155,14 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 
 def esc(text) -> str:
     return html.escape(str(text))
+
+
+def stretched(widget, *args, **kwargs):
+    """Кнопка на всю ширину колонки: width="stretch" есть только в новых Streamlit, в старых хватает CSS выше."""
+    try:
+        return widget(*args, width="stretch", **kwargs)
+    except TypeError:
+        return widget(*args, **kwargs)
 
 
 def card_radio(label: str, options, **kwargs):
@@ -339,7 +352,7 @@ def page_detect(db: HistoryDB) -> None:
 
     with left:
         show_mode_banner(loaded)
-        st.image(draw_boxes(image, shown))
+        st.image(draw_for_display(image, shown))
         tips_block(tips)
 
     with right:
@@ -389,38 +402,57 @@ def _history_step(ids: list[int], delta: int) -> None:
     st.session_state["hist_id"] = ids[max(0, min(len(ids) - 1, i + delta))]
 
 
-def history_downloads(scenes: list[dict], prefix: str, whole: bool) -> None:
-    if whole:
-        c1, c2, c3 = st.columns(3)
-        c1.download_button("JSON", to_json(scenes), f"{prefix}.json", "application/json", key=f"dl_{prefix}_json")
-        c2.download_button("CSV: количество", to_csv_summary(scenes), f"{prefix}_counts.csv", "text/csv",
-                           key=f"dl_{prefix}_counts")
-        c3.download_button("CSV: все рамки", to_csv_detections(scenes), f"{prefix}_boxes.csv", "text/csv",
-                           key=f"dl_{prefix}_boxes")
-    else:
-        c1, c2 = st.columns(2)
-        c1.download_button("JSON", to_json(scenes), f"{prefix}.json", "application/json", key=f"dl_{prefix}_json")
-        c2.download_button("CSV", to_csv_detections(scenes), f"{prefix}_boxes.csv", "text/csv",
-                           key=f"dl_{prefix}_boxes")
-
-
-def delete_block(db: HistoryDB, sid: int) -> None:
-    """Удаление в два шага: «Удалить запись» → «Да, удалить» / «Отмена»."""
-    if st.session_state.get("hist_confirm_delete") != sid:
-        if st.button("🗑 Удалить запись", key="hist_del"):
+def record_actions(db: HistoryDB, scene: dict) -> None:
+    """Одна строка: выгрузить эту запись (JSON, CSV с рамками) или удалить её. Удаление — в два шага."""
+    sid = scene["id"]
+    st.markdown("<div class='fs-h2'>Эта запись</div>", unsafe_allow_html=True)
+    c_json, c_csv, c_del = st.columns([1, 1, 1.4])
+    with c_json:
+        stretched(st.download_button, "JSON", to_json([scene]), f"fruitscan_{sid}.json", "application/json",
+                  key=f"dl_fruitscan_{sid}_json")
+    with c_csv:
+        stretched(st.download_button, "CSV", to_csv_detections([scene]), f"fruitscan_{sid}_boxes.csv", "text/csv",
+                  key=f"dl_fruitscan_{sid}_boxes")
+    confirming = st.session_state.get("hist_confirm_delete") == sid
+    with c_del:
+        if stretched(st.button, "🗑 Удалить", key="hist_del", disabled=confirming):
             st.session_state["hist_confirm_delete"] = sid
             st.rerun()
+    if not confirming:
         return
     st.markdown(f"<div class='fs-tip'>Удалить запись №{sid}? Восстановить её будет нельзя.</div>",
                 unsafe_allow_html=True)
     yes, no = st.columns(2)
-    if yes.button("Да, удалить", type="primary", key="hist_del_yes"):
-        db.delete_scene(sid)
-        st.session_state.pop("hist_confirm_delete", None)
-        st.rerun()  # выбор записи сам перейдёт на самую новую
-    if no.button("Отмена", key="hist_del_no"):
-        st.session_state.pop("hist_confirm_delete", None)
-        st.rerun()
+    with yes:
+        if stretched(st.button, "Да, удалить", type="primary", key="hist_del_yes"):
+            db.delete_scene(sid)
+            st.session_state.pop("hist_confirm_delete", None)
+            st.rerun()  # выбор записи сам перейдёт на самую новую
+    with no:
+        if stretched(st.button, "Отмена", key="hist_del_no"):
+            st.session_state.pop("hist_confirm_delete", None)
+            st.rerun()
+
+
+def whole_history_actions(scenes: list[dict], n_records: str) -> None:
+    """Выгрузка всей истории: JSON, CSV с количеством по сценам, CSV со всеми рамками — одной строкой."""
+    st.markdown(f"<div class='fs-h2'>Вся история ({n_records})</div>", unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        stretched(st.download_button, "JSON", to_json(scenes), "fruitscan_history.json", "application/json",
+                  key="dl_fruitscan_history_json")
+    with c2:
+        stretched(st.download_button, "CSV: количество", to_csv_summary(scenes), "fruitscan_history_counts.csv",
+                  "text/csv", key="dl_fruitscan_history_counts")
+    with c3:
+        stretched(st.download_button, "CSV: все рамки", to_csv_detections(scenes), "fruitscan_history_boxes.csv",
+                  "text/csv", key="dl_fruitscan_history_boxes")
+    with st.expander("Таблица всех записей"):
+        st.dataframe(pd.DataFrame([
+            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
+             **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
+            for s in scenes
+        ]), hide_index=True)
 
 
 def page_history(db: HistoryDB) -> None:
@@ -439,26 +471,31 @@ def page_history(db: HistoryDB) -> None:
         st.session_state["hist_id"] = ids[0]
     current = st.session_state["hist_id"]
     newer, pick, older = st.columns([1, 3, 1], vertical_alignment="center")
-    newer.button("◀ Новее", key="hist_newer", on_click=_history_step, args=(ids, -1), disabled=current == ids[0])
+    with newer:
+        stretched(st.button, "◀ Новее", key="hist_newer", on_click=_history_step, args=(ids, -1),
+                  disabled=current == ids[0])
     with pick:
         sid = st.selectbox("Запись", ids, key="hist_id", format_func=lambda i: scene_label(by_id[i]),
                            label_visibility="collapsed")
-    older.button("Старее ▶", key="hist_older", on_click=_history_step, args=(ids, 1), disabled=current == ids[-1])
+    with older:
+        stretched(st.button, "Старее ▶", key="hist_older", on_click=_history_step, args=(ids, 1),
+                  disabled=current == ids[-1])
 
     scene = by_id[sid]
     path = db.image_path(scene)
     left, right = st.columns([3, 2], gap="large")
     with left:
         if path.exists():
-            st.image(draw_boxes(open_image(path), scene["boxes"]))
+            st.image(draw_for_display(open_image(path), scene["boxes"]))
         else:
             st.error(f"Файл изображения не найден: {path}")
         when = scene["created_at"]
         st.caption(f"Сохранено {when[8:10]}.{when[5:7]}.{when[:4]} {when[11:16]} · модель: {scene['model_name']} · "
                    f"порог: {scene['conf_threshold']}")
+        whole_history_actions(scenes, n_records)  # под фото: там место свободно, а справа и так длинно
     with right:
         if scene["meta"].get("detector_mode", "trained") != "trained":
-            st.warning("Этот результат получен не обученной моделью, а стандартной или демо-заглушкой.")
+            st.warning("Результат получен не обученной моделью, а стандартной или демо-заглушкой.")
         text = scene_panel(scene["boxes"], scene["width"] or 1)
         if scene["meta"].get("expected"):
             ok, title, lines = check_display(scene["counts"], scene["meta"]["expected"])
@@ -468,22 +505,10 @@ def page_history(db: HistoryDB) -> None:
         speak_button(text, "history", f"history:{sid}")
         if scene["note"]:
             st.markdown(f"<div class='fs-note'>Заметка: {esc(scene['note'])}</div>", unsafe_allow_html=True)
-        st.markdown("<div class='fs-h2'>Выгрузить эту запись</div>", unsafe_allow_html=True)
-        history_downloads([scene], f"fruitscan_{sid}", whole=False)
+        record_actions(db, scene)
         if scene["boxes"]:
             with st.expander("Все рамки: класс, уверенность, координаты"):
                 st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
-        counts_line(scene["counts"])
-        delete_block(db, sid)
-
-    st.markdown(f"<div class='fs-h2'>Выгрузить всю историю ({n_records})</div>", unsafe_allow_html=True)
-    history_downloads(scenes, "fruitscan_history", whole=True)
-    with st.expander("Таблица всех записей"):
-        st.dataframe(pd.DataFrame([
-            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
-             **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
-            for s in scenes
-        ]), hide_index=True)
 
 
 # ---------------- Настройки ----------------
