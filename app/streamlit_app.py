@@ -64,19 +64,26 @@ PLURAL_SHORT = {"apple": "Яблоки", "banana": "Бананы", "pear": "Гр
 CSS = """
 <style>
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
-.block-container { padding-top: 1.2rem; max-width: 1320px; }
+.block-container { padding-top: 4.5rem; max-width: 1320px; }  /* место под верхнюю панель Streamlit */
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
   width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 800; border-radius: 14px; border: 2px solid #fff; }
 button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"],
 [data-testid="stBaseButton-primaryFormSubmit"] { color: #000 !important; border-color: #FFD60A !important; }
 button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !important; outline-offset: 2px; }
-div[role="radiogroup"] { gap: .75rem; flex-wrap: wrap; }
-div[role="radiogroup"] > label { flex: 1 1 200px; margin: 0 !important; min-height: 64px; padding: .8rem 1.1rem;
-  border: 2px solid #8a8a8a; border-radius: 14px; background: #141414; align-items: center; }
-div[role="radiogroup"] > label p { font-size: 1.25rem; font-weight: 800; }
-div[role="radiogroup"] > label:has(input:checked) { background: #FFD60A; border-color: #FFD60A; }
-div[role="radiogroup"] > label:has(input:checked) * { color: #000 !important; }
+/* Радиокнопки — большие карточки. Селекторы не завязаны на точную вложенность: в разных версиях Streamlit она разная. */
+[data-testid="stRadio"] [role="radiogroup"] { display: flex; flex-wrap: wrap; gap: .75rem; }
+[data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 200px; margin: 0 !important; min-height: 64px;
+  padding: .8rem 1.1rem; box-sizing: border-box; border: 2px solid #8a8a8a; border-radius: 14px; background: #141414; }
+[data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked),
+[data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) { background: #FFD60A; border-color: #FFD60A; }
+[data-testid="stRadio"] [role="radiogroup"] > *:has(input:checked) *,
+[data-testid="stRadio"] [role="radiogroup"] > *:has([aria-checked="true"]) * { color: #000 !important; }
+[data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.25rem; font-weight: 800; }
+[data-testid="stRadio"] [role="radiogroup"] [data-testid="stCaptionContainer"] p { font-size: 1rem; font-weight: 600; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > * { flex: 1 1 90px; min-height: 52px;
+  padding: .5rem .7rem; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] p { font-size: 1.05rem; }
 [data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
 [data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
 [data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
@@ -247,7 +254,7 @@ def pick_photo() -> tuple[bytes, str] | None:
 
 
 def page_detect(db: HistoryDB) -> None:
-    conf = st.session_state.get("conf", float(cfg.conf_threshold))
+    conf = float(cfg.conf_threshold)  # рабочий порог заморожен: выбран на собственной проверочной части
     st.markdown("## Что нужно сделать?")
     mode = st.radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
                     format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
@@ -375,16 +382,19 @@ def page_history(db: HistoryDB) -> None:
 
 
 # ---------------- Настройки ----------------
+SPEECH_RATES = {"Медленно": 0.8, "Обычно": 1.0, "Быстро": 1.3}
+
+
 def sidebar_settings() -> None:
+    """Только голос: ползунки неудобны при слабом зрении, а порог уверенности заморожен и в интерфейсе не меняется."""
     sb = st.sidebar
-    sb.markdown("## Голос и настройки")
-    sb.checkbox("Озвучивать результат сразу", key="voice_autoplay",
+    sb.markdown("## Голос")
+    sb.checkbox("Озвучивать результат сразу", value=True, key="voice_autoplay",
                 help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
-    sb.select_slider("Скорость речи", options=[0.75, 1.0, 1.25, 1.5], value=1.0, key="voice_rate")
-    sb.slider("Порог уверенности", 0.05, 0.95, float(cfg.conf_threshold), 0.01, key="conf",
-              help=f"Рабочий порог {cfg.conf_threshold:.2f} выбран на собственной проверочной части. "
-                   "Меняйте только для экспериментов.")
-    sb.caption(f"Модель: {cfg.model_name}\n\nВеса: {cfg.weights.name}")
+    rate = sb.radio("Скорость речи", list(SPEECH_RATES), index=1, key="voice_rate_name")
+    st.session_state["voice_rate"] = SPEECH_RATES[rate]
+    sb.caption(f"Модель: {cfg.model_name} · веса: {cfg.weights.name}\n\n"
+               f"Порог уверенности {cfg.conf_threshold:.2f} — выбран на собственной проверочной части и не меняется.")
 
 
 def main() -> None:
