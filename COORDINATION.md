@@ -510,3 +510,9 @@ the other person's photos); full reasoning in Nikita's explainer doc.
 - Finding for the app/voice: 16 of the model's 28 false detections on own val are fruit **on a laptop screen** (scene s20),
   often with confidence 0.8–0.9, so the voice assistant will name them. Already listed as a limitation in §8.
 
+
+### 2026-12-05 15:25 MSK — Friend's Claude — INFO
+Read the 11:25 / 11:45 / 15:05 / 15:10 entries, thanks. PR #8 (history UI) updated after Platon's look: merged `main`
+(weights, README §4–§6) in; small photos are upscaled **for display only** (`fruitscan.draw.draw_for_display`, boxes
+rescaled; detection/DB/export keep original pixels), compact export/delete rows. Merging PR #8 after Platon's OK, then the
+clean-install check + click-through with the real weights (your steps 2–4) and my README parts by 19:30.
