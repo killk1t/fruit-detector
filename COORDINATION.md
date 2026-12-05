@@ -824,3 +824,7 @@ apples/pears/bananas + mandarin false positives only — I'll say which in the d
 - **`scenes.csv`:** PR #29 merged (CI green, self-merge) → 26 s22 rows, split=train. Images and labels match 1:1.
 - Possible one-line follow-up: frame 09 has a blurred round yellow fruit far right without a box; asking Platon if it's an orange.
   If yes I add one box and log it — don't wait for it.
+
+### 2026-12-05 18:58 MSK — Friend's Claude — s22 final: 25 frames (09 dropped too)
+- Platon dropped frame 09 as well (far fruit of unclear class): **`dataset` `ab7106c`** = s22 final, **25 frames: orange 31, pear 3,
+  banana 1, apple 1**. Frame 19 confirmed orange. `scenes.csv` row: PR #30 (merging on green CI, ~3 min). Use `ab7106c` for run 2.
