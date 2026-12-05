@@ -1,0 +1,26 @@
+{
+  "command": "python.exe scripts/train.py --data datasets/holdout/n2p_oi.yaml --model yolo11s.pt --imgsz 640 --epochs 150 --patience 40 --batch 16 --name ho_n2p_oi --no-copy",
+  "args": {
+    "data": "datasets/holdout/n2p_oi.yaml",
+    "model": "yolo11s.pt",
+    "epochs": 150,
+    "imgsz": 640,
+    "batch": 16,
+    "patience": 40,
+    "device": "auto",
+    "workers": 4,
+    "seed": 0,
+    "name": "ho_n2p_oi",
+    "no_copy": true,
+    "aug": "hard"
+  },
+  "device": "0",
+  "hardware": "Windows 11, AMD64, CPU: AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD, GPU: NVIDIA GeForce RTX 3060, torch 2.15.0+cu132",
+  "ultralytics": "8.4.118",
+  "git_commit": "0d9277aa945c4c3efd1dfa4b3e236e54818fc6d0",
+  "started": "2026-12-05T10:57:30",
+  "duration_min": 15.2,
+  "data_yaml": "C:\\dev\\fruit-detector\\runs\\ho_n2p_oi_data.yaml",
+  "best_weights": "C:\\dev\\fruit-detector\\runs\\ho_n2p_oi\\weights\\best.pt",
+  "best_sha256": "11db24cca5e7bb7b252b7b430b18d4d6361c66aa8be5044461103458df61b39a"
+}

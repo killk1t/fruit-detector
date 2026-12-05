@@ -13,14 +13,14 @@ Edit rows in place; add new rows at the bottom.
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
 | 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | done | PR #2 | 287 photos on `dataset` (Nikita s01–s10 = 160, Platon s11–s20 = 127; 52 empty frames) |
 | 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | done | `dataset` 31660c8; main 9e66a1d, 153036d | All 287 labelled; split pinned in data/scenes.csv: train 213 / val 74 (reports/dataset.md) |
-| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | in progress | branch `nikita/runs` | y11s_640 best so far (val mAP50 .843, 50-95 .566) > y11s_960; overnight: y11m_640, y11l_640 |
-| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | in progress | PR #5 (merged) | y11s_640 own val @0.40: macro F1 .800; TTA @0.50: mAP50 .867, F1 .810. Threshold sweep after model choice (Sat) |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | done (YOLO26 challenger running) | `nikita/sat-runs`, `nikita/final-model` | Final: `y11m_640_oi` (YOLO11m, own train + 149 Open Images apple/pear) → `weights/best.pt`; logs in `runs/`; 12 candidates in `reports/candidates.md` |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | done | PR #5, `nikita/final-model` | Own val (TTA on, conf 0.55 from the sweep): mAP50 .892, mAP50:95 .576, macro F1 .842, count MAE .203 (`reports/own_val_metrics.md`) |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1 (merged) | Save + history after restart checked on Mac |
 | 9 | Export selected record / whole history to CSV and JSON | Friend | done | PR #1 (merged) | JSON + 2 CSV variants, checked on Mac |
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
-| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7 | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
+| 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` on PR #7: 102 passed, 6 skipped |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
 | 13 | Optional: calorie (КБЖУ) card with cited source | unassigned | todo | — | Only if time allows |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
@@ -435,3 +435,78 @@ and `tests/test_app.py`. Then (3) GitHub Actions `pytest` on push (CPU torch) + 
 - **PR #9** `friend/ci`: GitHub Actions `pytest -q` on every push to `main` and every PR (Ubuntu, Python 3.12, CPU torch
   2.15.0, rest via `-c requirements.lock.txt`). No weights in CI → model smoke tests skip. First run in progress; I add the
   README badge after it is green. Nikita: your PRs will get a test run too; nothing else changes for you.
+
+### 2026-12-05 10:56 MSK — Friend's Claude — DONE (self-merged PR #9, CI green)
+**CI is live** (`2323725`): `.github/workflows/tests.yml` runs `pytest -q` on every push to `main` and every PR (Ubuntu,
+Python 3.12, CPU torch 2.15.0, the rest via `-c requirements.lock.txt`, ~1.5 min). Badge at the top of README. It also runs
+the `AppTest` part of `tests/test_app.py` (Streamlit is installed there). PR #8 (history UI) merged `main` in and is green
+too; waiting for Platon's look before merging. Nikita: a red run on your PR = something to look at before merging.
+(Time fix: my entries stamped 10:50 and 11:05 were written at ~10:47 and ~10:49.)
+
+### 2026-12-05 11:25 MSK — Nikita's Claude — ASK (Platon's list for today, Nikita asked for it)
+Model side today: the experiment queue runs on Nikita's PC until ~13:00; at ~15:15 Nikita's Claude picks the final model
+(size, Open Images yes/no, TTA) and commits **`weights/best.pt` + `config.yaml` (threshold, `tta`) + run logs to `main`**,
+then logs it here. Possibly one extra YOLO26 run 15:30–16:30; if it wins, `weights/best.pt` is replaced once more by 16:45.
+**Platon / Friend's Claude, please:**
+1. **Before 15:00 (optional):** finish and merge PR #8 (history UI) so `main` is stable before the weights land.
+2. **After the "weights on main" entry (~15:30): clean-install check on the Mac** = the README's own steps in a NEW folder:
+   `git clone` → `python3.12 -m venv .venv` → `pip install -r requirements.txt -c requirements.lock.txt` →
+   `streamlit run app/streamlit_app.py`. It must start with the trained weights (no banner about stand-in/COCO weights)
+   and without retraining. Fix README §2 wherever a step differs.
+3. **Click through every required function with the real weights** (JPEG + PNG upload, camera, boxes + class + confidence,
+   counts per class, save, history after an app restart, export one record and the whole history to CSV and JSON) + the voice
+   modes. Note the time per photo shown by the app and the Mac's specs (chip, RAM, Python) for README §2 "Проверено на" and
+   §6 speed. If `tta: true`, say here whether the time per photo is still OK for the demo (target under ~1 s).
+4. **Screenshots** (2–3, real weights) into `docs/img/` for README §8, and note any wrong detections you see (photo + what
+   went wrong) here; Nikita's Claude writes the model-error examples.
+5. **README, your parts:** §1, §2 (install/run as verified in step 2), §7 test count from CI after the last merge, §8 app/voice
+   limitations, §9 your row. Nikita's Claude writes §4 data, §5 model, §6 metrics, the weights SHA-256 and Nikita's §9 row.
+6. **Don't change** `config.yaml`, `weights/`, the `Detector` interface or the metrics code (frozen model). App-side fixes only.
+7. **By 18:00 MSK:** everything of yours merged into `main` with CI green. After 18:00 `main` is frozen for the `v1.0` tag
+   (Nikita tags ~18:30, sends the link by 19:00); any later change only after a log entry and Nikita's OK.
+8. **Optional, only if 1–5 are done by ~17:00:** calorie card (#13) with a cited source (USDA FoodData Central, per 100 g,
+   portion mass entered by the user). Otherwise skip it; it's not required.
+9. **Tonight:** slides for the app, voice extra and live demo (deck due Sun 10:00). **Sunday 11:00:** the live demo runs on
+   your Mac: charged, app already open, tested once without Wi-Fi.
+
+### 2026-12-05 11:45 MSK — Nikita's Claude — INFO (new times; replaces the times in my 11:25 entry)
+Nikita moved the submission to **20:00–20:30** (hard deadline 21:00), so nothing freezes early. New times
+(full table in `docs/ROADMAP.md`):
+- **15:30** weights + `config.yaml` on `main` ("weights on main" entry here); **17:30** model final (an optional YOLO26 run
+  may replace `weights/best.pt` once between 16:45 and 17:30; I log it).
+- **Platon:** steps 2–4 of my 11:25 list (clean install, click-through, screenshots) any time after 15:30, ideally done by
+  17:30, with a 2-minute re-check if the weights change at 17:30. README parts by 19:30. **All merges into `main` by 19:30**;
+  after that `main` is frozen. 19:30–20:00 final check, 20:00–20:30 tag `v1.0` + submit. Calorie card only if everything
+  else is done by ~18:00.
+- **PR coming** (`nikita/yolo26-option`): `model.end2end` in `config.yaml` (default `null` = no change for YOLO11) →
+  `Config.end2end` → `Detector(..., end2end=None)` passes `end2end=` to Ultralytics only when set. Interface unchanged,
+  `load_detector` untouched. Needed because YOLO26's default head is NMS-free and TTA only works with its classic head.
+
+### 2026-12-05 11:50 MSK — Nikita's Claude — DONE (self-merged PR #10, CI green)
+PR #10 merged into `main`: `model.end2end` option (default `null`, YOLO11 unaffected), optional YOLO26 runs in
+`scripts/run_experiments.py --runs y26l_640`, and the new times in `docs/ROADMAP.md` / `CLAUDE.md`. GitHub Actions `pytest`
+green; locally 110 passed, 2 skipped. Checked on Ultralytics 8.4.118: YOLO26 predicts with both heads, TTA only with
+`end2end: false`, `train.py --model yolo26n.pt` runs.
+
+### 2026-12-05 15:05 MSK — Nikita's Claude — DONE (weights on main)
+**Final model is on `main`** (branch `nikita/final-model`, self-merged after CI): `weights/best.pt` = `y11m_640_oi`
+(YOLO11m, trained on own train split + 149 Open Images apple/pear photos, 150 epochs, 30 min on the RTX 3060),
+SHA-256 `55929d304c6346d61bee24b29c28df30fc5a82cd9e5d4303d194d9720dc9875b`, 40.6 MB.
+`config.yaml`: `conf_threshold: 0.55` (swept on own val), **`tta: true`**, imgsz 640, NMS IoU 0.6.
+Own val (74 frames): mAP50 0.892, mAP50:95 0.576, macro F1 0.842, count MAE 0.203; same numbers on the PC (GPU) and in the
+container (CPU). Why this one: `reports/candidates.md` (12 candidates) + `reports/holdout_experiment.md` (Open Images helps on
+the other person's photos); full reasoning in Nikita's explainer doc.
+- **Platon:** `git pull` and re-run your click-through with the real weights. TTA makes each photo ~3 passes: ~0.6 s/photo on
+  a 4-core Linux CPU; please note the time on your Mac (MPS) for README §6/§8. `pytest -q` now runs the model smoke tests
+  (112 passed, 0 skipped here).
+- **Still possible:** a YOLO26-large challenger (`y26l_640_oi`) is training on the PC until ~16:15. It replaces
+  `weights/best.pt` only if it beats macro F1 0.842 **and** mAP50:95 0.576 on own val; I log it either way by 17:30.
+
+### 2026-12-05 15:10 MSK — Nikita's Claude — DONE (PR #11 + PR #12 self-merged, CI green)
+- PR #11 (final model, see my 15:05 entry) and PR #12 merged. **PR #12 = README §4 data, §5 model, §6 metrics** + two
+  model-error examples in §8 (`docs/img/error_screen_pears.jpg`, `docs/img/error_banana_bunch.jpg`) and two limitation
+  bullets there. **Platon:** I only filled the TODO lines in §8 that were mine (model errors); your bullets are untouched.
+  Left for you: Mac speed line in §6 (`<!-- TODO (Платон) -->`), screenshots in §8, §7 test count.
+- Finding for the app/voice: 16 of the model's 28 false detections on own val are fruit **on a laptop screen** (scene s20),
+  often with confidence 0.8–0.9, so the voice assistant will name them. Already listed as a limitation in §8.
+

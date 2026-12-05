@@ -1,10 +1,11 @@
 model:
-  name: fruitscan-yolo11s
+  name: fruitscan-yolo11m-oi
   weights: weights/best.pt
   imgsz: 640
-  conf_threshold: 0.25   # ЗАМЕНИТЬ на порог, выбранный на своей val: scripts/evaluate.py --sweep --write-config
+  conf_threshold: 0.55   # выбран на своей val (evaluate.py --sweep)
   iou_nms: 0.6
-  tta: false             # test-time augmentation (flips + scales): slower, decided on own val only
+  tta: true              # test-time augmentation (flips + scales): slower, decided on own val only
+  end2end: null          # YOLO26 only: null = NMS-free head (default), false = classic head + NMS (needed for TTA)
   fallback_weights: yolo11n.pt   # только для приложения, пока нет weights/best.pt; пусто = офлайн-заглушка
   device: auto           # auto | cpu | mps | 0 (первая CUDA-видеокарта)
 storage:

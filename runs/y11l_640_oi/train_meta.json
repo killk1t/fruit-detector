@@ -1,0 +1,26 @@
+{
+  "command": "python.exe scripts/train.py --data data/data_oi.yaml --model yolo11l.pt --imgsz 640 --epochs 150 --patience 40 --batch 8 --name y11l_640_oi --no-copy",
+  "args": {
+    "data": "data/data_oi.yaml",
+    "model": "yolo11l.pt",
+    "epochs": 150,
+    "imgsz": 640,
+    "batch": 8,
+    "patience": 40,
+    "device": "auto",
+    "workers": 4,
+    "seed": 0,
+    "name": "y11l_640_oi",
+    "no_copy": true,
+    "aug": "hard"
+  },
+  "device": "0",
+  "hardware": "Windows 11, AMD64, CPU: AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD, GPU: NVIDIA GeForce RTX 3060, torch 2.15.0+cu132",
+  "ultralytics": "8.4.118",
+  "git_commit": "0d9277aa945c4c3efd1dfa4b3e236e54818fc6d0",
+  "started": "2026-12-05T11:58:52",
+  "duration_min": 43.7,
+  "data_yaml": "C:\\dev\\fruit-detector\\runs\\y11l_640_oi_data.yaml",
+  "best_weights": "C:\\dev\\fruit-detector\\runs\\y11l_640_oi\\weights\\best.pt",
+  "best_sha256": "2100ad30aadc1ce57559a4af1273f2d87b4152b12be4ad724ea164dbec1ad66d"
+}
