@@ -28,6 +28,10 @@ DARK_MEAN = 50.0
 BRIGHT_MEAN = 210.0
 EDGE_MARGIN = 0.01  # рамка ближе 1 % ширины/высоты к краю кадра = фрукт, скорее всего, обрезан
 SMALL_AREA = 0.004  # самая крупная рамка меньше 0,4 % кадра = снято слишком издалека
+PILE_AREA, PILE_EDGES = 0.6, 3  # рамка ≥ 60 % кадра и упирается в ≥ 3 края = скорее всего, куча фруктов одной рамкой
+# Кандидаты с уверенностью от DOUBT_CONF до рабочего порога на экран не попадают (результат не меняется), но по ним
+# помощник говорит «модель видит ещё N возможных фруктов, но не уверена» и советует переснять.
+DOUBT_CONF = 0.25
 
 # Именительный падеж множественного числа — для строк сверки: «Груши: ожидалось три, найдено две».
 PLURAL_NOM = {"apple": "Яблоки", "banana": "Бананы", "pear": "Груши", "orange": "Апельсины"}
@@ -73,8 +77,21 @@ _EDGE_TIP = {
 }
 
 
-def shooting_tips(boxes: list[Box], image: Image.Image) -> list[str]:
-    """Короткие советы, как переснять. Пустой список — снимок выглядит нормально."""
+def doubt_tip(n: int, more: bool) -> str:
+    """«Модель видит ещё 2 возможных фрукта, но не уверена — …» (``more`` — есть ли уверенные находки)."""
+    what = plural_form(n, ("возможный фрукт", "возможных фрукта", "возможных фруктов"))
+    return (f"Модель видит {'ещё ' if more else ''}{n} {what}, но не уверена — переснимите ближе, при хорошем свете "
+            f"и так, чтобы фрукты не закрывали друг друга.")
+
+
+def is_pile(box: Box, width: float, height: float) -> bool:
+    """Одна рамка почти во весь кадр, упирается в 3–4 края: так модель обводит кучу фруктов целиком."""
+    return box.area >= PILE_AREA * width * height and len(cut_edges([box], width, height)) >= PILE_EDGES
+
+
+def shooting_tips(boxes: list[Box], image: Image.Image, doubtful: int = 0) -> list[str]:
+    """Короткие советы, как переснять. Пустой список — снимок выглядит нормально.
+    ``doubtful`` — сколько кандидатов модель нашла ниже рабочего порога (они не показаны и не считаются)."""
     boxes = [b for b in boxes if b.class_name in CLASS_NAMES]
     w, h = image.size
     tips = []
@@ -83,15 +100,21 @@ def shooting_tips(boxes: list[Box], image: Image.Image) -> list[str]:
         tips.append("Снимок тёмный — включите свет или подойдите к окну.")
     elif brightness > BRIGHT_MEAN:
         tips.append("Снимок пересвечен — уберите яркий свет за фруктами или отключите вспышку.")
-    if not boxes:
-        return tips  # «не найдены, снимите ближе» уже говорит основная фраза (voice.describe_scene)
-    edges = cut_edges(boxes, w, h)
-    if len(edges) >= 2:
-        tips.append("Фрукты не помещаются в кадр — отодвиньте камеру подальше.")
-    elif edges:
-        tips.append(_EDGE_TIP[edges[0]])
-    if max(b.area for b in boxes) < SMALL_AREA * w * h:
-        tips.append("Фрукты получились мелкими — подойдите ближе.")
+    if boxes:
+        biggest = max(boxes, key=lambda b: b.area)
+        edges = cut_edges(boxes, w, h)
+        if is_pile(biggest, w, h):  # совет «отодвиньте камеру» здесь был бы неверным
+            tips.append("Рамка почти во весь кадр: если фрукты лежат кучей, модель могла посчитать их одним — "
+                        "снимите ближе несколько штук.")
+        elif len(edges) >= 2:
+            tips.append("Фрукты не помещаются в кадр — отодвиньте камеру подальше.")
+        elif edges:
+            tips.append(_EDGE_TIP[edges[0]])
+        if biggest.area < SMALL_AREA * w * h:
+            tips.append("Фрукты получились мелкими — подойдите ближе.")
+    # без уверенных находок «не найдены, снимите ближе» уже говорит основная фраза (voice.describe_scene)
+    if doubtful > 0:
+        tips.append(doubt_tip(doubtful, more=bool(boxes)))
     return tips
 
 
