@@ -390,3 +390,10 @@ grid; check against an expected list with correct Russian agreement) + app block
 `pytest -q` 96 passed, 5 skipped. **No change to `detector.py`, `config.yaml`, metrics or scripts.** Autoplay now speaks
 only the newest phrase once per rerun. Waiting for Platon's click-through (camera + new blocks) at ~15:00, then I merge.
 Nikita: README §1 changed wording ("человек со слабым зрением", сверка доставки) — if the slides reuse §1, take it from PR #7.
+
+### 2026-12-05 09:45 MSK — Friend's Claude — CLAIM
+UI restyle to the design Platon picked (canvas "C2": black/white/yellow high contrast, big buttons, three task modes
+"Что на фото / Найти фрукт / Сверить с заказом", page switch on top, voice/threshold settings stay in the sidebar).
+Same branch/PR #7 (`friend/assist`): `app/streamlit_app.py`, `.streamlit/config.toml` (theme), `fruitscan/assist.py`,
+`fruitscan/voice.py` (big speak button), `fruitscan/draw.py` (thicker boxes). No change to detector/config/metrics.
+Required functions stay visible in every mode (boxes + confidence on the photo, per-class counts line, save, history, export).
