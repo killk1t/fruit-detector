@@ -1,0 +1,5 @@
+class_name,fdc_id,ndb_number,usda_description,data_type,kcal_per_100g,protein_g_per_100g,fat_g_per_100g,carbs_g_per_100g,medium_g,medium_portion
+apple,171688,09003,"Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",SR Legacy,52,0.26,0.17,13.8,182,"1 medium (3"" dia)"
+banana,173944,09040,"Bananas, raw",SR Legacy,89,1.09,0.33,22.8,118,"1 medium (7"" to 7-7/8"" long)"
+pear,169118,09252,"Pears, raw",SR Legacy,57,0.36,0.14,15.2,178,1 medium
+orange,169097,09200,"Oranges, raw, all commercial varieties",SR Legacy,47,0.94,0.12,11.8,131,"1 fruit (2-5/8"" dia)"
