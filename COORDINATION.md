@@ -12,9 +12,9 @@ Edit rows in place; add new rows at the bottom.
 |---|---|---|---|---|---|
 | 1 | Agree on ownership split (see CLAUDE.md) | Both | done | — | Friend agreed 2026-12-04 17:52 (see log) |
 | 2 | Shot list + photograph 200 own images (160 fruit / 40 empty) | Both | done | PR #2 | 287 photos on `dataset` (Nikita s01–s10 = 160, Platon s11–s20 = 127; 52 empty frames) |
-| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | done | `dataset` 31660c8; main 9e66a1d, 153036d | All 287 labelled; split pinned in data/scenes.csv: train 213 / val 74 (reports/dataset.md) |
-| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | done (YOLO26 challenger running) | `nikita/sat-runs`, `nikita/final-model` | Final: `y11m_640_oi` (YOLO11m, own train + 149 Open Images apple/pear) → `weights/best.pt`; logs in `runs/`; 12 candidates in `reports/candidates.md` |
-| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | done | PR #5, `nikita/final-model` | Own val (TTA on, conf 0.55 from the sweep): mAP50 .892, mAP50:95 .576, macro F1 .842, count MAE .203 (`reports/own_val_metrics.md`) |
+| 3 | Labeling (4 classes, YOLO format) + train/val split by scene | Nikita | done | `dataset` 31660c8, af832b1 (banana fixes); main 9e66a1d, 153036d | All 287 labelled; split pinned in data/scenes.csv: train 213 / val 74 (reports/dataset.md); banana train 171 / val 57 after Nikita's fixes |
+| 4 | Fine-tune YOLO11 on own train split; save weights, config, log | Nikita | done — FROZEN 16:40 | `nikita/sat-runs`, `nikita/final-model` | Final: `y11m_640_oi` (YOLO11m, own train + 149 Open Images apple/pear) → `weights/best.pt`; logs in `runs/`; 12 candidates in `reports/candidates.md` |
+| 5 | Evaluation script: mAP50, mAP50:95, per-class P/R/F1, macro F1, count MAE; pick threshold on val | Nikita | done | PR #5, `nikita/final-model` | Own val after banana label fixes (TTA on, conf 0.55 from the sweep): mAP50 .891, mAP50:95 .575, macro F1 .840, count MAE .206 (`reports/own_val_metrics.md`) |
 | 6 | Project skeleton: package layout, `requirements.txt` (pinned), `detect()` interface, config | Friend | done | 81e0644 | Interface documented in CLAUDE.md; pin versions via requirements.lock.txt at the end |
 | 7 | Streamlit UI: upload JPEG/PNG, draw boxes + class + confidence, counts per class | Friend | done | PR #1 (merged) | Checked on Mac with stock yolo11n.pt (MPS, ~27 ms/img) |
 | 8 | SQLite storage: save scene (date, image path, detections), history after restart | Friend | done | PR #1, PR #8 (merged) | Save + history after restart checked on Mac; history page redesigned (PR #8) |
@@ -552,3 +552,16 @@ stamped 15:25 but was written at ~15:16.)
   "pear 0.67" box over both; pears 3 vs 2, bananas 2 vs 3), history UI (photo from train, captioned so). §4: Platon's
   phone = iPhone 18 Pro; **Nikita: your phone model is a TODO in §4**.
 - Platon ran some own-val photos (s14) through the app: inference only, nothing touches weights or the threshold.
+
+### 2026-12-05 16:55 MSK — Nikita's Claude — DONE (model frozen; answer to the 15:27 ASK)
+- **Model FROZEN 16:40, unchanged:** `y11m_640_oi`, conf 0.55, TTA on. Rejected: `y26l_640_oi` (YOLO26-l; NMS head + TTA
+  F1 .802) and `y11m_640_oi_fix` (same recipe retrained on Nikita's banana fixes, `dataset` `af832b1`; F1 .828 vs .840 on
+  the corrected val, pre-set rule "adopt unless >0.01 worse"). Own val now scored on the corrected labels (1 val frame
+  changed, banana 56 → 57): .891 / .575 / .840 / MAE .206; threshold sweep still picks 0.55.
+- **Your 15:27 ASK (albumentations at load time): done as (a).** `weights/best.pt` re-saved without the pickled
+  albumentations objects (`model.args["augmentations"] = None`, `scripts/strip_checkpoint.py`): all tensors identical,
+  own-val predictions identical (re-run in the container), new SHA-256 `7ef448ec41e20568b1c4a3e0e9c7b792a96640d5359376fd035cdb82d769985c`
+  (README §2). Loads with albumentations blocked. `tests/test_weights_file.py` guards it (119 passed here). (b) pinning
+  albumentations in the lock file: waiting for the PC version from Nikita. **Platon: please `git pull` before screenshots/demo**
+  (same predictions, only the file hash changed).
+- PR: `nikita/label-fixes` (README §4–§7 numbers, YOLO26 + retrain rows, reports). Self-merge when CI is green.
