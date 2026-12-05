@@ -66,6 +66,8 @@ except Exception:  # pragma: no cover
     nutrition = None
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
+# Значок очков для кнопки режима (PNG 96×96, чёрные линии на прозрачном фоне).
+GLASSES_PNG = "data:image/png;base64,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"
 cfg = Config.load()
 
 MODES = {
@@ -79,8 +81,12 @@ PLURAL_SHORT = {"apple": "Яблоки", "banana": "Бананы", "pear": "Гр
 CSS = """
 <style>
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
-/* Кнопка режима «👓» слева вверху: включена (жёлтая) — режим для слабовидящих. */
-.st-key-access button { min-height: 60px !important; font-size: 1.9rem !important; padding: 0 .4rem !important; }
+/* Кнопка режима (очки) слева вверху: включена (жёлтая) — режим для слабовидящих. Подпись кнопки — для экранного
+   диктора, на экране вместо неё значок очков (GLASSES_ICON). */
+div.st-key-access button { min-height: 60px !important; padding: 0 .4rem !important;
+  background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
+  background-position: center !important; background-size: auto 62% !important; }
+.st-key-access button * { color: transparent !important; font-size: 0 !important; }
 .block-container { padding-top: 3.6rem; padding-bottom: 2rem; max-width: 1320px; }  /* место под верхнюю панель */
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
@@ -179,6 +185,8 @@ ul.fs-list > li.fs-row { margin: 0 !important; padding: .7rem 1.2rem .7rem 1rem 
 .fs-cnt.total { border-color: #fff; }
 @media (max-width: 640px) { .fs-cnts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fs-note { font-size: 1.15rem; margin: .2rem 0 .6rem; }
+.fs-loading { border: 3px solid #FFD60A; border-radius: 12px; padding: .8rem 1rem; margin: .4rem 0;
+  font-size: 1.15rem; font-weight: 700; }
 .fs-steps .fs-name { font-size: 1.15rem; font-weight: 700; }
 .fs-cnts.fs-fruits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* Выбор записи в истории — крупная плашка, как кнопки. */
@@ -244,14 +252,60 @@ button:disabled { opacity: .45; }
 [data-baseweb="tooltip"] { box-shadow: 0 4px 16px rgba(0,0,0,.15); border: 1px solid #e5e5ea; border-radius: 8px; }
 /* Кружки радиокнопок из тёмной темы на светлых карточках не нужны: выбранная карточка и так зелёная.
    Прячем только первый блок подписи без текста (сам кружок). */
-[data-testid="stRadio"] [role="radiogroup"] label > div:first-child:not(:has(p)):not(:has([data-testid="stMarkdownContainer"])) {
+[data-testid="stRadio"] [role="radiogroup"] label > div:first-of-type:not(:has(p)):not(:has([data-testid="stMarkdownContainer"])) {
   display: none !important; }
+/* Поля ввода (число, текст): в 1.68 фон и цвет — на вложенных div, поэтому красим всё внутри. */
+[data-testid="stNumberInput"] div, [data-testid="stNumberInput"] input, [data-testid="stTextInput"] div,
+[data-testid="stTextInput"] input, [data-testid="stTextArea"] div, [data-testid="stTextArea"] textarea {
+  background-color: #f5f5f7 !important; color: #1d1d1f !important; caret-color: #1d1d1f; }
+[data-testid="stNumberInput"] button { background-color: #e8e8ed !important; color: #1d1d1f !important; }
+[data-testid="stNumberInput"] svg, [data-testid="stExpander"] svg, [data-testid="stHeader"] svg {
+  fill: #1d1d1f !important; color: #1d1d1f !important; }
+[data-testid="stTextInput"] input::placeholder, [data-testid="stNumberInput"] input::placeholder { color: #8e8e93 !important; }
+/* Текст на зелёных кнопках — белый (иначе общее правило для p делает его тёмным). */
+button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBaseButton-primary"] *,
+[data-testid="stBaseButton-primaryFormSubmit"] * { color: #ffffff !important; }
+/* Сообщения («Сцена сохранена», ошибки, предупреждения): светлый фон по типу, тёмный текст. */
+[data-testid="stAlertContainer"] { background-color: #f5f5f7 !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { background-color: #e6f4ea !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { background-color: #fdecea !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { background-color: #fff6db !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { background-color: #e8f1fd !important; }
+[data-testid="stAlertContainer"] *, [data-testid="stAlert"] * { color: #1d1d1f !important; }
+/* Загрузка модели, «Ищу фрукты…», прогресс видео, статус в верхней панели, подписи ползунка — тёмный текст. */
+[data-testid="stSpinner"], [data-testid="stSpinner"] *, [data-testid="stStatusWidget"], [data-testid="stStatusWidget"] *,
+[data-testid="stProgress"] *, [data-testid="stSlider"] div, [data-testid="stSliderThumbValue"],
+[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"], [data-testid="stCheckbox"] *,
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: #1d1d1f !important; }
+[data-testid="stCameraInput"] button { background-color: #1f8f4e !important; color: #ffffff !important; }
+/* Галочка: белый квадрат с серой рамкой, отмеченная — зелёная. */
+[data-testid="stCheckbox"] label > span:first-of-type:not(:has(p)), [data-baseweb="checkbox"] > span:first-of-type:not(:has(p)) {
+  background-color: #ffffff !important; border: 2px solid #a1a1a6 !important; }
+[data-testid="stCheckbox"] label:has(input:checked) > span:first-of-type:not(:has(p)),
+[data-baseweb="checkbox"]:has(input:checked) > span:first-of-type:not(:has(p)) {
+  background-color: #1f8f4e !important; border-color: #1f8f4e !important; }
+/* Кнопка «на весь экран» у фото и панель кнопок таблиц — светлые. */
+[data-testid="stElementToolbar"], [data-testid="stElementToolbar"] div, [data-testid="stElementToolbar"] button,
+[data-testid="stElementToolbarButton"], [data-testid="stElementToolbarButton"] button {
+  background-color: #ffffff !important; color: #1d1d1f !important; }
+[data-testid="stElementToolbar"] button { border: 1px solid #d2d2d7 !important; border-radius: 8px; }
+[data-testid="stElementToolbar"] svg { fill: #1d1d1f !important; color: #1d1d1f !important; }
+/* Раскрывающиеся блоки: заголовок светлый и в раскрытом виде. */
+[data-testid="stExpander"] details, [data-testid="stExpander"] summary,
+[data-testid="stExpander"] details[open] > summary { background-color: #ffffff !important; }
+[data-testid="stExpander"] summary:hover { background-color: #f5f5f7 !important; }
+/* Обычные таблицы: тёмный текст, заголовок чуть серее. */
+.stApp table, .stApp table * { color: #1d1d1f !important; background-color: #ffffff !important; }
+.stApp table th { background-color: #f5f5f7 !important; font-weight: 600; }
 [data-baseweb="popover"] ul, [data-baseweb="popover"] li { background: #ffffff !important; color: #1d1d1f !important;
   font-size: 1rem; }
 [data-testid="stForm"], [data-testid="stExpander"] details { border: 1px solid #e5e5ea !important; background: #ffffff; }
 [data-testid="stCameraInput"] { background: #f5f5f7; border-radius: 10px; }
 .stApp table { background: #ffffff; } .stApp td, .stApp th { border-color: #e5e5ea !important; }
-.st-key-access button { background: #f5f5f7 !important; border: 1px solid #d2d2d7 !important; }
+/* Кнопка очков: светлый фон, значок тот же (общее правило для кнопок задаёт background и стёрло бы значок). */
+div.st-key-access button { background-color: #f5f5f7 !important; border: 1px solid #d2d2d7 !important;
+  background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
+  background-position: center !important; background-size: auto 62% !important; }
 .fs-brand { font-size: 1.8rem; color: #1d1d1f; }
 .fs-h { font-size: 1.3rem; } .fs-title { font-size: 1.35rem; } .fs-h2 { font-size: 1.15rem; }
 .fs-sub, .fs-cnt span, .fs-kbju span { color: #6e6e73 !important; }
@@ -259,6 +313,7 @@ button:disabled { opacity: .45; }
 .fs-row, .fs-cnt { border: 1px solid #e5e5ea; background: #fafafa; }
 .fs-cnt b { font-size: 1.35rem; } .fs-cnt.total { border-color: #1d1d1f; }
 .fs-kbju { border: 1px solid #b7e1c4; background: #effaf2; }
+.fs-loading { border: 1px solid #b7e1c4; background: #effaf2; color: #1d1d1f; font-size: 1rem; font-weight: 600; }
 .fs-kbju b { font-size: 1.5rem; color: #1d1d1f; }
 </style>
 """
@@ -311,7 +366,30 @@ def get_db() -> HistoryDB:
     return HistoryDB(cfg.db_path, cfg.images_dir)
 
 
-@st.cache_resource(show_spinner="Загружаю модель распознавания… Только при первом запуске, до минуты.")
+@st.cache_resource
+def _model_state() -> dict:
+    """Общий для всех вкладок флаг «модель уже загружена» (живёт, пока запущен сервер)."""
+    return {"ready": False}
+
+
+def load_model():
+    """Модель с нашим сообщением о загрузке вместо стандартного спиннера Streamlit: тот в светлой теме
+    рисовался на чёрном фоне. Сообщение видно только при первой загрузке за запуск сервера."""
+    state = _model_state()
+    if state["ready"]:
+        return get_detector()
+    slot = st.empty()
+    slot.markdown("<div class='fs-loading' role='status'>Загружаю модель распознавания… Только при первом запуске, "
+                  "до минуты.</div>", unsafe_allow_html=True)
+    try:
+        loaded = get_detector()
+        state["ready"] = True
+        return loaded
+    finally:
+        slot.empty()
+
+
+@st.cache_resource(show_spinner=False)
 def get_detector():
     """Своя модель, если есть weights/best.pt; иначе стандартная COCO-модель; иначе офлайн-заглушка.
 
@@ -530,7 +608,7 @@ def pick_video_frame() -> tuple[bytes, str] | None:
         path.write_bytes(data)
         bar = st.progress(0.0, text="Смотрю видео…")
         try:
-            res = analyze_video(path, get_detector().detector, conf,
+            res = analyze_video(path, load_model().detector, conf,
                                 progress=lambda k, n: bar.progress(k / n, text=f"Смотрю видео: кадр {k} из {n}"))
         except ValueError:
             res = None
@@ -596,7 +674,7 @@ def page_detect(db: HistoryDB) -> None:
         photo = pick_photo()
     if photo is None:
         with right:
-            source = st.session_state.get("source", "Камера")
+            source = st.session_state.get("source", "Файл")
             if source == "Видео":
                 title = "Выберите видео"
                 about = ("Помощник просмотрит ролик, посчитает каждый фрукт один раз и скажет результат вслух. "
@@ -617,7 +695,7 @@ def page_detect(db: HistoryDB) -> None:
         st.error("Не удалось открыть файл как изображение JPEG/PNG.")
         return
 
-    loaded = get_detector()
+    loaded = load_model()
     detector = loaded.detector
     with st.spinner("Ищу фрукты…"):
         # Один проход с порогом пониже: всё, что показывается, сохраняется и выгружается, — только рамки ≥ conf
@@ -757,11 +835,15 @@ def whole_history_actions(scenes: list[dict], n_records: str) -> None:
         stretched(st.download_button, "CSV: все рамки", to_csv_detections(scenes), "fruitscan_history_boxes.csv",
                   "text/csv", key="dl_fruitscan_history_boxes")
     with st.expander("Таблица всех записей"):
-        st.dataframe(pd.DataFrame([
-            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:19], "Файл": s["original_name"],
+        table = pd.DataFrame([
+            {"№": s["id"], "Дата": s["created_at"].replace("T", " ")[:16], "Файл": s["original_name"],
              **{CLASS_LABELS_RU[c]: s["counts"][c] for c in CLASS_NAMES}, "Всего": s["total"], "Заметка": s["note"]}
             for s in scenes
-        ]), hide_index=True)
+        ])
+        if access():
+            st.dataframe(table, hide_index=True)
+        else:  # таблица-холст st.dataframe не берёт светлые цвета из CSS — в светлой теме обычная таблица
+            st.table(table.set_index("№"))
 
 
 def page_history(db: HistoryDB) -> None:
@@ -839,6 +921,12 @@ def init_settings() -> None:
     st.session_state.setdefault("set_rate_name", "Обычно")
     st.session_state.setdefault("set_conf", float(cfg.conf_threshold))
     st.session_state.setdefault("set_tiled", False)
+    st.session_state.setdefault("source", "Файл")  # по умолчанию — загрузка файла, а не камера
+    # Выбор источника и задачи не сбрасывается при переходе в «Историю» / «Настройки» и обратно: Streamlit стирает
+    # состояние виджетов, которых нет на странице, а повторное присваивание делает его обычным значением сессии.
+    for key in ("source", "mode", "find_class"):
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
     st.session_state.setdefault("set_access", False)  # 👓 — режим для слабовидящих; по умолчанию светлая тема
 
 
@@ -883,7 +971,7 @@ def page_settings(db: HistoryDB) -> None:
                    help="Для куч и прилавков: фото режется на части, и каждая проверяется отдельно, поэтому мелкие фрукты "
                         "не теряются. В 7–10 раз медленнее. Результат по-прежнему только с рамками не ниже порога.")
     with right:
-        loaded = get_detector()
+        loaded = load_model()
         st.markdown("<div class='fs-h'>Модель</div>", unsafe_allow_html=True)
         show_mode_banner(loaded)
         from fruitscan.detector import hardware_info
@@ -900,14 +988,15 @@ def page_settings(db: HistoryDB) -> None:
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
     init_settings()
-    st.markdown(CSS if access() else CSS + CSS_PLAIN, unsafe_allow_html=True)
+    css = (CSS if access() else CSS + CSS_PLAIN).replace("GLASSES_ICON", f'url("{GLASSES_PNG}")')
+    st.markdown(css, unsafe_allow_html=True)
     db = get_db()
     brand, nav = st.columns([2, 3], vertical_alignment="center")
     with brand:
         glasses, name = st.columns([1, 3], vertical_alignment="center")
         with glasses:
             on = access()
-            stretched(st.button, "👓", key="access", on_click=_toggle_access, type="primary" if on else "secondary",
+            stretched(st.button, "Режим для слабовидящих", key="access", on_click=_toggle_access, type="primary" if on else "secondary",
                       help="Режим для слабовидящих: включён" if on else "Режим для слабовидящих: выключен")
         name.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
