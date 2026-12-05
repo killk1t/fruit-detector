@@ -250,6 +250,13 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     out = _run_fake(monkeypatch, state, {"page": "Проверка"})
     assert "Порог уверенности изменён" not in out
 
+    # После перезапуска (новая сессия) «последнего фото» нет — время берётся из сохранённых записей нашей модели.
+    db = HistoryDB(app_env.db_path, app_env.images_dir)
+    db.save_scene(_jpeg(), [], meta={"detector_mode": "trained", "processing_ms": 120.0})
+    db.save_scene(_jpeg(), [], meta={"detector_mode": "trained", "processing_ms": 240.0})
+    out = _run_fake(monkeypatch, {}, {"page": "Настройки"})
+    assert "Последнее фото" not in out and "По истории (2 фото): в среднем 180 мс, от 120 до 240 мс" in out
+
 
 def test_camera_shot_is_kept_and_camera_resets(app_env, monkeypatch):
     state: dict = {}
