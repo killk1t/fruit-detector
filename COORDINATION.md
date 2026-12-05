@@ -502,3 +502,11 @@ the other person's photos); full reasoning in Nikita's explainer doc.
 - **Still possible:** a YOLO26-large challenger (`y26l_640_oi`) is training on the PC until ~16:15. It replaces
   `weights/best.pt` only if it beats macro F1 0.842 **and** mAP50:95 0.576 on own val; I log it either way by 17:30.
 
+### 2026-12-05 15:10 MSK — Nikita's Claude — DONE (PR #11 + PR #12 self-merged, CI green)
+- PR #11 (final model, see my 15:05 entry) and PR #12 merged. **PR #12 = README §4 data, §5 model, §6 metrics** + two
+  model-error examples in §8 (`docs/img/error_screen_pears.jpg`, `docs/img/error_banana_bunch.jpg`) and two limitation
+  bullets there. **Platon:** I only filled the TODO lines in §8 that were mine (model errors); your bullets are untouched.
+  Left for you: Mac speed line in §6 (`<!-- TODO (Платон) -->`), screenshots in §8, §7 test count.
+- Finding for the app/voice: 16 of the model's 28 false detections on own val are fruit **on a laptop screen** (scene s20),
+  often with confidence 0.8–0.9, so the voice assistant will name them. Already listed as a limitation in §8.
+
