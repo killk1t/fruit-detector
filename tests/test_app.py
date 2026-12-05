@@ -147,8 +147,8 @@ class FakeStreamlit(types.ModuleType):
     def checkbox(self, label, value=False, key=None, on_change=None, args=(), **kw):
         return self._value(label, key, value, on_change, args)
 
-    def number_input(self, label, min_value, max_value, step=1, key=None, **kw):
-        value = self._value(label, key, min_value)
+    def number_input(self, label, min_value, max_value, value=None, step=1, key=None, **kw):
+        value = self._value(label, key, min_value if value is None else value)
         assert min_value <= value <= max_value
         return value
 
@@ -205,6 +205,8 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert "На фото" in out and "<image>" in out and "<speech>" in out
     assert "Обработка" not in out and "<dataframe>" not in out  # справочное — в «Настройках» и в JSON
     assert "fs-cnts" in out and all(w in out for w in ("Яблоки", "Бананы", "Груши", "Апельсины", "Всего"))
+    # КБЖУ: масса по умолчанию = количество × средний плод USDA, итог и обязательная подпись источника
+    assert "Калории и БЖУ" in out and "ккал" in out and "Источник: USDA FoodData Central" in out
     assert "ДЕМО-ЗАГЛУШКА" in out
 
     # Фото остаётся после сброса загрузчика; «Найти фрукт» → про груши.
@@ -220,6 +222,8 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     assert len(scenes) == 1 and scenes[0]["original_name"] == "test.jpg"
     meta = scenes[0]["meta"]  # время и устройство не на экране, но в записи (и в JSON)
     assert meta["processing_ms"] >= 0 and meta["device"] and "tta" in meta and meta["expected"]["pear"] == 2
+    n = meta["nutrition"]  # КБЖУ сохранены вместе со сценой
+    assert n["source"].startswith("USDA") and n["total"]["kcal"] > 0 and set(n["grams"]) <= set(scenes[0]["counts"])
 
     # Сохраняем ещё раз (уже в «Что на фото»): в истории две записи, новая сверху.
     out = _run_fake(monkeypatch, state, {"mode": "scene", "Сохранить в историю": True})
@@ -228,6 +232,7 @@ def test_app_flow_with_fake_streamlit(app_env, monkeypatch):
     # «История»: выбрана самая новая запись, выгрузка этой записи и всей истории в JSON и CSV.
     out = _run_fake(monkeypatch, state, {"page": "История"})
     assert "История · 2 записи" in out and state["hist_id"] == 2
+    assert "fs-kbju" in out and "в " in out  # КБЖУ записи, посчитанные при сохранении
     assert "<download dl_fruitscan_2_json>" in out and "<download dl_fruitscan_2_boxes>" in out
     assert all(f"<download dl_fruitscan_history_{k}>" in out for k in ("json", "counts", "boxes"))
 
