@@ -126,3 +126,45 @@ def test_nothing_expected_nothing_found():
 
 def test_expected_total_ignores_negatives():
     assert expected_total({"apple": 2, "pear": -1, "banana": 0}) == 2
+
+
+# ---------------- строки для экрана ----------------
+from fruitscan.assist import check_display, check_rows, find_places, find_title, scene_items, scene_title  # noqa: E402
+from fruitscan.voice import speech_html  # noqa: E402
+
+
+def test_scene_title_and_items():
+    boxes = [box("pear", 0, 0, 100, 100), box("pear", 1100, 0, 1200, 100), box("apple", 500, 400, 700, 500)]
+    assert scene_title(boxes) == "На фото 3 фрукта"
+    assert scene_title([]) == "Фрукты не найдены"
+    assert scene_items(boxes, W) == [
+        {"class_name": "apple", "label": "Яблоко", "count": 1, "where": "в центре"},
+        {"class_name": "pear", "label": "Груши", "count": 2, "where": "слева, справа"},
+    ]
+
+
+def test_find_title_and_places_match_the_phrase():
+    boxes = [box("pear", 1050, 750, 1150, 850), box("pear", 50, 50, 150, 150)]
+    assert find_title("pear", 2) == "Две груши:"
+    assert find_places(boxes, "pear", W, H) == ["слева вверху", "справа внизу"]
+    assert find_title("orange", 0) == "Апельсинов на фото не найдено."
+
+
+def test_check_rows_short_statuses():
+    rows = {r["class_name"]: r for r in check_rows({"pear": 2, "orange": 1, "apple": 2}, {"pear": 3, "apple": 2})}
+    assert rows["pear"]["status"] == "✗ не хватает 1" and not rows["pear"]["ok"]
+    assert rows["orange"]["status"] == "✗ лишних 1"
+    assert rows["apple"]["status"] == "✓ сходится" and rows["apple"]["ok"]
+    assert rows["banana"]["status"] == "—"
+
+
+def test_check_display_lines_are_the_spoken_sentences():
+    ok, title, lines = check_display({"pear": 2, "apple": 2}, {"pear": 3, "apple": 2})
+    assert not ok and title == "Не сходится"
+    assert lines == ["Груши: ожидалось три, найдено две — не хватает одной.", "Сходится: два яблока."]
+    assert check_display({"pear": 3}, {"pear": 3}) == (True, "Всё сходится", ["Три груши."])
+
+
+def test_big_speak_button_still_escapes_text():
+    page = speech_html("</script><b>x</b>", big=True)
+    assert "</script><b>" not in page and "96px" in page

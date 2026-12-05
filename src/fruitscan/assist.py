@@ -21,7 +21,7 @@ from PIL import Image
 
 from fruitscan.boxes import Box, count_by_class
 from fruitscan.classes import CLASS_NAMES
-from fruitscan.voice import NOUNS, count_phrase, number_word
+from fruitscan.voice import NOUNS, ZONES, count_phrase, number_word, plural_form, zone
 
 # Пороги подобраны на наших 287 фото: средняя яркость 1-го процентиля ≈ 25, 5-го ≈ 55, медиана ≈ 146.
 DARK_MEAN = 50.0
@@ -114,14 +114,48 @@ def _join(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " и " + items[-1]
 
 
+def find_places(boxes: list[Box], class_name: str, width: float, height: float) -> list[str]:
+    """Положение каждого фрукта выбранного вида, слева направо: ["слева", "внизу по центру"]."""
+    found = sorted((b for b in boxes if b.class_name == class_name), key=lambda b: (b.x1 + b.x2) / 2)
+    return [position(b, width, height) for b in found]
+
+
+def find_title(class_name: str, n: int) -> str:
+    """Заголовок результата поиска для экрана: «Две груши:» или «Груш на фото не найдено.»"""
+    forms, _ = NOUNS[class_name]
+    if n == 0:
+        return f"{forms[2].capitalize()} на фото не найдено."
+    return f"{count_phrase(n, class_name).capitalize()}:"
+
+
 def find_phrase(boxes: list[Box], class_name: str, width: float, height: float) -> str:
     """«Две груши: слева вверху и справа внизу.» или «Груш на фото не найдено.»"""
-    found = sorted((b for b in boxes if b.class_name == class_name), key=lambda b: (b.x1 + b.x2) / 2)
-    forms, _ = NOUNS[class_name]
-    if not found:
-        return f"{forms[2].capitalize()} на фото не найдено."
-    places = [position(b, width, height) for b in found]
-    return f"{count_phrase(len(found), class_name).capitalize()}: {_join(places)}."
+    places = find_places(boxes, class_name, width, height)
+    title = find_title(class_name, len(places))
+    return f"{title} {_join(places)}." if places else title
+
+
+# ---------------- Результат по строкам (для экрана) ----------------
+def scene_items(boxes: list[Box], width: float) -> list[dict]:
+    """Строки для экрана «Что на фото»: вид, количество, где лежат (слева / в центре / справа).
+    Голосом то же самое звучит одной фразой (voice.describe_scene); на экране список читается быстрее."""
+    counts = count_by_class(boxes)
+    items = []
+    for c in CLASS_NAMES:
+        if not counts[c]:
+            continue
+        zones_here = {zone(b, width) for b in boxes if b.class_name == c}
+        items.append({"class_name": c, "label": PLURAL_NOM[c] if counts[c] > 1 else NOUNS[c][0][0].capitalize(),
+                      "count": counts[c], "where": ", ".join(z for z in ZONES if z in zones_here)})
+    return items
+
+
+def scene_title(boxes: list[Box]) -> str:
+    """«На фото 7 фруктов» — цифрами, чтобы число бросалось в глаза."""
+    total = sum(count_by_class(boxes).values())
+    if total == 0:
+        return "Фрукты не найдены"
+    return f"На фото {total} {plural_form(total, NOUNS['fruit'][0])}"
 
 
 # ---------------- Сверка с ожидаемым ----------------
@@ -146,6 +180,32 @@ def _expected(n: int, gender: str) -> str:
 def _found(n: int, gender: str) -> str:
     verb = {"m": "найден", "f": "найдена", "n": "найдено"}[gender] if n == 1 else "найдено"
     return f"{verb} {number_word(n, gender)}"
+
+
+def check_rows(found: dict[str, int], expected: dict[str, int]) -> list[dict]:
+    """Строки сверки для экрана — по одной на каждый вид: ожидалось, найдено, коротко «✓ сходится» / «✗ не хватает 1»."""
+    rows = []
+    for c in CLASS_NAMES:
+        e, f = max(0, int(expected.get(c, 0))), max(0, int(found.get(c, 0)))
+        if e == f:
+            status = "✓ сходится" if e else "—"
+        elif f < e:
+            status = f"✗ не хватает {e - f}"
+        else:
+            status = f"✗ лишних {f - e}"
+        rows.append({"class_name": c, "label": PLURAL_NOM[c], "expected": e, "found": f, "ok": e == f, "status": status})
+    return rows
+
+
+def check_display(found: dict[str, int], expected: dict[str, int]) -> tuple[bool, str, list[str]]:
+    """Итог сверки для экрана: (всё ли сходится, заголовок, строки). Строки — те же предложения, что звучат голосом."""
+    ok, text = check_expected(found, expected)
+    if ok:
+        if text.startswith("Всё сходится: "):
+            text = text.removeprefix("Всё сходится: ").capitalize()
+        return True, "Всё сходится", [text]
+    body = text.removeprefix("Не сходится. ")
+    return False, "Не сходится", [ln.strip() + "." for ln in body.split(".") if ln.strip()]
 
 
 def check_expected(found: dict[str, int], expected: dict[str, int]) -> tuple[bool, str]:
@@ -182,5 +242,6 @@ def expected_total(expected: dict[str, int]) -> int:
     return sum(max(0, int(v)) for v in expected.values())
 
 
-__all__ = ["shooting_tips", "find_phrase", "check_expected", "position", "cut_edges", "mean_brightness",
+__all__ = ["shooting_tips", "find_phrase", "find_places", "find_title", "scene_items", "scene_title",
+           "check_expected", "check_rows", "check_display", "position", "cut_edges", "mean_brightness",
            "expected_total"]

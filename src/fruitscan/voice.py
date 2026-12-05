@@ -86,20 +86,26 @@ def describe_scene(boxes: list[Box], image_width: float) -> str:
     return text
 
 
-def speech_html(text: str, autoplay: bool = False, rate: float = 1.0) -> str:
+def speech_html(text: str, autoplay: bool = False, rate: float = 1.0, big: bool = False) -> str:
     """Кнопки «Озвучить» и «Стоп» для встраивания в страницу (streamlit.components.v1.html).
     Браузеры разрешают озвучку только после действия пользователя, поэтому автозапуск может не сработать —
     кнопка остаётся всегда."""
     js_text = json.dumps(text, ensure_ascii=False).replace("</", "<\\/")  # текст не может закрыть <script>
+    if big:  # крупная кнопка на всю ширину: чёрно-белая, для слабовидящих (тема приложения тёмная)
+        speak_style = ("flex: 1 1 auto; min-height: 96px; font-size: 30px; font-weight: 800; border: 0; "
+                       "border-radius: 18px; background: #fff; color: #000; cursor: pointer")
+        stop_style = ("flex: 0 0 120px; min-height: 96px; font-size: 22px; font-weight: 700; border: 2px solid #fff; "
+                      "border-radius: 18px; background: #000; color: #fff; cursor: pointer")
+        speak_label, stop_label, status_color = "🔊 Озвучить", "⏹ Стоп", "#d6d6d6"
+    else:
+        speak_style = stop_style = ("font-size: 1.05rem; padding: .55rem 1rem; border-radius: .5rem; "
+                                    "border: 1px solid #888; cursor: pointer")
+        speak_label, stop_label, status_color = "🔊 Озвучить результат", "⏹ Стоп", "#888"
     return f"""
-<div style="font-family: sans-serif; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap">
-  <button id="speak" aria-label="Озвучить результат"
-          style="font-size: 1.05rem; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid #888; cursor: pointer">
-    🔊 Озвучить результат</button>
-  <button id="stop" aria-label="Остановить озвучку"
-          style="font-size: 1.05rem; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid #888; cursor: pointer">
-    ⏹ Стоп</button>
-  <span id="status" role="status" aria-live="polite" style="color: #888"></span>
+<div style="font-family: sans-serif; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 0">
+  <button id="speak" aria-label="Озвучить результат" style="{speak_style}">{speak_label}</button>
+  <button id="stop" aria-label="Остановить озвучку" style="{stop_style}">{stop_label}</button>
+  <span id="status" role="status" aria-live="polite" style="color: {status_color}; width: 100%"></span>
 </div>
 <script>
 const text = {js_text};

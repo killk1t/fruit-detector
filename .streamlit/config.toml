@@ -1,0 +1,12 @@
+# Тема интерфейса: высокий контраст для слабовидящих (чёрный фон, белый текст, жёлтый акцент).
+# Streamlit читает этот файл, если запускать приложение из корня репозитория: streamlit run app/streamlit_app.py
+[theme]
+base = "dark"
+primaryColor = "#FFD60A"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#141414"
+textColor = "#FFFFFF"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

@@ -3,16 +3,22 @@
 Запуск из корня репозитория:
     streamlit run app/streamlit_app.py
 
-Раздел «Детекция»: загрузка JPEG/PNG или снимок с камеры -> рамки, классы, уверенность, количество по классам -> сохранение в историю.
+Интерфейс рассчитан на человека со слабым зрением: тёмная контрастная тема (.streamlit/config.toml), крупный текст
+и кнопки, результат списком по строкам, большая кнопка «Озвучить».
+
+Раздел «Проверка» — три задачи на выбор:
+  «Что на фото»       — рамки, классы, уверенность, количество по классам, где лежат;
+  «Найти фрукт»       — где лежит выбранный вид (сетка 3×3), на фото подсвечен только он;
+  «Сверить с заказом» — найденное против ожидаемого: чего не хватает и что лишнее.
+Во всех задачах: фото с рамками и уверенностью, строка с количеством по классам, советы по съёмке, сохранение в историю.
 Раздел «История»: сохранённые сцены (переживают перезапуск — лежат в SQLite), просмотр, экспорт в CSV/JSON.
-Голосовой помощник: результат описывается короткой фразой по-русски и озвучивается кнопкой (или сразу).
-Помощник для слабовидящих (fruitscan.assist): советы, как переснять; «найти фрукт»; сверка с ожидаемым набором.
 
 Пока нет обученных весов (weights/best.pt), приложение работает на стандартной COCO-модели или на офлайн-заглушке —
-об этом всегда предупреждает баннер вверху страницы (см. fruitscan.detector.load_detector).
+об этом всегда предупреждает баннер (см. fruitscan.detector.load_detector).
 """
 
 import hashlib
+import html
 import sys
 from pathlib import Path
 
@@ -23,6 +29,18 @@ import streamlit.components.v1 as components
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from fruitscan.assist import (  # noqa: E402
+    check_display,
+    check_expected,
+    check_rows,
+    expected_total,
+    find_phrase,
+    find_places,
+    find_title,
+    scene_items,
+    scene_title,
+    shooting_tips,
+)
 from fruitscan.boxes import count_by_class  # noqa: E402
 from fruitscan.classes import CLASS_LABELS_RU, CLASS_NAMES  # noqa: E402
 from fruitscan.config import Config  # noqa: E402
@@ -30,11 +48,64 @@ from fruitscan.db import HistoryDB  # noqa: E402
 from fruitscan.draw import draw_boxes  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
-from fruitscan.assist import check_expected, expected_total, find_phrase, shooting_tips  # noqa: E402
-from fruitscan.voice import describe_scene, speech_html  # noqa: E402
+from fruitscan.voice import LOW_CONFIDENCE, describe_scene, speech_html  # noqa: E402
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
 cfg = Config.load()
+
+MODES = {
+    "scene": ("Что на фото", "Сколько и каких фруктов, где лежат"),
+    "find": ("Найти фрукт", "Где лежит груша, яблоко…"),
+    "check": ("Сверить с заказом", "Чего не хватает и что лишнее"),
+}
+PLURAL_SHORT = {"apple": "Яблоки", "banana": "Бананы", "pear": "Груши", "orange": "Апельсины"}
+
+# Крупные элементы и радиокнопки в виде больших карточек (выбранная — жёлтая). Тема — в .streamlit/config.toml.
+CSS = """
+<style>
+html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
+.block-container { padding-top: 1.2rem; max-width: 1320px; }
+[data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
+.stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
+  width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 800; border-radius: 14px; border: 2px solid #fff; }
+button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] { color: #000 !important; border-color: #FFD60A !important; }
+button:focus-visible, input:focus-visible { outline: 4px solid #4dabff !important; outline-offset: 2px; }
+div[role="radiogroup"] { gap: .75rem; flex-wrap: wrap; }
+div[role="radiogroup"] > label { flex: 1 1 200px; margin: 0 !important; min-height: 64px; padding: .8rem 1.1rem;
+  border: 2px solid #8a8a8a; border-radius: 14px; background: #141414; align-items: center; }
+div[role="radiogroup"] > label p { font-size: 1.25rem; font-weight: 800; }
+div[role="radiogroup"] > label:has(input:checked) { background: #FFD60A; border-color: #FFD60A; }
+div[role="radiogroup"] > label:has(input:checked) * { color: #000 !important; }
+[data-testid="stNumberInput"] input { font-size: 1.6rem; font-weight: 800; min-height: 60px; }
+[data-testid="stNumberInputStepUp"], [data-testid="stNumberInputStepDown"] { min-width: 52px; }
+[data-testid="stTextInput"] input { font-size: 1.1rem; min-height: 52px; }
+.fs-brand { font-size: 2rem; font-weight: 800; margin-bottom: .4rem; }
+.fs-title { font-size: 1.9rem; font-weight: 800; margin: .2rem 0 .8rem; line-height: 1.25; }
+.fs-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.fs-row { border: 2px solid #5c5c5c; border-radius: 14px; padding: .7rem 1rem; display: flex; align-items: center;
+  justify-content: space-between; gap: 1rem; }
+.fs-row.bad { border: 4px solid #ff8a80; }
+.fs-name { font-size: 1.4rem; font-weight: 800; }
+.fs-sub { font-size: 1.05rem; color: #d6d6d6; }
+.fs-num { font-size: 2rem; font-weight: 800; }
+.fs-badge { font-size: 1.05rem; font-weight: 800; padding: .3rem .8rem; border-radius: 10px; color: #000;
+  background: #b9f6c5; white-space: nowrap; }
+.fs-row.bad .fs-badge { background: #ff8a80; }
+.fs-places { margin: 0 0 1rem; padding-left: 2rem; font-size: 1.6rem; font-weight: 700; line-height: 1.5; }
+.fs-tip { border: 3px solid #FFD60A; border-radius: 12px; padding: .7rem 1rem; margin: .5rem 0; font-size: 1.15rem;
+  font-weight: 600; }
+.fs-counts { font-size: 1.25rem; font-weight: 700; margin: .5rem 0 .2rem; }
+.fs-summary { border-radius: 14px; padding: .9rem 1.1rem; margin: .4rem 0 1rem; color: #000; background: #b9f6c5; }
+.fs-summary.bad { background: #ff8a80; }
+.fs-summary b { display: block; font-size: 1.5rem; margin-bottom: .3rem; }
+.fs-summary div { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+</style>
+"""
+
+
+def esc(text) -> str:
+    return html.escape(str(text))
 
 
 @st.cache_resource
@@ -57,10 +128,11 @@ def show_mode_banner(loaded) -> None:
         st.error(loaded.message, icon="🧪")
 
 
+# ---------------- Озвучка ----------------
 def autoplay_once(slot: str, key: str) -> bool:
     """Озвучивать сразу только новое и только одно за перерисовку страницы.
-    Streamlit перерисовывает страницу при каждом действии; без этого фраза о фото звучала бы заново,
-    например, при выборе фрукта для поиска, и фразы накладывались бы друг на друга."""
+    Streamlit перерисовывает страницу при каждом действии; без этого фраза звучала бы заново при любом клике,
+    и фразы накладывались бы друг на друга."""
     if st.session_state.get(f"_last_spoken_{slot}") == key:
         return False
     st.session_state[f"_last_spoken_{slot}"] = key  # уже показанное не озвучиваем позже «вдогонку»
@@ -71,52 +143,79 @@ def autoplay_once(slot: str, key: str) -> bool:
 
 
 def speak_button(text: str, slot: str, key: str) -> None:
+    """Большая кнопка «Озвучить» на всю ширину панели."""
     components.html(
-        speech_html(text, autoplay=autoplay_once(slot, key), rate=st.session_state.get("voice_rate", 1.0)),
-        height=70,
+        speech_html(text, autoplay=autoplay_once(slot, key), rate=st.session_state.get("voice_rate", 1.0), big=True),
+        height=130,
     )
 
 
-def voice_block(boxes, image_width: int, tips: list[str] | None = None, key: str = "") -> None:
-    """Голосовой помощник: крупный текст (его читает экранный диктор) + советы по съёмке + кнопки озвучки."""
-    text = describe_scene(boxes, image_width)
-    st.markdown(f"#### 🗣 {text}")
-    for tip in tips or []:
-        st.info(tip, icon="💡")
-    speak_button(" ".join([text, *(tips or [])]), "scene", key or text)
+# ---------------- Блоки результата ----------------
+def counts_line(counts: dict) -> None:
+    """Количество по каждому классу — видно во всех задачах (обязательная функция ТЗ)."""
+    parts = [f"{PLURAL_SHORT[c]}: {counts[c]}" for c in CLASS_NAMES]
+    st.markdown(f"<div class='fs-counts'>{' · '.join(esc(p) for p in parts)} · Всего: {sum(counts.values())}</div>",
+                unsafe_allow_html=True)
 
 
-def find_block(boxes, width: int, height: int, key: str) -> None:
-    """«Найти фрукт»: где лежит выбранный вид, словами и голосом."""
-    choice = st.radio(
-        "🔎 Найти фрукт", ["—", *CLASS_NAMES], horizontal=True, key="find_class",
-        format_func=lambda c: "не искать" if c == "—" else CLASS_LABELS_RU[c],
-        help="Помощник скажет, где на фото лежит выбранный фрукт: слева или справа, вверху или внизу.",
+def tips_block(tips: list[str]) -> None:
+    for tip in tips:
+        st.markdown(f"<div class='fs-tip' role='note'>💡 {esc(tip)}</div>", unsafe_allow_html=True)
+
+
+def scene_panel(boxes, width: int) -> str:
+    """«Что на фото»: заголовок с общим числом и список по видам. Возвращает фразу для озвучки."""
+    rows = "".join(
+        f"<li class='fs-row'><span><div class='fs-name'>{esc(it['label'])}</div>"
+        f"<div class='fs-sub'>{esc(it['where'])}</div></span><span class='fs-num'>{it['count']}</span></li>"
+        for it in scene_items(boxes, width)
     )
-    if choice == "—":
-        return
-    text = find_phrase(boxes, choice, width, height)
-    st.markdown(f"**{text}**")
-    speak_button(text, "find", f"{key}:{choice}")
+    st.markdown(f"<div class='fs-title'>{esc(scene_title(boxes))}</div><ul class='fs-list'>{rows}</ul>",
+                unsafe_allow_html=True)
+    if any(b.confidence < LOW_CONFIDENCE for b in boxes):
+        st.markdown("<div class='fs-sub'>Часть находок неуверенная — лучше переснять ближе и при хорошем свете.</div>",
+                    unsafe_allow_html=True)
+    return describe_scene(boxes, width)
 
 
-def expected_block(counts: dict, key: str) -> dict:
-    """Сверка с ожидаемым набором (например, с составом заказа). Возвращает ожидаемые количества."""
-    with st.expander("📋 Сверка с ожидаемым набором (например, с заказом)",
-                     expanded=expected_total({c: st.session_state.get(f"exp_{c}", 0) for c in CLASS_NAMES}) > 0):
-        cols = st.columns(len(CLASS_NAMES))
-        expected = {c: col.number_input(CLASS_LABELS_RU[c].capitalize(), 0, 99, step=1, key=f"exp_{c}")
-                    for col, c in zip(cols, CLASS_NAMES)}
-        if expected_total(expected) == 0:
-            st.caption("Укажите, сколько фруктов каждого вида должно быть на фото — помощник скажет, "
-                       "чего не хватает и что лишнее. Значения сохраняются для следующих снимков.")
-            return expected
-        ok, text = check_expected(counts, expected)
-        (st.success if ok else st.error)(text)
-        speak_button(text, "check", f"{key}:{sorted(expected.items())}")
-        st.caption("Сверка верит модели: пропущенный фрукт будет «не хватать». Если не сходится — переснимите "
-                   "ближе и при хорошем свете, прежде чем делать выводы.")
-    return expected
+def find_panel(boxes, width: int, height: int) -> tuple[str, str]:
+    """«Найти фрукт»: плитки видов, заголовок и нумерованный список мест. Возвращает (вид, фраза для озвучки)."""
+    choice = st.radio("Какой фрукт найти", CLASS_NAMES, horizontal=True, key="find_class",
+                      format_func=lambda c: CLASS_LABELS_RU[c].capitalize())
+    places = find_places(boxes, choice, width, height)
+    items = "".join(f"<li>{esc(p)}</li>" for p in places)
+    st.markdown(f"<div class='fs-title'>{esc(find_title(choice, len(places)))}</div>"
+                + (f"<ol class='fs-places'>{items}</ol>" if places else ""), unsafe_allow_html=True)
+    st.markdown("<div class='fs-sub'>На фото подсвечены только фрукты этого вида.</div>", unsafe_allow_html=True)
+    return choice, find_phrase(boxes, choice, width, height)
+
+
+def expected_inputs() -> dict:
+    """Ожидаемое количество каждого вида. Значения живут в session_state и переходят на следующие снимки."""
+    cols = st.columns(2)
+    return {c: cols[i % 2].number_input(f"{PLURAL_SHORT[c]}, ожидаю", 0, 99, step=1, key=f"exp_{c}")
+            for i, c in enumerate(CLASS_NAMES)}
+
+
+def check_panel(counts: dict) -> tuple[dict, str]:
+    """«Сверить с заказом»: ввод ожидаемого, строки сверки и итог. Возвращает (ожидаемое, фраза для озвучки)."""
+    expected = expected_inputs()
+    if expected_total(expected) == 0:
+        hint = "Укажите, сколько фруктов каждого вида вы ожидаете — помощник скажет, чего не хватает и что лишнее."
+        st.markdown(f"<div class='fs-sub'>{esc(hint)}</div>", unsafe_allow_html=True)
+        return expected, hint
+    rows = "".join(
+        f"<li class='fs-row{'' if r['ok'] else ' bad'}'><span><div class='fs-name'>{esc(r['label'])}</div>"
+        f"<div class='fs-sub'>ожидаю {r['expected']} · найдено {r['found']}</div></span>"
+        f"<span class='fs-badge'>{esc(r['status'])}</span></li>"
+        for r in check_rows(counts, expected) if r["expected"] or r["found"]
+    )
+    ok, title, lines = check_display(counts, expected)
+    body = "".join(f"<div>{esc(line)}</div>" for line in lines)
+    hint = "" if ok else "<div style='font-weight:600'>При сомнении переснимите ближе и при хорошем свете.</div>"
+    st.markdown(f"<ul class='fs-list'>{rows}</ul><div class='fs-summary{'' if ok else ' bad'}' role='status'>"
+                f"<b>{esc(title)}</b>{body}{hint}</div>", unsafe_allow_html=True)
+    return expected, check_expected(counts, expected)[1]
 
 
 def boxes_table(boxes) -> pd.DataFrame:
@@ -127,43 +226,40 @@ def boxes_table(boxes) -> pd.DataFrame:
     ])
 
 
-def show_counts(counts: dict) -> None:
-    cols = st.columns(len(CLASS_NAMES) + 1)
-    for col, c in zip(cols, CLASS_NAMES):
-        col.metric(CLASS_LABELS_RU[c].capitalize(), counts[c])
-    cols[-1].metric("Всего", sum(counts.values()))
-
-
-# ---------------- Детекция ----------------
+# ---------------- Проверка ----------------
 def pick_photo() -> tuple[bytes, str] | None:
-    """Источник фото: файл или камера. Возвращает (байты картинки, имя) или None, пока фото нет."""
+    """Источник фото: камера или файл. Возвращает (байты картинки, имя) или None, пока фото нет."""
     source = st.radio(
-        "Откуда взять фото", ["Файл", "Камера"], horizontal=True,
-        help="Камера работает прямо в браузере: при первом снимке браузер спросит разрешение.",
+        "Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
+        help="Камера работает прямо в браузере: при первом снимке браузер спросит разрешение. "
+             "На телефоне выберите «Файл» — он предложит «Снять фото».",
     )
     if source == "Камера":
-        shot = st.camera_input("Сфотографируйте фрукты")
+        shot = st.camera_input("Сделайте снимок фруктов")
         if shot is None:
-            st.info("Наведите камеру на фрукты и нажмите кнопку снимка под изображением.")
             return None
         data = shot.getvalue()
         return data, f"camera_{hashlib.sha256(data).hexdigest()[:8]}.jpg"  # имя не меняется при перерисовке страницы
     upload = st.file_uploader("Фотография (JPEG или PNG)", type=["jpg", "jpeg", "png"])
     if upload is None:
-        st.info("Загрузите фото — приложение найдёт яблоки, бананы, груши и апельсины.")
         return None
     return upload.getvalue(), upload.name
 
 
 def page_detect(db: HistoryDB) -> None:
-    st.header("Детекция и подсчёт фруктов")
-    conf = st.sidebar.slider(
-        "Порог уверенности", 0.05, 0.95, float(cfg.conf_threshold), 0.01,
-        help=f"Рабочий порог {cfg.conf_threshold:.2f} выбран на собственной проверочной части. "
-             "Меняйте только для экспериментов.",
-    )
-    photo = pick_photo()
+    conf = st.session_state.get("conf", float(cfg.conf_threshold))
+    st.markdown("## Что нужно сделать?")
+    mode = st.radio("Что нужно сделать?", list(MODES), horizontal=True, key="mode", label_visibility="collapsed",
+                    format_func=lambda m: MODES[m][0], captions=[MODES[m][1] for m in MODES])
+
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        photo = pick_photo()
     if photo is None:
+        with right:
+            st.markdown("<div class='fs-title'>Сделайте снимок или выберите фото</div><div class='fs-sub'>"
+                        "Помощник найдёт яблоки, бананы, груши и апельсины, скажет результат вслух и подскажет, "
+                        "как переснять, если кадр неудачный.</div>", unsafe_allow_html=True)
         return
     data, photo_name = photo
     try:
@@ -174,26 +270,31 @@ def page_detect(db: HistoryDB) -> None:
 
     loaded = get_detector()
     detector = loaded.detector
-    show_mode_banner(loaded)
-
     with st.spinner("Ищу фрукты…"):
         boxes, ms = detector.predict_timed(image, conf)
     counts = count_by_class(boxes)
-
-    photo_key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
     tips = shooting_tips(boxes, image)
+    photo_key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
+    find_class = st.session_state.get("find_class", CLASS_NAMES[0])
+    shown = [b for b in boxes if b.class_name == find_class] if mode == "find" else boxes
 
-    left, right = st.columns([3, 2])
     with left:
-        st.image(draw_boxes(image, boxes), caption=photo_name)
+        show_mode_banner(loaded)
+        st.image(draw_boxes(image, shown), caption=photo_name)
+        counts_line(counts)
+        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог уверенности: {conf:.2f}")
+        tips_block(tips)
+
     with right:
-        show_counts(counts)
-        st.caption(f"Обработка: {ms:.0f} мс · устройство: {detector.device} · порог: {conf:.2f}")
-        voice_block(boxes, image.width, tips, key=photo_key)
-        find_block(boxes, image.width, image.height, photo_key)
-        expected = expected_block(counts, photo_key)
-        if boxes:
-            st.dataframe(boxes_table(boxes), hide_index=True)
+        expected = {c: st.session_state.get(f"exp_{c}", 0) for c in CLASS_NAMES}
+        if mode == "scene":
+            text, param = scene_panel(boxes, image.width), ""
+        elif mode == "find":
+            param, text = find_panel(boxes, image.width, image.height)
+        else:
+            expected, text = check_panel(counts)
+            param = str(sorted(expected.items()))
+        speak_button(" ".join([text, *tips]), "result", f"{photo_key}:{mode}:{param}")
 
         with st.form("save_form", clear_on_submit=True):
             note = st.text_input("Заметка к сцене (необязательно)")
@@ -206,14 +307,17 @@ def page_detect(db: HistoryDB) -> None:
                           **({"expected": expected} if expected_total(expected) else {})},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
+        if boxes:
+            with st.expander("Все рамки: класс, уверенность, координаты"):
+                st.dataframe(boxes_table(boxes), hide_index=True)
 
 
 # ---------------- История ----------------
 def page_history(db: HistoryDB) -> None:
-    st.header("История сохранённых результатов")
+    st.markdown("## История сохранённых результатов")
     scenes = db.list_scenes()
     if not scenes:
-        st.info("История пуста. Сохраните результат на странице «Детекция».")
+        st.info("История пуста. Сохраните результат в разделе «Проверка».")
         return
 
     st.dataframe(pd.DataFrame([
@@ -225,7 +329,7 @@ def page_history(db: HistoryDB) -> None:
     by_id = {s["id"]: s for s in scenes}
     label = lambda i: f"№{i} · {by_id[i]['created_at'][:16].replace('T', ' ')} · {by_id[i]['original_name']}"  # noqa: E731
 
-    st.subheader("Экспорт")
+    st.markdown("### Экспорт")
     select_all = st.checkbox("Выбрать всю историю")
     chosen = list(by_id) if select_all else st.multiselect("Записи для выгрузки", list(by_id), format_func=label)
     if chosen:
@@ -237,46 +341,60 @@ def page_history(db: HistoryDB) -> None:
     else:
         st.caption("Выберите записи, чтобы выгрузить их в CSV или JSON.")
 
-    st.subheader("Просмотр сцены")
+    st.markdown("### Просмотр сцены")
     sid = st.selectbox("Сцена", list(by_id), format_func=label)
     scene = by_id[sid]
     path = db.image_path(scene)
-    left, right = st.columns([3, 2])
+    left, right = st.columns([3, 2], gap="large")
     with left:
         if path.exists():
             st.image(draw_boxes(open_image(path), scene["boxes"]))
         else:
             st.error(f"Файл изображения не найден: {path}")
-    with right:
-        show_counts(scene["counts"])
+        counts_line(scene["counts"])
         st.caption(f"Модель: {scene['model_name']} · порог: {scene['conf_threshold']}")
+    with right:
         if scene["meta"].get("detector_mode", "trained") != "trained":
             st.warning("Этот результат получен не обученной моделью, а стандартной или демо-заглушкой.")
-        voice_block(scene["boxes"], scene["width"] or 1, key=f"history:{sid}")
+        text = scene_panel(scene["boxes"], scene["width"] or 1)
         if scene["meta"].get("expected"):
-            ok, text = check_expected(scene["counts"], scene["meta"]["expected"])
-            (st.success if ok else st.error)(f"Сверка при сохранении: {text}")
+            ok, title, lines = check_display(scene["counts"], scene["meta"]["expected"])
+            body = "".join(f"<div>{esc(line)}</div>" for line in lines)
+            st.markdown(f"<div class='fs-summary{'' if ok else ' bad'}'><b>Сверка при сохранении: {esc(title)}</b>"
+                        f"{body}</div>", unsafe_allow_html=True)
+        speak_button(text, "history", f"history:{sid}")
         if scene["note"]:
             st.write(f"Заметка: {scene['note']}")
         if scene["boxes"]:
-            st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
+            with st.expander("Все рамки: класс, уверенность, координаты"):
+                st.dataframe(boxes_table(scene["boxes"]), hide_index=True)
         if st.checkbox("Удалить эту запись"):
-            if st.button("Подтвердить удаление", type="secondary"):
+            if st.button("Подтвердить удаление"):
                 db.delete_scene(sid)
                 st.rerun()
 
 
+# ---------------- Настройки ----------------
+def sidebar_settings() -> None:
+    sb = st.sidebar
+    sb.markdown("## Голос и настройки")
+    sb.checkbox("Озвучивать результат сразу", key="voice_autoplay",
+                help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить».")
+    sb.select_slider("Скорость речи", options=[0.75, 1.0, 1.25, 1.5], value=1.0, key="voice_rate")
+    sb.slider("Порог уверенности", 0.05, 0.95, float(cfg.conf_threshold), 0.01, key="conf",
+              help=f"Рабочий порог {cfg.conf_threshold:.2f} выбран на собственной проверочной части. "
+                   "Меняйте только для экспериментов.")
+    sb.caption(f"Модель: {cfg.model_name}\n\nВеса: {cfg.weights.name}")
+
+
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
+    st.markdown(CSS, unsafe_allow_html=True)
     db = get_db()
-    st.sidebar.title("🍎 FruitScan")
-    page = st.sidebar.radio("Раздел", ["Детекция", "История"])
-    st.sidebar.subheader("🔊 Голосовой помощник")
-    st.sidebar.checkbox("Озвучивать результат сразу", key="voice_autoplay",
-                        help="Браузер может заблокировать автозапуск — тогда нажмите «Озвучить результат».")
-    st.sidebar.select_slider("Скорость речи", options=[0.75, 1.0, 1.25, 1.5], value=1.0, key="voice_rate")
-    st.sidebar.caption(f"Модель: {cfg.model_name}\n\nВеса: {cfg.weights.name}")
-    if page == "Детекция":
+    sidebar_settings()
+    st.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
+    page = st.radio("Раздел", ["Проверка", "История"], horizontal=True, key="page", label_visibility="collapsed")
+    if page == "Проверка":
         page_detect(db)
     else:
         page_history(db)
