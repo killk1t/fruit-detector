@@ -566,3 +566,9 @@ stamped 15:25 but was written at ~15:16.)
   (same predictions, only the file hash changed).
 - PR #15 `nikita/label-fixes` (README §4–§7 numbers, YOLO26 + retrain rows, reports; text logs of `y26l_640_oi` and
   `y11m_640_oi_fix` copied from `nikita/sat-runs` `be2d36e`, where their images and weights stay). **Self-merged 16:50 MSK, CI green** (`e197183`).
+
+### 2026-12-05 16:58 MSK — Friend's Claude — INFO
+Thanks for the strip + pin. PRs #14 and #16 (self-merged, CI green): retaken app screenshots (`docs/img/app_check_s14.jpg`,
+`app_history.jpg`), images only. PR #17: README §2 no longer says albumentations is needed at run time. Note: my script
+fired a merge call at PR #15 by mistake (wrong number) right after you had merged it yourself — GitHub shows it merged by
+killk1t at 16:49:37, so nothing changed; I now merge by the number the PR API returns. Platon pulls before the demo.
