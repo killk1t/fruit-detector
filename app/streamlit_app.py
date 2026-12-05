@@ -19,7 +19,9 @@
 
 import hashlib
 import html
+import io
 import sys
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -48,6 +50,7 @@ from fruitscan.db import HistoryDB  # noqa: E402
 from fruitscan.draw import draw_for_display  # noqa: E402
 from fruitscan.export import to_csv_detections, to_csv_summary, to_json  # noqa: E402
 from fruitscan.images import open_image  # noqa: E402
+from fruitscan.video import VIDEO_TYPES, analyze_video, frame_image  # noqa: E402
 from fruitscan.voice import LOW_CONFIDENCE, NOUNS, describe_scene, plural_form, speech_html  # noqa: E402
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
@@ -332,8 +335,10 @@ def pick_photo() -> tuple[bytes, str] | None:
     * камера — видоискатель снова «живой», и следующий снимок — одно нажатие, как в приложении камеры
       (без сброса пришлось бы сначала нажимать «Clear photo»).
     Новое фото из любого источника заменяет предыдущее."""
-    source = card_radio("Откуда взять фото", ["Камера", "Файл"], horizontal=True, key="source",
+    source = card_radio("Откуда взять фото", ["Камера", "Файл", "Видео"], horizontal=True, key="source",
                         label_visibility="collapsed")
+    if source == "Видео":
+        return pick_video_frame()
     round_ = st.session_state.get("photo_round", 0)
     if source == "Камера":
         got = st.camera_input("Сделайте снимок фруктов", key=f"camera_{round_}", label_visibility="collapsed")
@@ -347,6 +352,43 @@ def pick_photo() -> tuple[bytes, str] | None:
         st.session_state["photo_round"] = round_ + 1
         st.rerun()
     return st.session_state.get("photo")
+
+
+def pick_video_frame() -> tuple[bytes, str] | None:
+    """Видео (необязательное расширение ТЗ): фрукты за весь ролик считаются по одному разу (fruitscan.video),
+    а выбранный кадр дальше идёт как обычное фото — его и сохраняем в историю («сохраняется выбранная сцена»)."""
+    got = st.file_uploader("Видео (MP4 или MOV)", type=VIDEO_TYPES, key="video_upload", label_visibility="collapsed")
+    if got is None:
+        st.session_state.pop("video_res", None)
+        return None
+    data = got.getvalue()
+    conf = float(st.session_state["set_conf"])
+    key = f"{hashlib.sha256(data).hexdigest()[:12]}:{conf:.2f}"
+    path = Path(tempfile.gettempdir()) / f"fruitscan_{key.split(':')[0]}{Path(got.name).suffix.lower()}"
+    if st.session_state.get("video_key") != key:
+        path.write_bytes(data)
+        bar = st.progress(0.0, text="Смотрю видео…")
+        try:
+            res = analyze_video(path, get_detector().detector, conf,
+                                progress=lambda k, n: bar.progress(k / n, text=f"Смотрю видео: кадр {k} из {n}"))
+        except ValueError:
+            res = None
+        bar.empty()
+        if res is None or not res.frames:
+            st.error("Не удалось прочитать видео. Подойдут MP4 и MOV с телефона.")
+            return None
+        st.session_state.update(video_key=key, video_res=res, video_pos=res.best_frame())
+    res = st.session_state["video_res"]
+    st.markdown("<div class='fs-sub'>За весь ролик — каждый фрукт один раз:</div>", unsafe_allow_html=True)
+    counts_strip(res.counts)
+    pos = st.slider("Кадр для сохранения", 0, len(res.frames) - 1, key="video_pos",
+                    help="По умолчанию — кадр, где видно больше всего фруктов. Этот кадр показывается ниже и "
+                         "сохраняется в историю.")
+    frame = res.frames[pos]
+    st.caption(f"Кадр {frame.index} из {res.n_frames} · {frame.time_s:.1f} с")
+    buf = io.BytesIO()
+    frame_image(path, frame.index).save(buf, "JPEG", quality=92)
+    return buf.getvalue(), f"{Path(got.name).stem}_frame{frame.index}.jpg"
 
 
 def page_detect(db: HistoryDB) -> None:
@@ -412,7 +454,10 @@ def page_detect(db: HistoryDB) -> None:
                     # справочное (время, устройство, TTA) в интерфейсе не показываем, но сохраняем — оно попадает в JSON
                     meta={"detector_mode": loaded.mode, "tips": tips, "processing_ms": round(ms, 1),
                           "device": str(detector.device), "tta": bool(cfg.tta), "imgsz": cfg.imgsz,
-                          **({"expected": expected} if expected_total(expected) else {})},
+                          **({"expected": expected} if expected_total(expected) else {}),
+                          **({"video": st.session_state["video_res"].summary() | {"frame": photo_name}}
+                             if st.session_state.get("source") == "Видео" and "video_res" in st.session_state
+                             else {})},
                 )
                 st.success(f"Сцена сохранена в историю (№{scene_id}).")
 
