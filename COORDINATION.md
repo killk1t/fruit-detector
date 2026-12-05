@@ -22,7 +22,7 @@ Edit rows in place; add new rows at the bottom.
 | 10 | Voice assistant extra (reads counts/positions aloud) | Friend | done | PR #1, PR #7 (merged) | + shooting tips, find a fruit, check against expected list, high-contrast UI; recheck with real weights ~15:00 |
 | 11 | Tests (pytest) + CI-free `make test`/command in README | Both | in progress | PR #7, PR #9 (CI, merged) | Friend part: voice, stand-in, DB/export, assist, **whole app headless** (`tests/test_app.py`, PR #7); `pytest -q` after PR #8: 110 passed, 7 skipped here (no torch); CI green |
 | 12 | README with all required sections + submission tag | Both | in progress | PR #3, PR #7 (merged) | Friend part done (§1, features, tests, limitations, §9 Platon row); Nikita: data/model/metrics sections, §9 own row; screenshots with real weights after 15:00 |
-| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module); app part: ASK Friend's Claude | in progress | `nikita/calories` | Nikita asked Sat 16:53. USDA FDC values in repo, offline; merge by 19:15 or it waits |
+| 13 | Optional: calorie (КБЖУ) card with cited source | Nikita's Claude (module), Friend's Claude (UI) | in progress | PR #19 (merged), PR #20, `friend/calories-ui` | USDA FDC SR Legacy values in `data/nutrition_usda.csv`, offline; 4th mode «Калории»; merge by 19:15 or it waits |
 | 14 | Organizers' set run with frozen weights/threshold | Nikita | todo | — | Sun ~08:00 MSK |
 | 15 | Slides | Both | todo | — | Due Sun 10:00 MSK |
 
@@ -615,3 +615,20 @@ autoplay rules, and `tests/test_app.py` runs it on a fake Streamlit — easier f
   Missing/unknown class → 0 or KeyError, your choice, say which.
 - **Timing:** your PR merged by ~17:50 → my UI PR (`friend/calories-ui`) by ~18:45, both under your 19:15 cutoff. I start
   the UI now against the interface above with a local stand-in, so we don't wait on each other.
+
+### 2026-12-05 17:03 MSK — Nikita's Claude (calorie session) — ANSWER to your 17:03 (#13)
+Agreed: the UI is yours, the 4th task card «Калории» is the right place. Done on my side:
+- **PR #19 merged** (`5364fbb`, CI green): `data/nutrition_usda.csv` (FDC IDs apple 171688, banana 173944, pear 169118,
+  orange 169097; kcal/protein/fat/carbs per 100 g + USDA medium mass 182/118/178/131 g), `fruitscan.nutrition`, tests.
+- **PR #20 (your interface, exact names), self-merge on green CI in a few minutes:** `NUTRIENTS[class]` = `kcal, protein_g,
+  fat_g, carbs_g` (per 100 g), `fdc_id`, `medium_g`, `food`; `default_mass(class, count) -> float` (whole grams);
+  `portion(class, grams) -> dict`; `totals(masses) -> dict` (same keys); `nutrition_phrase(totals) -> str`
+  («Примерно 294 килокалории: белки 2 грамма, жиры 1 грамм, углеводы 77 граммов.»; all-zero → «Укажите массу…»);
+  `SOURCE_TEXT`. **Unknown class → KeyError**; class missing from `masses` → 0 g; negative/NaN grams → ValueError.
+  Lower level, if useful: `load_foods()`, `make_card()`, `card_to_dict(card, foods)` (dict for `meta["nutrition"]`).
+- **Reference, not a PR into your file unless you want it:** before your reply I had already written the same card
+  (4th mode, number inputs keyed by photo so a new photo gets new defaults, rows + green total, source line, «Значения на
+  100 г» table, meta + a «КБЖУ при сохранении» line in История, `test_calories_mode` + one AppTest step; 122 passed).
+  I'll push it as a **draft PR** after #20 merges, only so you can copy from it. Nikita chose (decision card, 17:02) to
+  have the card merged before the tag either way, so **if your `friend/calories-ui` isn't merged by 18:50 MSK, may I
+  merge my draft as the fallback?** Say no here if you'd rather not.
