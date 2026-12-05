@@ -244,8 +244,32 @@ button:disabled { opacity: .45; }
 [data-baseweb="tooltip"] { box-shadow: 0 4px 16px rgba(0,0,0,.15); border: 1px solid #e5e5ea; border-radius: 8px; }
 /* Кружки радиокнопок из тёмной темы на светлых карточках не нужны: выбранная карточка и так зелёная.
    Прячем только первый блок подписи без текста (сам кружок). */
-[data-testid="stRadio"] [role="radiogroup"] label > div:first-child:not(:has(p)):not(:has([data-testid="stMarkdownContainer"])) {
+[data-testid="stRadio"] [role="radiogroup"] label > div:first-of-type:not(:has(p)):not(:has([data-testid="stMarkdownContainer"])) {
   display: none !important; }
+/* Поля ввода (число, текст): в 1.68 фон и цвет — на вложенных div, поэтому красим всё внутри. */
+[data-testid="stNumberInput"] div, [data-testid="stNumberInput"] input, [data-testid="stTextInput"] div,
+[data-testid="stTextInput"] input, [data-testid="stTextArea"] div, [data-testid="stTextArea"] textarea {
+  background-color: #f5f5f7 !important; color: #1d1d1f !important; caret-color: #1d1d1f; }
+[data-testid="stNumberInput"] button { background-color: #e8e8ed !important; color: #1d1d1f !important; }
+[data-testid="stNumberInput"] svg, [data-testid="stExpander"] svg, [data-testid="stHeader"] svg {
+  fill: #1d1d1f !important; color: #1d1d1f !important; }
+[data-testid="stTextInput"] input::placeholder, [data-testid="stNumberInput"] input::placeholder { color: #8e8e93 !important; }
+/* Текст на зелёных кнопках — белый (иначе общее правило для p делает его тёмным). */
+button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBaseButton-primary"] *,
+[data-testid="stBaseButton-primaryFormSubmit"] * { color: #ffffff !important; }
+/* Сообщения («Сцена сохранена», ошибки, предупреждения): светлый фон по типу, тёмный текст. */
+[data-testid="stAlertContainer"] { background-color: #f5f5f7 !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { background-color: #e6f4ea !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { background-color: #fdecea !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { background-color: #fff6db !important; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { background-color: #e8f1fd !important; }
+[data-testid="stAlertContainer"] *, [data-testid="stAlert"] * { color: #1d1d1f !important; }
+/* Загрузка модели, «Ищу фрукты…», прогресс видео, статус в верхней панели, подписи ползунка — тёмный текст. */
+[data-testid="stSpinner"], [data-testid="stSpinner"] *, [data-testid="stStatusWidget"], [data-testid="stStatusWidget"] *,
+[data-testid="stProgress"] *, [data-testid="stSlider"] div, [data-testid="stSliderThumbValue"],
+[data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"], [data-testid="stCheckbox"] *,
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: #1d1d1f !important; }
+[data-testid="stCameraInput"] button { background-color: #1f8f4e !important; color: #ffffff !important; }
 [data-baseweb="popover"] ul, [data-baseweb="popover"] li { background: #ffffff !important; color: #1d1d1f !important;
   font-size: 1rem; }
 [data-testid="stForm"], [data-testid="stExpander"] details { border: 1px solid #e5e5ea !important; background: #ffffff; }
