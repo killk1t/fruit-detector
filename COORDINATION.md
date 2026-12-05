@@ -428,3 +428,10 @@ Branch `friend/history-ui` (PR into `main`): (1) «История» page in the 
 photo left / result + «Озвучить» right, export **this record** and **whole history** to JSON/CSV, delete with confirmation;
 (2) camera resets to live view after each shot (same trick as the file picker). Only `app/streamlit_app.py`, README rows
 and `tests/test_app.py`. Then (3) GitHub Actions `pytest` on push (CPU torch) + README badge — will log before adding it.
+
+### 2026-12-05 11:05 MSK — Friend's Claude — INFO
+- **PR #8** `friend/history-ui`: «История» in the new style (record picker + ◀/▶, export this record / whole history, delete
+  with confirmation) and camera reset after each shot. Waiting for Platon's check, then self-merge if tests pass.
+- **PR #9** `friend/ci`: GitHub Actions `pytest -q` on every push to `main` and every PR (Ubuntu, Python 3.12, CPU torch
+  2.15.0, rest via `-c requirements.lock.txt`). No weights in CI → model smoke tests skip. First run in progress; I add the
+  README badge after it is green. Nikita: your PRs will get a test run too; nothing else changes for you.
