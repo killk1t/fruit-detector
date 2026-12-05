@@ -304,12 +304,12 @@ def test_glasses_toggle_switches_to_plain_calorie_counter(app_env, monkeypatch):
     state: dict = {}
     out = _run_fake(monkeypatch, state, {}, photo=_jpeg())  # по умолчанию 👓 выключен
     assert state["set_access"] is False and "fs-plain" in out and "Что нужно сделать?" not in out
-    _run_fake(monkeypatch, state, {"👓": True})  # в Streamlit колбэк кнопки срабатывает до перерисовки
+    _run_fake(monkeypatch, state, {"Режим для слабовидящих": True})  # в Streamlit колбэк кнопки срабатывает до перерисовки
     out = _run_fake(monkeypatch, state, {})
     assert state["set_access"] is True and "fs-plain" not in out and "Что нужно сделать?" in out and "<speech>" in out
 
     # «👓» выключен: светлая тема, только счётчик калорий — без задач, озвучки и советов; фото осталось.
-    out = _run_fake(monkeypatch, state, {"👓": True})
+    out = _run_fake(monkeypatch, state, {"Режим для слабовидящих": True})
     assert state["set_access"] is False
     out = _run_fake(monkeypatch, state, {})
     assert "fs-plain" in out and "<image>" in out and "fs-cnts" in out
@@ -327,7 +327,7 @@ def test_glasses_toggle_switches_to_plain_calorie_counter(app_env, monkeypatch):
     assert "Голос" not in out and "Модель:" in out
 
     # Снова «👓» — режим для слабовидящих со всеми задачами и озвучкой.
-    _run_fake(monkeypatch, state, {"page": "Проверка", "👓": True})
+    _run_fake(monkeypatch, state, {"page": "Проверка", "Режим для слабовидящих": True})
     out = _run_fake(monkeypatch, state, {})
     assert state["set_access"] is True and "fs-plain" not in out and "Что нужно сделать?" in out and "<speech>" in out
 

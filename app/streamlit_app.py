@@ -66,6 +66,8 @@ except Exception:  # pragma: no cover
     nutrition = None
 
 st.set_page_config(page_title="FruitScan", page_icon="🍎", layout="wide")
+# Значок очков для кнопки режима (PNG 96×96, чёрные линии на прозрачном фоне).
+GLASSES_PNG = "data:image/png;base64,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"
 cfg = Config.load()
 
 MODES = {
@@ -79,8 +81,12 @@ PLURAL_SHORT = {"apple": "Яблоки", "banana": "Бананы", "pear": "Гр
 CSS = """
 <style>
 html, body, [data-testid="stAppViewContainer"] { font-size: 18px; }
-/* Кнопка режима «👓» слева вверху: включена (жёлтая) — режим для слабовидящих. */
-.st-key-access button { min-height: 60px !important; font-size: 1.9rem !important; padding: 0 .4rem !important; }
+/* Кнопка режима (очки) слева вверху: включена (жёлтая) — режим для слабовидящих. Подпись кнопки — для экранного
+   диктора, на экране вместо неё значок очков (GLASSES_ICON). */
+.st-key-access button { min-height: 60px !important; padding: 0 .4rem !important;
+  background-image: GLASSES_ICON !important; background-repeat: no-repeat !important;
+  background-position: center !important; background-size: auto 62% !important; }
+.st-key-access button * { color: transparent !important; font-size: 0 !important; }
 .block-container { padding-top: 3.6rem; padding-bottom: 2rem; max-width: 1320px; }  /* место под верхнюю панель */
 [data-testid="stWidgetLabel"] p { font-size: 1.1rem; font-weight: 700; }
 .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] button {
@@ -967,14 +973,15 @@ def page_settings(db: HistoryDB) -> None:
 def main() -> None:
     st.session_state["_spoke_this_run"] = False  # см. autoplay_once
     init_settings()
-    st.markdown(CSS if access() else CSS + CSS_PLAIN, unsafe_allow_html=True)
+    css = CSS.replace("GLASSES_ICON", f'url("{GLASSES_PNG}")')
+    st.markdown(css if access() else css + CSS_PLAIN, unsafe_allow_html=True)
     db = get_db()
     brand, nav = st.columns([2, 3], vertical_alignment="center")
     with brand:
         glasses, name = st.columns([1, 3], vertical_alignment="center")
         with glasses:
             on = access()
-            stretched(st.button, "👓", key="access", on_click=_toggle_access, type="primary" if on else "secondary",
+            stretched(st.button, "Режим для слабовидящих", key="access", on_click=_toggle_access, type="primary" if on else "secondary",
                       help="Режим для слабовидящих: включён" if on else "Режим для слабовидящих: выключен")
         name.markdown("<div class='fs-brand'>FruitScan</div>", unsafe_allow_html=True)
     with nav:
