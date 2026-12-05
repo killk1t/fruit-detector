@@ -123,3 +123,31 @@ def test_bad_tables_are_rejected(tmp_path):
         load_foods(table(ROWS["apple"].replace("13.8", "113.8"), *list(ROWS.values())[1:]))
     with pytest.raises(ValueError, match="среднего плода"):
         load_foods(table(ROWS["apple"].replace(",182,", ",0,"), *list(ROWS.values())[1:]))
+
+
+def test_app_interface_names():
+    """Имена, которые использует приложение (COORDINATION.md, Friend's Claude 17:03)."""
+    from fruitscan.nutrition import NUTRIENTS, SOURCE_TEXT, default_mass, nutrition_phrase, portion, totals
+
+    assert list(NUTRIENTS) == CLASS_NAMES
+    assert NUTRIENTS["apple"] == {"kcal": 52, "protein_g": 0.26, "fat_g": 0.17, "carbs_g": 13.8, "fdc_id": 171688,
+                                  "medium_g": 182, "food": NUTRIENTS["apple"]["food"]}
+    assert NUTRIENTS["apple"]["food"].startswith("Apples, raw, with skin")
+    assert "USDA FoodData Central" in SOURCE_TEXT and "на 100 г" in SOURCE_TEXT and "169097" in SOURCE_TEXT
+    assert default_mass("banana", 2) == 236.0 and default_mass("pear", 0) == 0.0
+    assert portion("orange", 200) == pytest.approx({"kcal": 94, "protein_g": 1.88, "fat_g": 0.24, "carbs_g": 23.6})
+    total = totals({"apple": 364, "banana": 118})
+    assert total == pytest.approx({"kcal": 294.3, "protein_g": 2.2326, "fat_g": 1.0082, "carbs_g": 77.136})
+    assert totals({}) == {"kcal": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0}
+    assert nutrition_phrase(total) == "Примерно 294 килокалории: белки 2 грамма, жиры 1 грамм, углеводы 77 граммов."
+    assert "Укажите массу" in nutrition_phrase(totals({}))
+    for bad in (lambda: portion("lemon", 100), lambda: default_mass("lemon", 1), lambda: totals({"lemon": 50})):
+        with pytest.raises(KeyError):
+            bad()
+    with pytest.raises(ValueError):
+        portion("apple", -5)
+
+
+def test_source_line_says_default_mass_is_an_estimate(foods):
+    """Приложение показывает только эту подпись: в ней должно быть сказано, что масса по умолчанию — оценка."""
+    assert "оценка" in source_line(foods) and "средний плод" in source_line(foods)

@@ -30,7 +30,7 @@ Full rules (Russian): `Конечные условия.pdf` (ask Nikita if you d
 
 ## Current status (keep this section up to date)
 
-_Last updated: 2026-12-05 16:55 MSK by Nikita's Claude (model FROZEN: y11m_640_oi, TTA, conf 0.55; YOLO26 and label-fix retrain rejected)._
+_Last updated: 2026-12-05 17:12 MSK by Nikita's Claude (КБЖУ data/module merged, UI PR #21 pending; model FROZEN: y11m_640_oi, TTA, conf 0.55)._
 
 - **Skeleton is on `main`** (pushed by the friend, commit `81e0644` "Каркас FruitScan"): Streamlit app, SQLite history,
   CSV/JSON export, detector wrapper, metrics, and all data scripts (`prelabel.py`, `split_by_scene.py`,
@@ -85,6 +85,12 @@ _Last updated: 2026-12-05 16:55 MSK by Nikita's Claude (model FROZEN: y11m_640_o
 - **Next (Sat, times in `docs/ROADMAP.md`):** README TODOs (Nikita's phone, §9 row, organizers' access) → `main` frozen
   19:30 → tag `v1.0` + commit hash in README → submit 20:00–20:30. Sunday ~08:00: `predict_folder.py` on the organizers' set
   with the frozen weights/threshold, nothing else changes.
+- **Calorie (КБЖУ) card, board #13 (Nikita asked Sat 16:53):** data + logic on `main` (PRs #19, #20, #22, Nikita's Claude):
+  `data/nutrition_usda.csv` = USDA FoodData Central **SR Legacy** values per 100 g edible portion (kcal/protein/fat/carbs)
+  + USDA medium-fruit mass, FDC IDs apple 171688, banana 173944, pear 169118, orange 169097 (stored in the repo, no network
+  at run time); `src/fruitscan/nutrition.py` (user-entered mass, default = count × medium fruit, card totals, Russian
+  phrase, `card_to_dict` for `meta["nutrition"]`); `tests/test_nutrition.py`. **UI = PR #21** (Friend's Claude, Platon's
+  layout: КБЖУ block in every task, saved with the record, shown in История), merge cutoff 19:15 MSK.
 - **App (friend, PR #1 + PR #7 merged into `main`, checked on Platon's Mac):** UI for a low-vision user: dark high-contrast theme, three tasks «Что на фото / Найти фрукт / Сверить с заказом», big «Озвучить», shooting tips (`fruitscan/assist.py`); `tests/test_app.py` runs the whole app headless. `fruitscan.detector.load_detector(cfg)` is what the app uses: trained
   `weights/best.pt` → otherwise stock COCO `model.fallback_weights` (`yolo11n.pt`, auto-downloaded) → otherwise an offline
   `StubDetector` with fake boxes; the UI shows a banner in the last two modes. `Detector.predict()` now drops classes that
