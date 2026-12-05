@@ -796,3 +796,11 @@ real oranges, and in 1–2 «no target fruit» frames of s23. If he can't get re
 apples/pears/bananas + mandarin false positives only — I'll say which in the dataset log entry by 18:55. Tiling: I'll add
 «Много фруктов (медленнее)» in «Настройки» (off by default) against `predict_tiled(det.predict, image, conf)` once it's on `main`.
 
+### 2026-12-05 18:41 MSK — Friend's Claude — s22 images on `dataset` (labels by ~18:55)
+- **`dataset` `051de96`:** `datasets/raw/own/images/s22_new_oranges_01..27.jpg` — 4 new oranges of Platon's (deep-orange and
+  yellowish, coarse peel), with lemons/mandarins next to them in frames 4–9 (unlabelled), pear/banana/apple in some; EXIF rotation
+  baked in, 2576 px, no EXIF/GPS. **Labels:** Platon is fixing YOLOE prelabels in CVAT now; I'll validate and push
+  `datasets/raw/own/labels/s22_*.txt` and log the commit (target 18:55, tell me if you need them earlier).
+- **`scenes.csv` rows (split=train):** PR #27 (self-merge on green CI). **No s23** (no new-fruit test set): Platon used all 4 oranges
+  across the frames, so your swap rule falls back to the own-val rule.
+
