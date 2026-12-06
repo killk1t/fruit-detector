@@ -1,0 +1,95 @@
+{
+  "n_images": 367,
+  "n_empty_images": 0,
+  "n_objects_by_class": {
+    "apple": 159,
+    "banana": 171,
+    "pear": 168,
+    "orange": 128
+  },
+  "conf_threshold": 0.5,
+  "iou_threshold": 0.5,
+  "map": {
+    "mAP50": 0.7571846753646719,
+    "mAP50_95": 0.5286668834732289,
+    "AP50_by_class": {
+      "apple": 0.8774374617379175,
+      "banana": 0.8886751154234561,
+      "pear": 0.6824696025103472,
+      "orange": 0.5801565217869671
+    },
+    "AP50_95_by_class": {
+      "apple": 0.6356549968171599,
+      "banana": 0.589516839000997,
+      "pear": 0.4492162533145663,
+      "orange": 0.4402794447601924
+    }
+  },
+  "per_class": {
+    "apple": {
+      "tp": 144,
+      "fp": 85,
+      "fn": 15,
+      "precision": 0.62882096069869,
+      "recall": 0.9056603773584906,
+      "f1": 0.7422680412371134
+    },
+    "banana": {
+      "tp": 146,
+      "fp": 37,
+      "fn": 25,
+      "precision": 0.7978142076502732,
+      "recall": 0.8538011695906432,
+      "f1": 0.8248587570621468
+    },
+    "pear": {
+      "tp": 105,
+      "fp": 72,
+      "fn": 63,
+      "precision": 0.5932203389830508,
+      "recall": 0.625,
+      "f1": 0.6086956521739131
+    },
+    "orange": {
+      "tp": 71,
+      "fp": 47,
+      "fn": 57,
+      "precision": 0.6016949152542372,
+      "recall": 0.5546875,
+      "f1": 0.5772357723577236
+    }
+  },
+  "macro_f1": 0.6882645557077243,
+  "counting": {
+    "mae": 0.25817438692098094,
+    "mae_by_class": {
+      "apple": 0.2615803814713896,
+      "banana": 0.14713896457765668,
+      "pear": 0.3405994550408719,
+      "orange": 0.28337874659400547
+    },
+    "mae_total": 0.6730245231607629
+  },
+  "extra": {
+    "веса (SHA-256)": "955331e8c895adf7",
+    "скорость, мс/изобр. (среднее/медиана)": "149.3 / 129.4",
+    "устройство": "Darwin 27.0.0, arm64, CPU: arm, GPU: Apple MPS, torch 2.15.0",
+    "imgsz / NMS IoU / TTA / end2end": "640 / 0.6 / True / None"
+  },
+  "meta": {
+    "weights": "/Users/popovnikita/Projects/Hackathons/fruit-detector/weights/best.pt",
+    "weights_sha256": "955331e8c895adf7fd3bf98e9715d7468fb98b3a5c64ca99a34bfc28cb1e2183",
+    "conf_threshold": 0.5,
+    "imgsz": 640,
+    "iou_nms": 0.6,
+    "tta": true,
+    "end2end": null,
+    "device": "mps",
+    "hardware": "Darwin 27.0.0, arm64, CPU: arm, GPU: Apple MPS, torch 2.15.0",
+    "speed_ms_per_image": {
+      "images": 367,
+      "mean_ms": 149.3,
+      "median_ms": 129.4
+    }
+  }
+}
